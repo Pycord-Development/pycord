@@ -63,7 +63,7 @@ from .mentions import AllowedMentions
 from .message import Message
 from .monetization import Entitlement, Subscription
 from .object import Object
-from .partial_emoji import PartialEmoji, PartialEmojiPayload
+from .partial_emoji import PartialEmoji
 from .poll import Poll, PollAnswerCount
 from .raw_models import *
 from .raw_models import AuditLogAction, ChannelInfo
