@@ -91,11 +91,8 @@ Please note that while installing voice support on Linux, you must install the f
 - libffi-dev (or ``libffi-devel`` on some systems)
 - python-dev (e.g. ``python3.14-dev`` for Python 3.14)
 
-Quick Examples
---------------
-
-Application Commands
-~~~~~~~~~~~~~~~~~~~~
+Quick Example
+-------------
 
 .. code:: py
 
@@ -114,29 +111,11 @@ Application Commands
 
     bot.run(TOKEN)
 
-Prefix Commands
-~~~~~~~~~~~~~~~
+You can find more code examples in the `examples <examples/>`__ directory.
 
-.. code:: py
-
-    import discord
-    from discord.ext import commands
-
-    intents = discord.Intents.default()
-    intents.message_content = True
-    bot = commands.Bot(command_prefix=">", intents=intents)
-
-    @bot.command()
-    async def ping(ctx):
-        await ctx.send("pong")
-
-    bot.run(TOKEN)
-
-You can find more code examples in the `examples directory <examples/>`__.
-
-+-----------------------------------------------------------------------------------------------------------+
-| **⚠️ Warning:** Make sure you do not reveal your bot token to anyone, as it can grant access to your bot. |
-+-----------------------------------------------------------------------------------------------------------+
++-------------------------------------------------------------------------------------------------------+
+| **⚠️ Warning:** Make sure you do not reveal your bot token to anyone as it grants access to your bot. |
++-------------------------------------------------------------------------------------------------------+
 
 Useful Links
 ------------
