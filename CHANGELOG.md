@@ -52,7 +52,8 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Fixed
 
-- Fixed views not being removed from the view store when they time out.
+- Fixed views attached to a message staying in the view store after timing out, until the
+  message was deleted.
   ([#3491](https://github.com/Pycord-Development/pycord/pull/3491))
 - Fixed `Thumbnail` components ignoring the `spoiler` parameter when used as a `Section` accessory.
   ([#3403](https://github.com/Pycord-Development/pycord/pull/3403))
