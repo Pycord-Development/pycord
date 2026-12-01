@@ -10,7 +10,7 @@ on:
       - ".github/actions/**"
       - ".github/workflows/lib-checks.yml"
       - "LICENSE"
-      - "README.rst"
+      - "README.md"
       - "*.toml"
       - "*.py"
       - ".*"
