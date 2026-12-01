@@ -424,6 +424,10 @@ class BaseView(ItemInterface):
             return
 
         self._stopped.set_result(True)
+        if self._cancel_callback:
+            self._cancel_callback(self)
+            self._cancel_callback = None
+
         asyncio.create_task(
             self.on_timeout(), name=f"discord-ui-view-timeout-{self.id}"
         )
