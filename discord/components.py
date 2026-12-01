@@ -1418,7 +1418,10 @@ class FileUpload(Component):
         self.required: bool = data.get("required", True)
         self.file_types: list[FileType] = []
         for f in data.get("file_types", []):
-            self.file_types.append(try_enum(FileType, f))
+            if f in FileType.__members__:
+                self.file_types.append(try_enum(FileType, f))
+            else:
+                self.file_types.append(f)
 
     def to_dict(self) -> FileUploadComponentPayload:
         payload = {
