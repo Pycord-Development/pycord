@@ -1416,7 +1416,7 @@ class FileUpload(Component):
         self.min_values: int | None = data.get("min_values", None)
         self.max_values: int | None = data.get("max_values", None)
         self.required: bool = data.get("required", True)
-        self.file_types: list[FileType] = []
+        self.file_types: list[str | FileType] = []
         for f in data.get("file_types", []):
             if f in FileType.__members__:
                 self.file_types.append(try_enum(FileType, f))
