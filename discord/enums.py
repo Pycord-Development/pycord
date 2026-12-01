@@ -1288,6 +1288,9 @@ class FileType(Enum):
     video = "video"
     audio = "audio"
 
+    def __str__(self):
+        return self.value
+
 
 T = TypeVar("T")
 

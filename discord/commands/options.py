@@ -414,10 +414,13 @@ class Option:
                     raise TypeError(
                         "items in file_types must be of type str or FileType"
                     )
-                if len(str(f)) > 16:
-                    raise ValueError(
-                        "items in file_types must be a maximum of 16 characters in length"
-                    )
+                if isinstance(f, str):
+                    if len(f) > 16:
+                        raise ValueError(
+                            "custom extensions provided in file_types must be a maximum of 16 characters in length"
+                        )
+                    if not f.startswith("."):
+                        raise ValueError('custom extensions provided in file_types must be dot-prefixed (e.g ".png")')
 
         if input_type is None:
             raise TypeError("input_type cannot be NoneType.")

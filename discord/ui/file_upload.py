@@ -111,10 +111,13 @@ class FileUpload(ModalItem):
                     raise TypeError(
                         "items in file_types must be of type str or FileType"
                     )
-                if len(str(f)) > 16:
-                    raise ValueError(
-                        "items in file_types must be a maximum of 16 characters in length"
-                    )
+                if isinstance(f, str):
+                    if len(f) > 16:
+                        raise ValueError(
+                            "custom extensions provided in file_types must be a maximum of 16 characters in length"
+                        )
+                    if not f.startswith("."):
+                        raise ValueError('custom extensions provided in file_types must be dot-prefixed (e.g ".png")')
         custom_id = os.urandom(16).hex() if custom_id is None else custom_id
         self._attachments: list[Attachment] | None = None
 
@@ -223,10 +226,13 @@ class FileUpload(ModalItem):
                     raise TypeError(
                         "items in file_types must be of type str or FileType"
                     )
-                if len(str(f)) > 16:
-                    raise ValueError(
-                        "items in file_types must be a maximum of 16 characters in length"
-                    )
+                if isinstance(f, str):
+                    if len(f) > 16:
+                        raise ValueError(
+                            "custom extensions provided in file_types must be a maximum of 16 characters in length"
+                        )
+                    if not f.startswith("."):
+                        raise ValueError('custom extensions provided in file_types must be dot-prefixed (e.g ".png")')
         self.underlying.file_types = value or []
 
     @property
