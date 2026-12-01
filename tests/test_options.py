@@ -27,9 +27,12 @@ from typing import Literal
 import pytest
 
 import discord
-from discord.commands import OptionChoice, slash_command
 from discord.commands import (
     option,  # pyright: ignore[reportUnknownVariableType]  # option decorator parameters are untyped
+)
+from discord.commands import (
+    OptionChoice,
+    slash_command,
 )
 from discord.enums import SlashCommandOptionType
 
