@@ -420,7 +420,9 @@ class Option:
                             "custom extensions provided in file_types must be a maximum of 16 characters in length"
                         )
                     if not f.startswith("."):
-                        raise ValueError('custom extensions provided in file_types must be dot-prefixed (e.g ".png")')
+                        raise ValueError(
+                            'custom extensions provided in file_types must be dot-prefixed (e.g ".png")'
+                        )
 
         if input_type is None:
             raise TypeError("input_type cannot be NoneType.")

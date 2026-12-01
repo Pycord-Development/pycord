@@ -117,7 +117,9 @@ class FileUpload(ModalItem):
                             "custom extensions provided in file_types must be a maximum of 16 characters in length"
                         )
                     if not f.startswith("."):
-                        raise ValueError('custom extensions provided in file_types must be dot-prefixed (e.g ".png")')
+                        raise ValueError(
+                            'custom extensions provided in file_types must be dot-prefixed (e.g ".png")'
+                        )
         custom_id = os.urandom(16).hex() if custom_id is None else custom_id
         self._attachments: list[Attachment] | None = None
 
@@ -232,7 +234,9 @@ class FileUpload(ModalItem):
                             "custom extensions provided in file_types must be a maximum of 16 characters in length"
                         )
                     if not f.startswith("."):
-                        raise ValueError('custom extensions provided in file_types must be dot-prefixed (e.g ".png")')
+                        raise ValueError(
+                            'custom extensions provided in file_types must be dot-prefixed (e.g ".png")'
+                        )
         self.underlying.file_types = value or []
 
     @property
