@@ -25,7 +25,7 @@ DEALINGS IN THE SOFTWARE.
 
 from __future__ import annotations
 
-from typing import Literal, Union
+from typing import Literal
 
 from typing_extensions import NotRequired, TypedDict
 
@@ -97,7 +97,7 @@ class ForumChannel(_BaseGuildChannel, _TextChannelOptional):
     available_tags: NotRequired[list[ForumTag] | None]
     default_reaction_emoji: NotRequired[DefaultReaction | None]
     default_sort_order: NotRequired[SortOrder | None]
-    flags: ChannelFlags
+    flags: int
 
 
 class NewsChannel(_BaseGuildChannel, _TextChannelOptional):
@@ -146,15 +146,15 @@ class ThreadChannel(_BaseChannel):
     total_message_sent: int
 
 
-GuildChannel = Union[
-    TextChannel,
-    NewsChannel,
-    VoiceChannel,
-    CategoryChannel,
-    StageChannel,
-    ThreadChannel,
-    ForumChannel,
-]
+GuildChannel = (
+    TextChannel
+    | NewsChannel
+    | VoiceChannel
+    | CategoryChannel
+    | StageChannel
+    | ThreadChannel
+    | ForumChannel
+)
 
 
 class DMChannel(TypedDict):
@@ -170,7 +170,7 @@ class GroupDMChannel(_BaseChannel):
     owner_id: Snowflake
 
 
-Channel = Union[GuildChannel, DMChannel, GroupDMChannel]
+Channel = GuildChannel | DMChannel | GroupDMChannel
 
 PrivacyLevel = Literal[1, 2]
 
@@ -194,3 +194,6 @@ class VoiceChannelEffectSendEvent(TypedDict):
     animation_id: NotRequired[int]
     sound_id: NotRequired[Snowflake | int]
     sound_volume: NotRequired[float]
+
+
+RequestChannelInfoField = Literal["status", "voice_start_time"]
