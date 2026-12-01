@@ -37,6 +37,7 @@ from typing import (
     TypeVar,
     Union,
     get_args,
+    get_origin,
 )
 
 if sys.version_info >= (3, 12):
@@ -227,6 +228,34 @@ class Option:
         input_type = self._strip_none_type(input_type)
         self._raw_type: InputType | tuple = input_type
 
+        literal_choices: list[OptionChoice] = []
+        if get_origin(input_type) is Literal:
+            raw_values: tuple[object, ...] = get_args(input_type)
+            validated: list[str | int | float] = []
+            for item in raw_values:
+                if isinstance(item, bool) or not isinstance(item, (str, int, float)):
+                    raise TypeError(
+                        "Literal values for choices must be str, int, or float."
+                    )
+                validated.append(item)
+
+            if not validated:
+                raise TypeError(
+                    "Literal values for choices must be str, int, or float."
+                )
+
+            value_type: type[str] | type[int] | type[float] = type(validated[0])
+            if not all(type(item) is value_type for item in validated):
+                raise TypeError(
+                    "All Literal values for choices must be of the same type."
+                )
+
+            input_type = value_type
+            self._raw_type = value_type
+            literal_choices = [
+                OptionChoice(name=str(item), value=item) for item in validated
+            ]
+
         enum_choices = []
         input_type_is_class = isinstance(input_type, type)
         if input_type_is_class and issubclass(input_type, (Enum, DiscordEnum)):
@@ -315,10 +344,14 @@ class Option:
             self.autocomplete = basic_autocomplete(enum_choices)
             self.input_type = SlashCommandOptionType.string
         else:
-            self.choices: list[OptionChoice] = enum_choices or [
-                o if isinstance(o, OptionChoice) else OptionChoice(o)
-                for o in kwargs.pop("choices", [])
-            ]
+            self.choices: list[OptionChoice] = (
+                enum_choices
+                or [
+                    o if isinstance(o, OptionChoice) else OptionChoice(o)
+                    for o in kwargs.pop("choices", [])
+                ]
+                or literal_choices
+            )
 
         if self.input_type == SlashCommandOptionType.integer:
             minmax_types = (int, type(None))
