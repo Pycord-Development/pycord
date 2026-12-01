@@ -106,7 +106,7 @@ Quick Example
         await ctx.respond(f"Hello {name}!")
 
     @bot.user_command(name="Say Hi")
-    async def hi(ctx, user: discord.User):
+    async def hi(ctx: discord.ApplicationContext, user: discord.User):
         await ctx.respond(f"{ctx.author.mention} says hi to {user.name}!")
 
     bot.run(TOKEN)
