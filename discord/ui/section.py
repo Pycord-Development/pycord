@@ -215,9 +215,9 @@ class Section(ViewItem[V]):
             and self.accessory is not None
             and hasattr(self.accessory, "get_item")
         ):
-            return self.accessory.get_item(
+            return self.accessory.get_item(  # pyright: ignore[reportUnknownMemberType,reportAttributeAccessIssue]
                 id
-            )  # pyright: ignore[reportUnknownMemberType,reportUnknownVariableType,reportAttributeAccessIssue]
+            )
         return child
 
     def add_text(self, content: str, *, id: int | None = None) -> Self:
@@ -240,8 +240,8 @@ class Section(ViewItem[V]):
             raise ValueError("maximum number of children exceeded")
 
         return self.add_item(
-            TextDisplay(content, id=id)
-        )  # pyright: ignore[reportUnknownArgumentType]
+            TextDisplay(content, id=id)  # pyright: ignore[reportUnknownArgumentType]
+        )
 
     def set_accessory(self, item: ViewItem) -> Self:
         """Set an item as the section's :attr:`accessory`.
@@ -311,8 +311,8 @@ class Section(ViewItem[V]):
             The overflow menu's ID.
         """
         return self.set_accessory(
-            OverflowMenu(*groups, id=id)
-        )  # pyright: ignore[reportUnknownMemberType]
+            OverflowMenu(*groups, id=id)  # pyright: ignore[reportUnknownMemberType]
+        )
 
     def copy_text(self) -> str:
         """Returns the text of all :class:`~discord.ui.TextDisplay` items in this section.
@@ -374,8 +374,8 @@ class Section(ViewItem[V]):
         if self.accessory:
             if hasattr(self.accessory, "walk_items"):
                 yield from r + list(
-                    self.accessory.walk_items()
-                )  # pyright: ignore[reportUnknownMemberType,reportAttributeAccessIssue,reportUnknownArgumentType]
+                    self.accessory.walk_items()  # pyright: ignore[reportUnknownMemberType,reportAttributeAccessIssue]
+                )
             yield from r + [self.accessory]
         else:
             yield from r

@@ -96,9 +96,9 @@ class OverflowMenu(ViewItem[V_co]):
             self.add_item(g)
 
     @override
-    def _generate_underlying(
+    def _generate_underlying(  # pyright: ignore[reportIncompatibleMethodOverride]
         self, id: int | None = None
-    ) -> OverflowMenuComponent:  # pyright: ignore[reportIncompatibleMethodOverride]
+    ) -> OverflowMenuComponent:
         super()._generate_underlying(OverflowMenuComponent)
         overflow = OverflowMenuComponent._raw_construct(
             type=ComponentType.overflow_menu,
@@ -165,8 +165,8 @@ class OverflowMenu(ViewItem[V_co]):
         return self.add_item(OverflowMenuGroup(*components, label=label))
 
     def remove_item(
-        self, item: OverflowMenuGroup | MenuActionItem[DesignerView] | str | int
-    ) -> Self:  # pyright: ignore[reportRedeclaration]
+        self, item: OverflowMenuGroup | MenuActionItem[DesignerView] | str | int  # pyright: ignore[reportRedeclaration]
+    ) -> Self:
         """Removes an item from the overflow. If an int or str is passed, it will remove by Item :attr:`id` or ``custom_id`` respectively.
 
         Parameters
@@ -186,9 +186,9 @@ class OverflowMenu(ViewItem[V_co]):
                 self.groups.remove(item)  # pyright: ignore[reportArgumentType]
                 item.parent = None
             else:
-                item.parent.remove_item(
-                    item
-                )  # pyright: ignore[reportAttributeAccessIssue,reportOptionalMemberAccess,reportArgumentType,reportUnknownMemberType]
+                item.parent.remove_item(  # pyright: ignore[reportAttributeAccessIssue,reportOptionalMemberAccess]
+                    item  # pyright: ignore[reportArgumentType,reportUnknownMemberType]
+                )  
         except ValueError:
             pass
         return self
@@ -257,11 +257,11 @@ class OverflowMenu(ViewItem[V_co]):
         return all(group.is_persistent() for group in self.groups)
 
     @override
-    def refresh_component(
+    def refresh_component(  # pyright: ignore[reportIncompatibleMethodOverride]
         self, component: OverflowMenuComponent
-    ) -> None:  # pyright: ignore[reportIncompatibleMethodOverride]
-        self.underlying: OverflowMenuComponent = (
-            component  # pyright: ignore[reportIncompatibleMethodOverride]
+    ) -> None:
+        self.underlying: OverflowMenuComponent = (  # pyright: ignore[reportIncompatibleMethodOverride]
+            component
         )
         for i, y in enumerate(component.groups):
             x = self.groups[i]
@@ -272,23 +272,23 @@ class OverflowMenu(ViewItem[V_co]):
             yield from group.walk_items()
 
     @override
-    def to_component_dict(
+    def to_component_dict(  # pyright: ignore[reportIncompatibleMethodOverride]
         self,
     ) -> (
         OverflowMenuComponentPayload
-    ):  # pyright: ignore[reportIncompatibleMethodOverride]
-        self._underlying = (
+    ):
+        self._underlying = (  # pyright: ignore[reportIncompatibleVariableOverride]
             self._generate_underlying()
-        )  # pyright: ignore[reportIncompatibleVariableOverride]
+        )
         return cast(
             "OverflowMenuComponentPayload", cast("object", super().to_component_dict())
         )
 
     @override
     @classmethod
-    def from_component(
+    def from_component(  # pyright: ignore[reportIncompatibleMethodOverride]
         cls, component: OverflowMenuComponent
-    ) -> Self:  # pyright: ignore[reportIncompatibleMethodOverride]
+    ) -> Self:
         groups: list[OverflowMenuGroup] = [
             OverflowMenuGroup.from_component(g) for g in component.groups
         ]
@@ -643,8 +643,8 @@ class MenuActionItem(ViewItem[V_co]):
                     + f" {emoji.__class__}"
                 )
 
-        self._underlying: MenuActionItemComponent = (
-            self._generate_underlying(  # pyright: ignore[reportIncompatibleVariableOverride]
+        self._underlying: MenuActionItemComponent = (  # pyright: ignore[reportIncompatibleVariableOverride]
+            self._generate_underlying(
                 custom_id=custom_id,
                 url=url,
                 label=label,
@@ -768,9 +768,9 @@ class MenuActionItem(ViewItem[V_co]):
 
     @override
     @classmethod
-    def from_component(
+    def from_component(  # pyright: ignore[reportIncompatibleMethodOverride]
         cls, item: MenuActionItemComponent
-    ) -> Self:  # pyright: ignore[reportIncompatibleMethodOverride]
+    ) -> Self:
         return cls(
             style=item.style,
             label=item.label,
@@ -781,11 +781,11 @@ class MenuActionItem(ViewItem[V_co]):
         )
 
     @override
-    def to_component_dict(
+    def to_component_dict(  # pyright: ignore[reportIncompatibleMethodOverride]
         self,
     ) -> (
         MenuActionItemComponentPayload
-    ):  # pyright: ignore[reportIncompatibleMethodOverride]
+    ):
         return cast(
             "MenuActionItemComponentPayload",
             cast("object", super().to_component_dict()),
@@ -808,9 +808,9 @@ class MenuActionItem(ViewItem[V_co]):
         return super().is_persistent()
 
     @override
-    def refresh_component(
+    def refresh_component(  # pyright: ignore[reportIncompatibleMethodOverride]
         self, item: MenuActionItemComponent
-    ) -> None:  # pyright: ignore[reportIncompatibleMethodOverride]
+    ) -> None:
         self.underlying: MenuActionItemComponent = item
 
 
@@ -860,11 +860,11 @@ def action_item(
         if not inspect.iscoroutinefunction(func):
             raise TypeError("item function must be a coroutine function")
 
-        func.__discord_ui_model_type__ = (
-            MenuActionItem  # pyright: ignore[reportFunctionMemberAccess]
+        func.__discord_ui_model_type__ = (  # pyright: ignore[reportFunctionMemberAccess]
+            MenuActionItem
         )
-        func.__discord_ui_model_kwargs__ = (
-            {  # pyright: ignore[reportFunctionMemberAccess]
+        func.__discord_ui_model_kwargs__ = ( # pyright: ignore[reportFunctionMemberAccess]
+            { 
                 "style": style,
                 "custom_id": custom_id,
                 "url": None,
