@@ -103,7 +103,7 @@ class ActionRow(ViewItem[V]):
         self._underlying = self._generate_underlying(id=id)
 
         for func in self.__row_children_items__:
-            
+
             item: ViewItem[V] = (
                 func.__discord_ui_model_type__(  # pyright: ignore[reportFunctionMemberAccess,reportAny]
                     **func.__discord_ui_model_kwargs__  # pyright: ignore[reportFunctionMemberAccess,reportAny]
@@ -209,12 +209,15 @@ class ActionRow(ViewItem[V]):
             return None
         attr = "id" if isinstance(id, int) else "custom_id"
         child: ViewItem[V] | None = find(
-            lambda i: getattr(i, attr, None) == id, self.children  # pyright: ignore[reportAny]
+            lambda i: getattr(i, attr, None) == id,
+            self.children,  # pyright: ignore[reportAny]
         )
         if not child:
             for i in self.children:
                 if hasattr(i, "get_item") and (
-                    child := i.get_item(id)  # pyright: ignore[reportUnknownMemberType,reportAttributeAccessIssue,reportUnknownVariableType]
+                    child := i.get_item(
+                        id
+                    )  # pyright: ignore[reportUnknownMemberType,reportAttributeAccessIssue,reportUnknownVariableType]
                 ):
                     return child
         return child

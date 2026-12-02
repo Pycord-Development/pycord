@@ -1879,9 +1879,11 @@ class OverflowMenu(Component):
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: OverflowMenuComponentPayload):
-        self.type: Literal[ComponentType.overflow_menu] = ( # pyright: ignore[reportIncompatibleVariableOverride] # Remove this in PR#3444
+        self.type: Literal[
             ComponentType.overflow_menu
-        )  
+        ] = (  # pyright: ignore[reportIncompatibleVariableOverride] # Remove this in PR#3444
+            ComponentType.overflow_menu
+        )
         self.id: int | None = data.get("id")
         self.groups: list[OverflowMenuGroup] = [
             OverflowMenuGroup(g) for g in data["groups"]
@@ -1890,9 +1892,7 @@ class OverflowMenu(Component):
     @override
     def to_dict(  # pyright: ignore[reportIncompatibleMethodOverride]
         self,
-    ) -> (
-        OverflowMenuComponentPayload
-    ):  
+    ) -> OverflowMenuComponentPayload:
         payload: OverflowMenuComponentPayload = {
             "type": self.type.value,
             "groups": [g.to_dict() for g in self.groups],
@@ -1981,9 +1981,7 @@ class MenuActionItem(Component):
     def __init__(self, data: MenuActionItemComponentPayload):
         self.type: Literal[  # pyright: ignore[reportIncompatibleVariableOverride] # Remove in PR#3444
             ComponentType.menu_action_item
-        ] = (
-            ComponentType.menu_action_item
-        )
+        ] = ComponentType.menu_action_item
         self.id: int | None = data.get("id")
         self.custom_id: str | None = data.get("custom_id")
         self.label: str = data["label"]
@@ -1998,9 +1996,7 @@ class MenuActionItem(Component):
     @override
     def to_dict(  # pyright: ignore[reportIncompatibleMethodOverride]
         self,
-    ) -> (
-        MenuActionItemComponentPayload
-    ):
+    ) -> MenuActionItemComponentPayload:
         payload: MenuActionItemComponentPayload = {
             "type": self.type.value,
             "label": self.label,

@@ -165,7 +165,10 @@ class OverflowMenu(ViewItem[V_co]):
         return self.add_item(OverflowMenuGroup(*components, label=label))
 
     def remove_item(
-        self, item: OverflowMenuGroup | MenuActionItem[DesignerView] | str | int  # pyright: ignore[reportRedeclaration]
+        self,
+        item: (
+            OverflowMenuGroup | MenuActionItem[DesignerView] | str | int
+        ),  # pyright: ignore[reportRedeclaration]
     ) -> Self:
         """Removes an item from the overflow. If an int or str is passed, it will remove by Item :attr:`id` or ``custom_id`` respectively.
 
@@ -188,7 +191,7 @@ class OverflowMenu(ViewItem[V_co]):
             else:
                 item.parent.remove_item(  # pyright: ignore[reportAttributeAccessIssue,reportOptionalMemberAccess]
                     item  # pyright: ignore[reportArgumentType,reportUnknownMemberType]
-                )  
+                )
         except ValueError:
             pass
         return self
@@ -260,7 +263,9 @@ class OverflowMenu(ViewItem[V_co]):
     def refresh_component(  # pyright: ignore[reportIncompatibleMethodOverride]
         self, component: OverflowMenuComponent
     ) -> None:
-        self.underlying: OverflowMenuComponent = (  # pyright: ignore[reportIncompatibleMethodOverride]
+        self.underlying: (
+            OverflowMenuComponent
+        ) = (  # pyright: ignore[reportIncompatibleMethodOverride]
             component
         )
         for i, y in enumerate(component.groups):
@@ -274,9 +279,7 @@ class OverflowMenu(ViewItem[V_co]):
     @override
     def to_component_dict(  # pyright: ignore[reportIncompatibleMethodOverride]
         self,
-    ) -> (
-        OverflowMenuComponentPayload
-    ):
+    ) -> OverflowMenuComponentPayload:
         self._underlying = (  # pyright: ignore[reportIncompatibleVariableOverride]
             self._generate_underlying()
         )
@@ -643,7 +646,9 @@ class MenuActionItem(ViewItem[V_co]):
                     + f" {emoji.__class__}"
                 )
 
-        self._underlying: MenuActionItemComponent = (  # pyright: ignore[reportIncompatibleVariableOverride]
+        self._underlying: (
+            MenuActionItemComponent
+        ) = (  # pyright: ignore[reportIncompatibleVariableOverride]
             self._generate_underlying(
                 custom_id=custom_id,
                 url=url,
@@ -783,9 +788,7 @@ class MenuActionItem(ViewItem[V_co]):
     @override
     def to_component_dict(  # pyright: ignore[reportIncompatibleMethodOverride]
         self,
-    ) -> (
-        MenuActionItemComponentPayload
-    ):
+    ) -> MenuActionItemComponentPayload:
         return cast(
             "MenuActionItemComponentPayload",
             cast("object", super().to_component_dict()),
@@ -863,8 +866,8 @@ def action_item(
         func.__discord_ui_model_type__ = (  # pyright: ignore[reportFunctionMemberAccess]
             MenuActionItem
         )
-        func.__discord_ui_model_kwargs__ = ( # pyright: ignore[reportFunctionMemberAccess]
-            { 
+        func.__discord_ui_model_kwargs__ = (  # pyright: ignore[reportFunctionMemberAccess]
+            {
                 "style": style,
                 "custom_id": custom_id,
                 "url": None,
