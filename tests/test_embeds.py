@@ -334,8 +334,8 @@ def test_remove_field_out_of_range_is_silent():
 
 def test_add_field_coerces_to_str():
     embed = discord.Embed().add_field(
-        name=1, value=2
-    )  # pyright: ignore[reportArgumentType]
+        name=1, value=2  # pyright: ignore[reportArgumentType]
+    )
     assert (embed.fields[0].name, embed.fields[0].value) == ("1", "2")
 
 
