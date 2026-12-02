@@ -28,6 +28,8 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import TYPE_CHECKING, Any, ClassVar, TypeVar, overload
 
+from typing_extensions import override
+
 from .asset import AssetMixin
 from .colour import Colour
 from .enums import (
@@ -1423,8 +1425,9 @@ class FileUpload(Component):
             else:
                 self.file_types.append(f)
 
+    @override
     def to_dict(self) -> FileUploadComponentPayload:
-        payload = {
+        payload: FileUploadComponentPayload = {
             "type": 19,
             "custom_id": self.custom_id,
         }
@@ -1443,7 +1446,7 @@ class FileUpload(Component):
         if self.file_types:
             payload["file_types"] = [str(f) for f in self.file_types]
 
-        return payload  # type: ignore
+        return payload
 
 
 class RadioGroup(Component):
