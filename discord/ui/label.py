@@ -32,7 +32,7 @@ from ..components import (
 )
 from ..components import Label as LabelComponent
 from ..components import RadioGroupOption, SelectDefaultValue, SelectOption
-from ..enums import ChannelType, ComponentType, InputTextStyle, FileType
+from ..enums import ChannelType, ComponentType, FileType, InputTextStyle
 from .checkbox import Checkbox
 from .checkbox_group import CheckboxGroup
 from .file_upload import FileUpload
