@@ -265,9 +265,7 @@ class OverflowMenu(ViewItem[V_co]):
     ) -> None:
         self.underlying: (  # pyright: ignore[reportIncompatibleMethodOverride]
             OverflowMenuComponent
-        ) = ( 
-            component
-        )
+        ) = component
         for i, y in enumerate(component.groups):
             x = self.groups[i]
             x.refresh_component(y)
@@ -332,7 +330,7 @@ class OverflowMenuGroup:
             for member in base.__dict__.values():  # pyright: ignore[reportAny]
                 if hasattr(
                     member, "__discord_ui_model_type__"  # pyright: ignore[reportAny]
-                ): 
+                ):
                     children.append(member)  # pyright: ignore[reportAny]
 
         cls.__row_children_items__ = children
@@ -648,16 +646,14 @@ class MenuActionItem(ViewItem[V_co]):
 
         self._underlying: (  # pyright: ignore[reportIncompatibleVariableOverride]
             MenuActionItemComponent
-        ) = (
-            self._generate_underlying(
-                custom_id=custom_id,
-                url=url,
-                label=label,
-                style=style,
-                emoji=emoji,
-                id=id,
-                disabled=disabled,
-            )
+        ) = self._generate_underlying(
+            custom_id=custom_id,
+            url=url,
+            label=label,
+            style=style,
+            emoji=emoji,
+            id=id,
+            disabled=disabled,
         )
 
     @override
@@ -746,7 +742,10 @@ class MenuActionItem(ViewItem[V_co]):
 
     @emoji.setter
     def emoji(
-        self, value: str | GuildEmoji | AppEmoji | PartialEmoji | None  # pyright: ignore[reportPropertyTypeMismatch]
+        self,
+        value: (
+            str | GuildEmoji | AppEmoji | PartialEmoji | None
+        ),  # pyright: ignore[reportPropertyTypeMismatch]
     ):
         if value is None:
             self.underlying.emoji = None

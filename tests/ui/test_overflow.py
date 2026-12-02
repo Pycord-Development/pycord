@@ -357,7 +357,9 @@ class TestOverflowMenu:
         assert payload["type"] == discord.ComponentType.overflow_menu.value
         assert len(payload["groups"]) == 2
         assert (
-            payload["groups"][0]["label"]  # pyright: ignore[reportTypedDictNotRequiredAccess]
+            payload["groups"][0][
+                "label"
+            ]  # pyright: ignore[reportTypedDictNotRequiredAccess]
             == "A"
         )
 

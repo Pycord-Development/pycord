@@ -209,8 +209,8 @@ class ActionRow(ViewItem[V]):
             return None
         attr = "id" if isinstance(id, int) else "custom_id"
         child: ViewItem[V] | None = find(
-            lambda i: getattr(i, attr, None) == id, # pyright: ignore[reportAny]
-            self.children, 
+            lambda i: getattr(i, attr, None) == id,  # pyright: ignore[reportAny]
+            self.children,
         )
         if not child:
             for i in self.children:
