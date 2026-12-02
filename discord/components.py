@@ -28,12 +28,15 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import TYPE_CHECKING, Any, ClassVar, TypeVar, overload
 
+from typing_extensions import override
+
 from .asset import AssetMixin
 from .colour import Colour
 from .enums import (
     ButtonStyle,
     ChannelType,
     ComponentType,
+    FileType,
     InputTextStyle,
     SelectDefaultValueType,
     SeparatorSpacingSize,
@@ -1387,6 +1390,10 @@ class FileUpload(Component):
         The maximum number of files that can be uploaded.
     required: :class:`bool` | :obj:`None`
         Whether the file upload field is required or not. Defaults to `True`.
+    file_types: list[:class:`str` | :class:`FileType`]
+            This only checks the file extension. You will still need to validate the file contents.
+
+        .. versionadded:: 2.9
     id: :class:`int` | :obj:`None`
         The file upload's ID.
     """
@@ -1397,6 +1404,7 @@ class FileUpload(Component):
         "min_values",
         "max_values",
         "required",
+        "file_types",
         "id",
     )
 
@@ -1410,9 +1418,16 @@ class FileUpload(Component):
         self.min_values: int | None = data.get("min_values", None)
         self.max_values: int | None = data.get("max_values", None)
         self.required: bool = data.get("required", True)
+        self.file_types: list[str | FileType] = []
+        for f in data.get("file_types") or []:
+            if f in FileType.__members__:
+                self.file_types.append(try_enum(FileType, f))
+            else:
+                self.file_types.append(f)
 
+    @override
     def to_dict(self) -> FileUploadComponentPayload:
-        payload = {
+        payload: FileUploadComponentPayload = {
             "type": 19,
             "custom_id": self.custom_id,
         }
@@ -1428,7 +1443,10 @@ class FileUpload(Component):
         if not self.required:
             payload["required"] = self.required
 
-        return payload  # type: ignore
+        if self.file_types:
+            payload["file_types"] = [str(f) for f in self.file_types]
+
+        return payload
 
 
 class RadioGroup(Component):

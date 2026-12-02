@@ -102,6 +102,7 @@ __all__ = (
     "SelectDefaultValueType",
     "ApplicationEventWebhookStatus",
     "InviteTargetUsersJobStatusCode",
+    "FileType",
     "SharedClientThemeBaseType",
 )
 
@@ -1266,6 +1267,29 @@ class SharedClientThemeBaseType(Enum):
     light = 2
     darker = 3
     midnight = 4
+
+
+class FileType(Enum):
+    """Represents the allowed file types in an attachment option or component. The types are subject to change based on what is supported on Discord clients.
+
+    .. versionadded:: 2.9
+
+    Attributes
+    ----------
+    image: :class:`str`
+        Allow image files. This includes ``.png``, ``.gif``, ``.jpg``, ``.jpeg``, ``.jfif``, ``.webp``, and ``.avif``.
+    video: :class:`str`
+        Allow video files. This includes ``.mp4``, ``.mov``, ``.qt``, and ``.webm``.
+    audio: :class:`str`
+        Allow audio files. This includes ``.mp3``, ``.m4a``, ``.wav``, ``.ogg``, ``.opus``, and ``.flac``.
+    """
+
+    image = "image"
+    video = "video"
+    audio = "audio"
+
+    def __str__(self):
+        return self.value
 
 
 T = TypeVar("T")
