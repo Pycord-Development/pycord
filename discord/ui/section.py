@@ -311,7 +311,7 @@ class Section(ViewItem[V]):
             The overflow menu's ID.
         """
         return self.set_accessory(  # pyright: ignore[reportUnknownMemberType]
-            OverflowMenu(*groups, id=id) 
+            OverflowMenu(*groups, id=id)
         )
 
     def copy_text(self) -> str:
