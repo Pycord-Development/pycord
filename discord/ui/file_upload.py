@@ -99,27 +99,6 @@ class FileUpload(ModalItem):
 
         if not isinstance(required, bool):
             raise TypeError(f"required must be bool not {required.__class__.__name__}")
-        if file_types is not None:
-            if not isinstance(file_types, list):
-                raise TypeError(
-                    f"file_types must be a list, not {file_types.__class__.__name__}"
-                )
-            if len(file_types) > 10:
-                raise ValueError("file_types must be between 0 and 10 in length")
-            for f in file_types:
-                if not isinstance(f, (str, FileType)):
-                    raise TypeError(
-                        "items in file_types must be of type str or FileType"
-                    )
-                if isinstance(f, str):
-                    if len(f) > 16:
-                        raise ValueError(
-                            "custom extensions provided in file_types must be a maximum of 16 characters in length"
-                        )
-                    if not f.startswith("."):
-                        raise ValueError(
-                            'custom extensions provided in file_types must be dot-prefixed (e.g ".png")'
-                        )
         custom_id = os.urandom(16).hex() if custom_id is None else custom_id
         self._attachments: list[Attachment] | None = None
 
@@ -128,9 +107,11 @@ class FileUpload(ModalItem):
             min_values=min_values,
             max_values=max_values,
             required=required,
-            file_types=file_types,
             id=id,
         )
+        
+        if file_types:
+            self.file_types = file_types
 
     def _generate_underlying(
         self,
@@ -147,8 +128,8 @@ class FileUpload(ModalItem):
             custom_id=custom_id or self.custom_id,
             min_values=min_values if min_values is not None else self.min_values,
             max_values=max_values if max_values is not None else self.max_values,
+            file_types=file_types if file_types is not None else self.file_types,
             required=required if required is not None else self.required,
-            file_types=file_types if file_types else [],
             id=id or self.id,
         )
 
