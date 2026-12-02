@@ -109,7 +109,7 @@ class FileUpload(ModalItem):
             required=required,
             id=id,
         )
-        
+
         if file_types:
             self.file_types = file_types
 
