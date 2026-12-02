@@ -350,7 +350,7 @@ class OverflowMenuGroup:
         )
 
         for func in self.__row_children_items__:
-            item: MenuActionItem[DesignerView] = (
+            item: MenuActionItem[DesignerView] = (  # pyright: ignore[reportAny]
                 func.__discord_ui_model_type__(  # pyright: ignore[reportAny,reportFunctionMemberAccess]
                     **func.__discord_ui_model_kwargs__  # pyright: ignore[reportAny,reportFunctionMemberAccess]
                 )

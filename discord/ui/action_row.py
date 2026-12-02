@@ -219,7 +219,7 @@ class ActionRow(ViewItem[V]):
                         id
                     )
                 ):
-                    return child
+                    return child  # pyright: ignore[reportUnknownVariableType]
         return child
 
     def add_button(

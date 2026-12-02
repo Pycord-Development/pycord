@@ -310,8 +310,8 @@ class Section(ViewItem[V]):
         id: :class:`int` | :obj:`None`
             The overflow menu's ID.
         """
-        return self.set_accessory(
-            OverflowMenu(*groups, id=id)  # pyright: ignore[reportUnknownMemberType]
+        return self.set_accessory(  # pyright: ignore[reportUnknownMemberType]
+            OverflowMenu(*groups, id=id) 
         )
 
     def copy_text(self) -> str:
@@ -374,7 +374,7 @@ class Section(ViewItem[V]):
         if self.accessory:
             if hasattr(self.accessory, "walk_items"):
                 yield from r + list(
-                    self.accessory.walk_items()  # pyright: ignore[reportUnknownMemberType,,reportUnknownArgumentTypereportAttributeAccessIssue]
+                    self.accessory.walk_items()  # pyright: ignore[reportUnknownMemberType,reportUnknownArgumentType,reportAttributeAccessIssue]
                 )
             yield from r + [self.accessory]
         else:
