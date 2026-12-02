@@ -882,6 +882,8 @@ class SlashCommandOptionType(Enum):
             datatypes = [cls.from_datatype(op) for op in datatype]
             if all(x == cls.channel for x in datatypes):
                 return cls.channel
+            elif all(x == cls.user for x in datatypes):
+                return cls.user
             elif set(datatypes) <= {cls.role, cls.user}:
                 return cls.mentionable
             else:
@@ -1213,7 +1215,7 @@ class RoleType(IntEnum):
         .. note::
             This is not possible to determine at times because role tags seem to be missing altogether, notably when
             a guild product role is fetched.
-            In such cases :attr:`Role.type` will be :attr:`RoleType.NORMAL` and :attr:`Role.tags` will be :data:`None`.
+            In such cases :attr:`Role.type` will be :attr:`RoleType.NORMAL` and :attr:`Role.tags` will be :obj:`None`.
     PREMIUM_SUBSCRIPTION_BASE: :class:`int`
         The role is a base subscription role.
 
