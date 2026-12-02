@@ -402,7 +402,9 @@ class Option:
         self.description_localizations = kwargs.pop(
             "description_localizations", MISSING
         )
-        self.file_types: list[FileType | str] = cast("list[FileType | str]", kwargs.pop("file_types", []) or [])
+        self.file_types: list[FileType | str] = cast(
+            "list[FileType | str]", kwargs.pop("file_types", []) or []
+        )
         if self.file_types:
             if not isinstance(self.file_types, list):
                 raise TypeError(
