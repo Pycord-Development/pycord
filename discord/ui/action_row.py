@@ -209,15 +209,15 @@ class ActionRow(ViewItem[V]):
             return None
         attr = "id" if isinstance(id, int) else "custom_id"
         child: ViewItem[V] | None = find(
-            lambda i: getattr(i, attr, None) == id,
-            self.children,  # pyright: ignore[reportAny]
+            lambda i: getattr(i, attr, None) == id, # pyright: ignore[reportAny]
+            self.children, 
         )
         if not child:
             for i in self.children:
                 if hasattr(i, "get_item") and (
-                    child := i.get_item(
+                    child := i.get_item(  # pyright: ignore[reportUnknownMemberType,reportAttributeAccessIssue,reportUnknownVariableType]
                         id
-                    )  # pyright: ignore[reportUnknownMemberType,reportAttributeAccessIssue,reportUnknownVariableType]
+                    )
                 ):
                     return child
         return child

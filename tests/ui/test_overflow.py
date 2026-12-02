@@ -115,14 +115,14 @@ class TestMenuActionItem:
         payload = item.to_component_dict()
         assert payload["label"] == "Hi"
         assert (
-            payload["custom_id"]
-            == "hi"  # pyright: ignore[reportTypedDictNotRequiredAccess]
+            payload["custom_id"]  # pyright: ignore[reportTypedDictNotRequiredAccess]
+            == "hi"
         )
         assert payload["style"] == discord.MenuActionItemStyle.danger.value
         assert payload["id"] == 0  # pyright: ignore[reportTypedDictNotRequiredAccess]
         assert (
-            payload["disabled"]
-            is False  # pyright: ignore[reportTypedDictNotRequiredAccess]
+            payload["disabled"]  # pyright: ignore[reportTypedDictNotRequiredAccess]
+            is False
         )
         assert "url" not in payload
         assert payload["type"] == discord.ComponentType.menu_action_item.value
@@ -130,8 +130,8 @@ class TestMenuActionItem:
     def test_to_dict_url_item(self):
         payload = MenuActionItem(url="https://github.com").to_component_dict()
         assert (
-            payload["url"]
-            == "https://github.com"  # pyright: ignore[reportTypedDictNotRequiredAccess]
+            payload["url"]  # pyright: ignore[reportTypedDictNotRequiredAccess]
+            == "https://github.com"
         )
         assert payload["style"] == discord.MenuActionItemStyle.link.value
         assert "custom_id" not in payload
@@ -189,8 +189,8 @@ class TestOverflowMenuGroup:
     def test_to_dict(self):
         payload = make_group(2, label="Menu").to_component_dict()
         assert (
-            payload["label"]
-            == "Menu"  # pyright: ignore[reportTypedDictNotRequiredAccess]
+            payload["label"]  # pyright: ignore[reportTypedDictNotRequiredAccess]
+            == "Menu"
         )
         assert len(payload["components"]) == 2
 
@@ -357,8 +357,8 @@ class TestOverflowMenu:
         assert payload["type"] == discord.ComponentType.overflow_menu.value
         assert len(payload["groups"]) == 2
         assert (
-            payload["groups"][0]["label"]
-            == "A"  # pyright: ignore[reportTypedDictNotRequiredAccess]
+            payload["groups"][0]["label"]  # pyright: ignore[reportTypedDictNotRequiredAccess]
+            == "A"
         )
 
     async def test_subclass_pattern(self):

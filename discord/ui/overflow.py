@@ -166,9 +166,9 @@ class OverflowMenu(ViewItem[V_co]):
 
     def remove_item(
         self,
-        item: (
+        item: (  # pyright: ignore[reportRedeclaration]
             OverflowMenuGroup | MenuActionItem[DesignerView] | str | int
-        ),  # pyright: ignore[reportRedeclaration]
+        ),
     ) -> Self:
         """Removes an item from the overflow. If an int or str is passed, it will remove by Item :attr:`id` or ``custom_id`` respectively.
 
@@ -189,8 +189,8 @@ class OverflowMenu(ViewItem[V_co]):
                 self.groups.remove(item)  # pyright: ignore[reportArgumentType]
                 item.parent = None
             else:
-                item.parent.remove_item(  # pyright: ignore[reportAttributeAccessIssue,reportOptionalMemberAccess]
-                    item  # pyright: ignore[reportArgumentType,reportUnknownMemberType]
+                item.parent.remove_item(  # pyright: ignore[reportAttributeAccessIssue,reportOptionalMemberAccess,reportUnknownMemberType]
+                    item  # pyright: ignore[reportArgumentType]
                 )
         except ValueError:
             pass
@@ -263,9 +263,9 @@ class OverflowMenu(ViewItem[V_co]):
     def refresh_component(  # pyright: ignore[reportIncompatibleMethodOverride]
         self, component: OverflowMenuComponent
     ) -> None:
-        self.underlying: (
+        self.underlying: (  # pyright: ignore[reportIncompatibleMethodOverride]
             OverflowMenuComponent
-        ) = (  # pyright: ignore[reportIncompatibleMethodOverride]
+        ) = ( 
             component
         )
         for i, y in enumerate(component.groups):
@@ -331,8 +331,8 @@ class OverflowMenuGroup:
         for base in reversed(cls.__mro__):
             for member in base.__dict__.values():  # pyright: ignore[reportAny]
                 if hasattr(
-                    member, "__discord_ui_model_type__"
-                ):  # pyright: ignore[reportAny]
+                    member, "__discord_ui_model_type__"  # pyright: ignore[reportAny]
+                ): 
                     children.append(member)  # pyright: ignore[reportAny]
 
         cls.__row_children_items__ = children
@@ -646,9 +646,9 @@ class MenuActionItem(ViewItem[V_co]):
                     + f" {emoji.__class__}"
                 )
 
-        self._underlying: (
+        self._underlying: (  # pyright: ignore[reportIncompatibleVariableOverride]
             MenuActionItemComponent
-        ) = (  # pyright: ignore[reportIncompatibleVariableOverride]
+        ) = (
             self._generate_underlying(
                 custom_id=custom_id,
                 url=url,
@@ -746,8 +746,8 @@ class MenuActionItem(ViewItem[V_co]):
 
     @emoji.setter
     def emoji(
-        self, value: str | GuildEmoji | AppEmoji | PartialEmoji | None
-    ):  # pyright: ignore[reportPropertyTypeMismatch]
+        self, value: str | GuildEmoji | AppEmoji | PartialEmoji | None  # pyright: ignore[reportPropertyTypeMismatch]
+    ):
         if value is None:
             self.underlying.emoji = None
         elif isinstance(value, str):

@@ -1879,9 +1879,9 @@ class OverflowMenu(Component):
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: OverflowMenuComponentPayload):
-        self.type: Literal[
+        self.type: Literal[ # pyright: ignore[reportIncompatibleVariableOverride] # Remove this in PR#3444
             ComponentType.overflow_menu
-        ] = (  # pyright: ignore[reportIncompatibleVariableOverride] # Remove this in PR#3444
+        ] = (
             ComponentType.overflow_menu
         )
         self.id: int | None = data.get("id")

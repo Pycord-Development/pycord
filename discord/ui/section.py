@@ -215,7 +215,7 @@ class Section(ViewItem[V]):
             and self.accessory is not None
             and hasattr(self.accessory, "get_item")
         ):
-            return self.accessory.get_item(  # pyright: ignore[reportUnknownMemberType,reportAttributeAccessIssue]
+            return self.accessory.get_item(  # pyright: ignore[reportUnknownMemberType,reportUnknownVariableType,reportAttributeAccessIssue]
                 id
             )
         return child
@@ -374,7 +374,7 @@ class Section(ViewItem[V]):
         if self.accessory:
             if hasattr(self.accessory, "walk_items"):
                 yield from r + list(
-                    self.accessory.walk_items()  # pyright: ignore[reportUnknownMemberType,reportAttributeAccessIssue]
+                    self.accessory.walk_items()  # pyright: ignore[reportUnknownMemberType,,reportUnknownArgumentTypereportAttributeAccessIssue]
                 )
             yield from r + [self.accessory]
         else:
