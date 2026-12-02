@@ -590,6 +590,8 @@ class MenuActionItem(ViewItem[V_co]):
         The emoji of the item, if available.
     id: :class:`int` | :obj:`None`
         The item's ID.
+    disabled: :class:`bool`
+        Whether the item is disabled or not.
     """
 
     __item_repr_attributes__: tuple[str, ...] = (
