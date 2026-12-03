@@ -40,6 +40,9 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3252](https://github.com/Pycord-Development/pycord/pull/3252))
 - Added support for `file_types` in `FileUpload` and `Attachment`-type slash command `Option`s.
   ([#3284](https://github.com/Pycord-Development/pycord/pull/3284))
+- Added `OverflowMenu`, `OverflowMenuGroup`, and `MenuActionItem`, as well as their `ui`
+  counterparts and related methods.
+  ([#3489](https://github.com/Pycord-Development/pycord/pull/3489))
 
 ### Changed
 
