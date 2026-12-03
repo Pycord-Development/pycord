@@ -64,6 +64,7 @@ from typing import (
     Protocol,
     TypeVar,
     Union,
+    cast,
     overload,
 )
 
@@ -861,18 +862,24 @@ def _parse_ratelimit_header(request: Any, *, use_clock: bool = False) -> float:
     return (reset - now).total_seconds()
 
 
-async def maybe_coroutine(f, *args, **kwargs):
+async def maybe_coroutine(
+    f: Callable[P, T | Awaitable[T]], /, *args: P.args, **kwargs: P.kwargs
+) -> T:
     value = f(*args, **kwargs)
     if _isawaitable(value):
-        return await value
+        return await cast(Awaitable[T], value)
     else:
         return value
 
 
-async def async_all(gen, *, check=_isawaitable):
+async def async_all(
+    gen: Iterable[T | Awaitable[T]],
+    *,
+    check: Callable[[T | Awaitable[T]], bool] = _isawaitable,
+) -> bool:
     for elem in gen:
         if check(elem):
-            elem = await elem
+            elem = await cast(Awaitable[T], elem)
         if not elem:
             return False
     return True
