@@ -587,7 +587,7 @@ class Embed:
 
         If the footer is not set then `None` is returned.
         """
-        if self._footer is None:
+        if self._footer is None or self._footer["text"] == "":
             return None
         return EmbedFooter.from_dict(self._footer)
 

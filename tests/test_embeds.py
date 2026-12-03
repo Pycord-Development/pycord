@@ -268,6 +268,9 @@ def test_footer():
     assert _unset(embed.footer, "text")
     embed.remove_footer()  # idempotent
 
+    embed.set_footer()
+    assert embed.footer is None
+
 
 @pytest.mark.parametrize(
     ("kind", "url"),
