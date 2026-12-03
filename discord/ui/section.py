@@ -165,11 +165,11 @@ class Section(ViewItem[V]):
         ----------
         item: :class:`ViewItem`
             The item to add to the section.
-        index: Optional[class:`int`]
+        index: :class:`int` | :obj:`None`
             Add the new item at the specific index of :attr:`items`. Same behavior as Python's :func:`~list.insert`.
-        before: Optional[Union[:class:`ViewItem`, :class:`int`, :class:`str`]]
+        before: :class:`ViewItem` | :class:`int` | :class:`str` | :obj:`None`
             Add the new item **before** the specified item. If an :class:`int` is provided, the item will be detected by ``id``, otherwise by ``custom_id``.
-        after: Optional[Union[:class:`ViewItem`, :class:`int`, :class:`str`]]
+        after: :class:`ViewItem` | :class:`int` | :class:`str` | :obj:`None`
             Add the new item **after** the specified item. If an :class:`int` is provided, the item will be detected by ``id``, otherwise by ``custom_id``.
 
         Raises
@@ -249,7 +249,7 @@ class Section(ViewItem[V]):
 
         Parameters
         ----------
-        original_item: Union[:class:`ViewItem`, :class:`int`, :class:`str`]
+        original_item: :class:`ViewItem` | :class:`int` | :class:`str`
             The item, item ``id``, or item ``custom_id`` to replace in the section.
         new_item: :class:`ViewItem`
             The new item to insert into the section.
@@ -291,7 +291,7 @@ class Section(ViewItem[V]):
 
         Parameters
         ----------
-        id: :class:`str` | :class:`int`
+        id: :class:`str` | :class:`int` | :obj:`None`
             The id or custom_id of the item to get.
         \*\*attrs
             Keyword arguments that denote attributes to search with.
@@ -400,20 +400,20 @@ class Section(ViewItem[V]):
         ----------
         style: :class:`discord.ButtonStyle`
             The style of the button.
-        custom_id: Optional[:class:`str`]
+        custom_id: :class:`str` | :obj:`None`
             The custom ID of the button that gets received during an interaction.
             If this button is for a URL, it does not have a custom ID.
-        url: Optional[:class:`str`]
+        url: :class:`str` | :obj:`None`
             The URL this button sends you to.
         disabled: :class:`bool`
             Whether the button is disabled or not.
-        label: Optional[:class:`str`]
+        label: :class:`str` | :obj:`None`
             The label of the button, if any. Maximum of 80 chars.
-        emoji: Optional[Union[:class:`.PartialEmoji`, :class:`GuildEmoji`, :class:`AppEmoji`, :class:`str`]]
+        emoji: :class:`.PartialEmoji` | :class:`GuildEmoji` | :class:`AppEmoji` | :class:`str` | :obj:`None`
             The emoji of the button, if any.
-        sku_id: Optional[Union[:class:`int`]]
+        sku_id: :class:`int` | :obj:`None`
             The ID of the SKU this button refers to.
-        id: Optional[:class:`int`]
+        id: :class:`int` | :obj:`None`
             The button's ID.
         """
 

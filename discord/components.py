@@ -984,7 +984,7 @@ class UnfurledMediaItem(AssetMixin):
 
         Parameters
         ----------
-        fp: Union[:class:`io.BufferedIOBase`, :class:`os.PathLike`]
+        fp: :class:`io.BufferedIOBase` | :class:`os.PathLike`
             The file-like object to save this media to or the filename
             to use. If a filename is passed then a file is created with that
             filename and used instead.
@@ -1060,7 +1060,7 @@ class UnfurledMediaItem(AssetMixin):
         ----------
         filename: :class:`str`
             The name to initialize this file with. Defaults to :attr:`resolved_name` if available.
-        description: Optional[:class:`str`]
+        description: :class:`str` | :obj:`None`
             The description of this file.
         spoiler: :class:`bool`
             Whether the file is a spoiler.

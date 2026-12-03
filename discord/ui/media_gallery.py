@@ -194,9 +194,9 @@ class MediaGallery(ViewItem[V]):
 
         Parameters
         ----------
-        \*assets: Union[:class:`discord.Attachment`, :class:`discord.AssetMixin`]
+        \*assets: :class:`discord.Attachment` | :class:`discord.AssetMixin`
             An argument list of assets to add to the gallery. These can be attachments, emojis, stickers, avatars, or anything other model served by Discord.
-        id: Optional[:class:`int`]
+        id: :class:`int` | :obj:`None`
             The gallery's ID.
         new: :class:`bool`
             If ``True``, uses local ``attachment://`` URLs instead of the CDN URLs. Ideal when reuploading assets.
@@ -220,7 +220,7 @@ class MediaGallery(ViewItem[V]):
         ----------
         \*files: :class:`discord.File`
             An argument list of :class:`discord.File` to add to the gallery.
-        id: Optional[:class:`int`]
+        id: :class:`int` | :obj:`None`
             The gallery's ID.
         """
         gallery = cls(id=id)

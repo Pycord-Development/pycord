@@ -449,7 +449,7 @@ class DesignerModal(BaseModal):
         ----------
         data: ModalPayload
             The dict representing a modal
-        timeout: Optional[:class:`float`]
+        timeout: :class:`float` | :obj:`None`
             The timeout of the converted modal.
 
         Returns
@@ -503,9 +503,9 @@ class DesignerModal(BaseModal):
             The label text. Must be 45 characters or fewer.
         item: :class:`ModalItem`
             The initial item attached to this label.
-        description: Optional[:class:`str`]
+        description: :class:`str` | :obj:`None`
             The description for this label. Must be 100 characters or fewer.
-        id: Optional[:class:`int`]
+        id: :class:`int` | :obj:`None`
             The label's ID.
         """
 
@@ -520,7 +520,7 @@ class DesignerModal(BaseModal):
         ----------
         content: :class:`str`
             The content of the TextDisplay
-        id: Optional[:class:`int`]
+        id: :class:`int` | :obj:`None`
             The text display's ID.
         """
 

@@ -2378,7 +2378,7 @@ class Message(Hashable):
 
         Returns
         -------
-        Optional[Union[:class:`discord.ui.DesignerView`, :class:`discord.ui.BaseView`]]
+        :class:`discord.ui.DesignerView` | :class:`discord.ui.BaseView` | :obj:`None`
             The view belonging to this message, if it exists or there are components available to create a new view.
         """
         v = self._state.get_message_view(self.id) if not force else None

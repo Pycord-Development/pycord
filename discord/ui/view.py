@@ -696,7 +696,7 @@ class View(BaseView):
             The timeout of the converted view.
         disable_on_timeout: :class:`bool`
             Whether to disable the view when the timeout is reached. Defaults to ``False``.
-        store: Optional[:class:`bool`]
+        store: :class:`bool`
             Whether this view should be stored for callback listening. Setting it to ``False`` will ignore item callbacks and prevent their values from being refreshed. Defaults to ``True``.
 
         Returns
@@ -730,7 +730,7 @@ class View(BaseView):
             The timeout of the converted view.
         disable_on_timeout: :class:`bool`
             Whether to disable the view when the timeout is reached. Defaults to ``False``.
-        store: Optional[:class:`bool`]
+        store: :class:`bool`
             Whether this view should be stored for callback listening. Setting it to ``False`` will ignore item callbacks and prevent their values from being refreshed. Defaults to ``True``.
 
         Returns
@@ -922,7 +922,7 @@ class DesignerView(BaseView):
             The timeout of the converted view.
         disable_on_timeout: :class:`bool`
             Whether to disable the view when the timeout is reached. Defaults to ``False``.
-        store: Optional[:class:`bool`]
+        store: :class:`bool`
             Whether this view should be stored for callback listening. Setting it to ``False`` will ignore item callbacks and prevent their values from being refreshed. Defaults to ``True``.
 
         Returns
@@ -988,7 +988,7 @@ class DesignerView(BaseView):
             The timeout of the converted view.
         disable_on_timeout: :class:`bool`
             Whether to disable the view when the timeout is reached. Defaults to ``False``.
-        store: Optional[:class:`bool`]
+        store: :class:`bool`
             Whether this view should be stored for callback listening. Setting it to ``False`` will ignore item callbacks and prevent their values from being refreshed. Defaults to ``True``.
 
         Returns
@@ -1027,13 +1027,13 @@ class DesignerView(BaseView):
         ----------
         item: :class:`ViewItem`
             The item to add to the view.
-        index: Optional[class:`int`]
+        index: class:`int` | :obj:`None`
             Add the new item at the specific index of :attr:`children`. Same behavior as Python's :func:`~list.insert`.
-        before: Optional[Union[:class:`ViewItem`, :class:`int`, :class:`str`]]
+        before: :class:`ViewItem` | :class:`int` | :class:`str` | :obj:`None`
             Add the new item **before** the specified item. If an :class:`int` is provided, the item will be detected by ``id``, otherwise by ``custom_id``.
-        after: Optional[Union[:class:`ViewItem`, :class:`int`, :class:`str`]]
+        after: :class:`ViewItem` | :class:`int` | :class:`str` | :obj:`None`
             Add the new item **after** the specified item. If an :class:`int` is provided, the item will be detected by ``id``, otherwise by ``custom_id``.
-        into: Optional[Union[:class:`ViewItem`, :class:`int`, :class:`str`]]
+        into: :class:`ViewItem` | :class:`int` | :class:`str` | :obj:`None`
             Add the new item **into** the specified item. This would be equivalent to `into.add_item(item)`, where `into` is a :class:`ViewItem`.
             If an :class:`int` is provided, the item will be detected by ``id``, otherwise by ``custom_id``.
 
@@ -1108,7 +1108,7 @@ class DesignerView(BaseView):
 
         Parameters
         ----------
-        original_item: Union[:class:`ViewItem`, :class:`int`, :class:`str`]
+        original_item: :class:`ViewItem` | :class:`int` | :class:`str`
             The item, item ``id``, or item ``custom_id`` to replace in the view.
         new_item: :class:`ViewItem`
             The new item to insert into the view.
@@ -1158,9 +1158,9 @@ class DesignerView(BaseView):
 
         Parameters
         ----------
-        *items: Union[:class:`Button`, :class:`Select`]
+        *items: :class:`Button` | :class:`Select`
             The items this action row contains.
-        id: Optional[:class:`int`]
+        id: :class:`int` | :obj:`None`
             The action row's ID.
         """
         from .action_row import ActionRow
@@ -1183,7 +1183,7 @@ class DesignerView(BaseView):
         ----------
         *items: :class:`ViewItem`
             The items contained in this container.
-        id: Optional[:class:`int`]
+        id: :class:`int` | :obj:`None`
             The container's ID.
         """
         from .container import Container
@@ -1208,10 +1208,10 @@ class DesignerView(BaseView):
         *items: :class:`ViewItem`
             The items contained in this section, up to 3.
             Currently only supports :class:`~discord.ui.TextDisplay`.
-        accessory: Optional[:class:`ViewItem`]
+        accessory: :class:`ViewItem` | :obj:`None`
             The section's accessory. This is displayed in the top right of the section.
             Currently only supports :class:`~discord.ui.Button` and :class:`~discord.ui.Thumbnail`.
-        id: Optional[:class:`int`]
+        id: :class:`int` | :obj:`None`
             The section's ID.
         """
         from .section import Section
@@ -1227,7 +1227,7 @@ class DesignerView(BaseView):
         ----------
         content: :class:`str`
             The content of the TextDisplay
-        id: Optional[:class:`int`]
+        id: :class:`int` | :obj:`None`
             The text displays' ID.
         """
         from .text_display import TextDisplay
@@ -1249,7 +1249,7 @@ class DesignerView(BaseView):
         ----------
         *items: :class:`MediaGalleryItem`
             The media this gallery contains.
-        id: Optional[:class:`int`]
+        id: :class:`int` | :obj:`None`
             The gallery's ID.
         """
         from .media_gallery import MediaGallery
@@ -1265,9 +1265,9 @@ class DesignerView(BaseView):
         ----------
         url: :class:`str`
             The URL of this file's media. This must be an ``attachment://`` URL that references a :class:`~discord.File`.
-        spoiler: Optional[:class:`bool`]
+        spoiler: :class:`bool`
             Whether the file has the spoiler overlay. Defaults to ``False``.
-        id: Optional[:class:`int`]
+        id: :class:`int` | :obj:`None`
             The file's ID.
         """
         from .file import File
@@ -1291,7 +1291,7 @@ class DesignerView(BaseView):
             Whether the separator is a divider. Defaults to ``True``.
         spacing: :class:`~discord.SeparatorSpacingSize`
             The spacing size of the separator. Defaults to :attr:`~discord.SeparatorSpacingSize.small`.
-        id: Optional[:class:`int`]
+        id: :class:`int` | :obj:`None`
             The separator's ID.
         """
         from .separator import Separator

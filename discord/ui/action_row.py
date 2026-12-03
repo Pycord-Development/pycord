@@ -159,11 +159,11 @@ class ActionRow(ViewItem[V]):
         ----------
         item: :class:`ViewItem`
             The item to add to the action row.
-        index: Optional[class:`int`]
+        index: :class:`int` | :obj:`None`
             Add the new item at the specific index of :attr:`children`. Same behavior as Python's :func:`~list.insert`.
-        before: Optional[Union[:class:`ViewItem`, :class:`int`, :class:`str`]]
+        before: :class:`ViewItem` | :class:`int` | :class:`str` | :obj:`None`
             Add the new item **before** the specified item. If an :class:`int` is provided, the item will be detected by ``id``, otherwise by ``custom_id``.
-        after: Optional[Union[:class:`ViewItem`, :class:`int`, :class:`str`]]
+        after: :class:`ViewItem` | :class:`int` | :class:`str` | :obj:`None`
             Add the new item **after** the specified item. If an :class:`int` is provided, the item will be detected by ``id``, otherwise by ``custom_id``.
 
         Raises
@@ -241,7 +241,7 @@ class ActionRow(ViewItem[V]):
 
         Parameters
         ----------
-        original_item: Union[:class:`ViewItem`, :class:`int`, :class:`str`]
+        original_item: :class:`ViewItem` | :class:`int` | :class:`str` | :obj:`None`
             The item, item ``id``, or item ``custom_id`` to replace in the row.
         new_item: :class:`ViewItem`
             The new item to insert into the row.
