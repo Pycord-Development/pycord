@@ -51,7 +51,6 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3093](https://github.com/Pycord-Development/pycord/pull/3093))
 - Added `read`, `save`, and `to_file` to `UnfurledMediaItem`
   ([#3093](https://github.com/Pycord-Development/pycord/pull/3093))
-- Added `RoleColours.HOLOGRAPHIC_PRIMARY`, `RoleColours.HOLOGRAPHIC_SECONDARY`, and
 
 ### Changed
 
