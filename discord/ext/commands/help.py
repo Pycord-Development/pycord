@@ -518,7 +518,9 @@ class HelpCommand:
         """
         return f'No command called "{string}" found.'
 
-    def subcommand_not_found(self, command, string):
+    def subcommand_not_found(
+        self, command: Command[Any, Any, Any] | Group[Any, Any, Any], string: str
+    ) -> str:
         """|maybecoro|
 
         A method called when a command did not have a subcommand requested in the help command.

@@ -26,11 +26,12 @@ DEALINGS IN THE SOFTWARE.
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 from .abc import Messageable, _purge_messages_helper
 from .enums import (
     ChannelType,
+    SlashCommandOptionType,
 )
 from .enums import ThreadArchiveDuration as ThreadArchiveDurationEnum
 from .enums import try_enum
@@ -140,6 +141,10 @@ class Thread(Messageable, Hashable):
 
         .. versionadded:: 2.3
     """
+
+    _slash_command_option_type: ClassVar[SlashCommandOptionType] = (
+        SlashCommandOptionType.channel
+    )
 
     __slots__ = (
         "name",

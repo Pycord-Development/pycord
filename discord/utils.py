@@ -286,6 +286,18 @@ def parse_time(timestamp: str | None) -> datetime.datetime | None:
     return None
 
 
+def _takes_arguments_of(
+    arguments: Callable[P, object],
+) -> Callable[[Callable[..., T]], Callable[P, T]]:
+    """Gives the decorated function the signature of ``arguments``, works for both type checkers and for runtime signature inspectioh."""
+
+    def decorator(func: Callable[..., T]) -> Callable[P, T]:
+        setattr(func, "__signature__", _signature(arguments))
+        return func
+
+    return decorator
+
+
 def copy_doc(original: Callable) -> Callable[[T], T]:
     def decorator(overridden: T) -> T:
         overridden.__doc__ = original.__doc__

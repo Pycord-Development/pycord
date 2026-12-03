@@ -25,13 +25,14 @@ DEALINGS IN THE SOFTWARE.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, ClassVar, TypeVar
 
 import discord.abc
 
 from .asset import Asset
 from .collectibles import Collectibles, Nameplate
 from .colour import Colour
+from .enums import SlashCommandOptionType
 from .flags import PublicUserFlags
 from .iterators import EntitlementIterator
 from .monetization import Entitlement
@@ -579,6 +580,10 @@ class User(BaseUser, discord.abc.Messageable):
 
         .. versionadded:: 2.7
     """
+
+    _slash_command_option_type: ClassVar[SlashCommandOptionType] = (
+        SlashCommandOptionType.user
+    )
 
     __slots__ = ("_stored",)
 

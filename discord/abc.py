@@ -32,6 +32,7 @@ from collections.abc import Callable, Iterable, Sequence
 from typing import (
     TYPE_CHECKING,
     Any,
+    ClassVar,
     Protocol,
     TypeAlias,
     TypeVar,
@@ -41,7 +42,7 @@ from typing import (
 
 from . import utils
 from .context_managers import Typing
-from .enums import ChannelType
+from .enums import ChannelType, SlashCommandOptionType
 from .errors import ClientException, InvalidArgument
 from .file import File, VoiceMessage
 from .flags import ChannelFlags, MessageFlags
@@ -331,6 +332,10 @@ class GuildChannel:
         The position in the channel list. This is a number that starts at 0.
         e.g. the top channel is position 0.
     """
+
+    _slash_command_option_type: ClassVar[SlashCommandOptionType] = (
+        SlashCommandOptionType.channel
+    )
 
     __slots__ = ()
 
@@ -2182,4 +2187,6 @@ class Connectable(Protocol):
 
 class Mentionable:
     # TODO: documentation, methods if needed
-    pass
+    _slash_command_option_type: ClassVar[SlashCommandOptionType] = (
+        SlashCommandOptionType.mentionable
+    )
