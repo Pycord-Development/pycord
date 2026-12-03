@@ -1071,7 +1071,9 @@ class DesignerView(BaseView):
             if isinstance(ref, (int, str)):
                 ref = parent.get_item(ref)
                 if not ref:
-                    raise ValueError(f"Could not find {before or after} in parent {parent}.")
+                    raise ValueError(
+                        f"Could not find {before or after} in parent {parent}."
+                    )
             try:
                 if ref.parent is parent:
                     i = parent.items.index(ref)
