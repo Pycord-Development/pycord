@@ -26,8 +26,8 @@ from __future__ import annotations
 
 import asyncio
 import time
-from operator import attrgetter
 from collections.abc import Callable
+from operator import attrgetter
 from typing import TYPE_CHECKING, Any
 
 from ..utils import find, get

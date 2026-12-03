@@ -26,10 +26,10 @@ DEALINGS IN THE SOFTWARE.
 from __future__ import annotations
 
 import io
-from os import PathLike, path
-from urllib.parse import urlparse
 from collections.abc import Iterator
+from os import PathLike, path
 from typing import TYPE_CHECKING, Any, ClassVar, TypeVar, overload
+from urllib.parse import urlparse
 
 from typing_extensions import override
 

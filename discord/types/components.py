@@ -262,8 +262,4 @@ AllowedLabelComponents = (
     | CheckboxGroupComponent
 )
 
-AllowedModalComponents = (
-    ActionRow
-    | LabelComponent
-    | TextDisplayComponent
-)
+AllowedModalComponents = ActionRow | LabelComponent | TextDisplayComponent
