@@ -123,7 +123,7 @@ __all__ = (
     "users_to_csv",
     "utcnow",
     "warn_deprecated",
-    "_takes_arguments_of"
+    "_takes_arguments_of",
 )
 
 _log = logging.getLogger(__name__)
