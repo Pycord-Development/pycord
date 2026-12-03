@@ -43,11 +43,11 @@ if TYPE_CHECKING:
 def _item_getter(iterable, **attrs) -> Item | None:
     if not attrs:
         return None
-    
+
     converted = [
         (attrgetter(attr.replace("__", ".")), value) for attr, value in attrs.items()
     ]
-    
+
     for item in iterable:
         try:
             for pred, value in converted:
