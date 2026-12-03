@@ -30,8 +30,6 @@ from typing import TYPE_CHECKING, Any, ClassVar, Literal, TypeVar, overload
 
 from typing_extensions import Self, override
 
-from typing_extensions import override
-
 from .asset import AssetMixin
 from .colour import Colour
 from .enums import (

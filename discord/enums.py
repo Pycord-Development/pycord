@@ -1270,6 +1270,8 @@ class SharedClientThemeBaseType(Enum):
     light = 2
     darker = 3
     midnight = 4
+
+
 class FileType(Enum):
     """Represents the allowed file types in an attachment option or component. The types are subject to change based on what is supported on Discord clients.
 

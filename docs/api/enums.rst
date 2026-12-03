@@ -2704,7 +2704,7 @@ of :class:`enum.Enum`.
     .. attribute:: read_only
 
         Represents the team read only role.
-        
+
 .. class:: FileType
     Represents the allowed file types in an attachment option or component. The types are subject to change based on what is supported on Discord clients.
 
