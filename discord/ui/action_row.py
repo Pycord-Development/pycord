@@ -172,7 +172,9 @@ class ActionRow(ViewItem[V]):
             A :class:`ViewItem` was not passed.
         ValueError
             Maximum number of items has been exceeded (5 buttons or 1 select),
-            or a searched item could not be found in the row.
+            or you specified the row attribute on the item,
+            or a searched item could not be found in the row,
+            or you specified multiple of before, after, or index.
         """
         if sum(x is not None for x in (before, after, index)) > 1:
             raise ValueError("Can only specify one of before, after, and index.")
@@ -243,6 +245,13 @@ class ActionRow(ViewItem[V]):
             The item, item ``id``, or item ``custom_id`` to replace in the row.
         new_item: :class:`ViewItem`
             The new item to insert into the row.
+
+        Raises
+        ------
+        TypeError
+            A :class:`ViewItem` was not passed.
+        ValueError
+            A searched item could not be found in the row.
         """
 
         if not isinstance(new_item, (Select, Button)):

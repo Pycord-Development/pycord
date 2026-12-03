@@ -188,7 +188,8 @@ class Container(ViewItem[V]):
         TypeError
             A :class:`ViewItem` was not passed.
         ValueError
-            A searched item could not be found in the container.
+            A searched item could not be found in the container,
+            or you specified multiple of before, after, or index.
         """
         if sum(x is not None for x in (before, after, index)) > 1:
             raise ValueError("Can only specify one of before, after, and index.")
@@ -272,7 +273,17 @@ class Container(ViewItem[V]):
             The item, item ``id``, or item ``custom_id`` to replace in the container.
         new_item: :class:`ViewItem`
             The new item to insert into the container.
+
+        Raises
+        ------
+        ValueError
+            A searched item could not be found in the container.
         """
+
+        if not isinstance(new_item, ViewItem):
+            raise TypeError(
+                f"expected new_item to be ViewItem, not {new_item.__class__!r}"
+            )
 
         if isinstance(original_item, (str, int)):
             original_item = self.get_item(original_item)

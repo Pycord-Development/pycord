@@ -1043,7 +1043,8 @@ class DesignerView(BaseView):
             A :class:`ViewItem` was not passed.
         ValueError
             Maximum number of items has been exceeded (40),
-            or a searched item could not be found in the view.
+            or a searched item could not be found in the view,
+            or you specified multiple of before, after, or index.
         """
         if sum(x is not None for x in (before, after, index)) > 1:
             raise ValueError("Can only specify one of before, after, and index.")
@@ -1112,12 +1113,15 @@ class DesignerView(BaseView):
         -------
         :class:`BaseView`
             The view instance.
+
+        Raises
+        ------
+        TypeError
+            A :class:`ViewItem` or id/custom_id was not passed.
+        ValueError
+            A searched item could not be found in the view.
         """
 
-        if not original_item:
-            raise TypeError(
-                f"expected original_item to be a valid ViewItem, str, or int, not {new_item.__class__!r}"
-            )
         if not isinstance(new_item, ViewItem):
             raise TypeError(
                 f"expected new_item to be ViewItem, not {new_item.__class__!r}"
@@ -1152,7 +1156,7 @@ class DesignerView(BaseView):
         ----------
         *items: Union[:class:`Button`, :class:`Select`]
             The items this action row contains.
-        id: Optiona[:class:`int`]
+        id: Optional[:class:`int`]
             The action row's ID.
         """
         from .action_row import ActionRow
@@ -1219,7 +1223,7 @@ class DesignerView(BaseView):
         ----------
         content: :class:`str`
             The content of the TextDisplay
-        id: Optiona[:class:`int`]
+        id: Optional[:class:`int`]
             The text displays' ID.
         """
         from .text_display import TextDisplay
@@ -1241,7 +1245,7 @@ class DesignerView(BaseView):
         ----------
         *items: :class:`MediaGalleryItem`
             The media this gallery contains.
-        id: Optiona[:class:`int`]
+        id: Optional[:class:`int`]
             The gallery's ID.
         """
         from .media_gallery import MediaGallery
@@ -1259,7 +1263,7 @@ class DesignerView(BaseView):
             The URL of this file's media. This must be an ``attachment://`` URL that references a :class:`~discord.File`.
         spoiler: Optional[:class:`bool`]
             Whether the file has the spoiler overlay. Defaults to ``False``.
-        id: Optiona[:class:`int`]
+        id: Optional[:class:`int`]
             The file's ID.
         """
         from .file import File

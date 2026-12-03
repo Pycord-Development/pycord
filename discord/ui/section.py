@@ -178,7 +178,8 @@ class Section(ViewItem[V]):
             An :class:`ViewItem` was not passed.
         ValueError
             Maximum number of items has been exceeded (3),
-            or a searched item could not be found in the section.
+            or a searched item could not be found in the section,
+            or you specified multiple of before, after, or index.
         """
         if sum(x is not None for x in (before, after, index)) > 1:
             raise ValueError("Can only specify one of before, after, and index.")
@@ -252,12 +253,15 @@ class Section(ViewItem[V]):
             The item, item ``id``, or item ``custom_id`` to replace in the section.
         new_item: :class:`ViewItem`
             The new item to insert into the section.
+
+        Raises
+        ------
+        TypeError
+            A :class:`ViewItem` was not passed.
+        ValueError
+            A searched item could not be found in the section.
         """
 
-        if not original_item:
-            raise TypeError(
-                f"expected original_item to be a valid ViewItem, str, or int, not {new_item.__class__!r}"
-            )
         if not isinstance(new_item, ViewItem):
             raise TypeError(
                 f"expected new_item to be ViewItem, not {new_item.__class__!r}"
