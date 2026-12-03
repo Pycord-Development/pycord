@@ -269,9 +269,7 @@ class ApplicationCommand(_BaseCommand, Generic[CogT, P, T]):
         arguments in.
         """
         if self.cog is not None:
-            return await self.callback(
-                self.cog, ctx, *args, **kwargs
-            )  # pyright: ignore[reportCallIssue]
+            return await self.callback(self.cog, ctx, *args, **kwargs)  # pyright: ignore[reportCallIssue]
         return await self.callback(ctx, *args, **kwargs)
 
     @property
@@ -755,7 +753,8 @@ class SlashCommand(ApplicationCommand):
 
         self.attached_to_group: bool = False
 
-        self.options: list[Option] = kwargs.get("options", []) or self._parse_options()
+        self._options_kwargs = kwargs.get("options", [])
+        self.options: list[Option] = self._parse_options()
 
         try:
             checks = func.__commands_checks__
@@ -784,11 +783,30 @@ class SlashCommand(ApplicationCommand):
         return params
 
     def _parse_options(self) -> list[Option]:
+        if self._options_kwargs:
+            from .options import _get_parameters
+
+            params = list(
+                _get_parameters(
+                    self.callback, cog=type(self.cog) if self.cog else None
+                ).items()
+            )
+            options_list = list(self._options_kwargs)
+            if len(options_list) > len(params):
+                raise ClientException("Too many arguments passed to the options kwarg.")
+            for opt, (p_name, _p_obj) in zip(options_list, params):
+                if opt.name is None:
+                    opt.name = p_name
+                opt._parameter_name = p_name
+                _validate_names(opt)
+                _validate_descriptions(opt)
+            return options_list
+
         final_options = _get_options(
             self.callback, cog=type(self.cog) if self.cog else None
         )
         for option in final_options.values():
-            _validate_names(option._param_name)
+            _validate_names(option)
             _validate_descriptions(option)
 
         return list(final_options.values())
@@ -834,7 +852,7 @@ class SlashCommand(ApplicationCommand):
             or value is None
             and old_cog is not None
         ):
-            self._parse_options()
+            self.options = self._parse_options()
 
     @property
     def is_subcommand(self) -> bool:
@@ -875,9 +893,9 @@ class SlashCommand(ApplicationCommand):
         self, ctx: ApplicationContext, options: dict[Option, Any]
     ) -> None:
         kwargs: dict[str, Any] = {
-            option._param_name: value
+            option._parameter_name: value
             for option, value in options.items()
-            if option._param_name
+            if option._parameter_name
         }
 
         if self.cog is not None:
@@ -901,7 +919,7 @@ class SlashCommand(ApplicationCommand):
         Optional[:class:`Option`]
             The option with the given name, or ``None`` if no such option exists.
         """
-        return find(lambda o: o.name == name or o._param_name == name, self.options)
+        return find(lambda o: o.name == name or o._parameter_name == name, self.options)
 
     async def _invoke(self, ctx: ApplicationContext) -> None:
         data = ctx.interaction.data
@@ -937,7 +955,7 @@ class SlashCommand(ApplicationCommand):
 
         # TODO: Parse the args better
         kwargs = {}
-        for arg in ctx.interaction.data.get("options", []):
+        for arg in data.get("options", []):
             op = find(lambda x: x.name == arg["name"], self.options)
             if op is None:
                 continue
@@ -951,7 +969,7 @@ class SlashCommand(ApplicationCommand):
                 SlashCommandOptionType.attachment,
                 SlashCommandOptionType.mentionable,
             ):
-                resolved = ctx.interaction.data.get("resolved", {})
+                resolved = data.get("resolved", {})
                 if (
                     op._api_type
                     in (SlashCommandOptionType.user, SlashCommandOptionType.mentionable)
@@ -1024,22 +1042,22 @@ class SlashCommand(ApplicationCommand):
             ):
                 pass
 
-            elif inspect.isclass(op._param_type) and issubclass(
-                op._param_type, (Enum, DiscordEnum)
+            elif inspect.isclass(op._parameter_type) and issubclass(
+                op._parameter_type, (Enum, DiscordEnum)
             ):
                 if isinstance(arg, str) and arg.isdigit():
                     try:
-                        arg = op._param_type(int(arg))
+                        arg = op._parameter_type(int(arg))
                     except ValueError:
-                        arg = op._param_type(arg)
+                        arg = op._parameter_type(arg)
                 elif choice := find(lambda c: c.value == arg, op.choices):
-                    arg = getattr(op._param_type, choice.name)
+                    arg = getattr(op._parameter_type, choice.name)
 
-            kwargs[op._param_name] = arg
+            kwargs[op._parameter_name] = arg
 
         for o in self.options:
-            if o._param_name not in kwargs:
-                kwargs[o._param_name] = o.default
+            if o._parameter_name not in kwargs:
+                kwargs[o._parameter_name] = o.default
 
         if self.cog is not None:
             await self.callback(self.cog, ctx, **kwargs)
@@ -1054,9 +1072,9 @@ class SlashCommand(ApplicationCommand):
         for op in ctx.interaction.data.get("options", []):
             if op.get("focused", False):
                 option = find(lambda o: o.name == op["name"], self.options)
-                values.update(
-                    {i["name"]: i["value"] for i in ctx.interaction.data["options"]}
-                )
+                values.update({
+                    i["name"]: i["value"] for i in ctx.interaction.data["options"]
+                })
                 ctx.command = self
                 ctx.focused = option
                 ctx.value = op.get("value")

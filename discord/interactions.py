@@ -1956,15 +1956,3 @@ class InteractionCallback:
         This might be useful for determining if the message was forced to be ephemeral.
         """
         return self._response_message_ephemeral
-
-
-class _ResolvedInteractionData:
-    """Represents the resolved data of an interaction."""
-
-    def __init__(self, data: ResolvedInteractionDataPayload, state: ConnectionState):
-        self._state = state
-        self.users: dict[int, User] = {}
-        self.members: dict[int, Member] = {}
-        self.roles: dict[int, Role] = {}
-        self.channels: dict[int, InteractionChannel] = {}
-        self.attachments: dict[int, Attachment] = {}
