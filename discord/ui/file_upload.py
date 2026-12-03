@@ -28,7 +28,7 @@ import os
 from typing import TYPE_CHECKING
 
 from ..components import FileUpload as FileUploadComponent
-from ..enums import ComponentType
+from ..enums import ComponentType, FileType
 from ..message import Attachment
 from .item import ModalItem
 
@@ -46,18 +46,26 @@ class FileUpload(ModalItem):
 
     Parameters
     ----------
-    custom_id: Optional[:class:`str`]
+    custom_id: :class:`str` | :obj:`None`
         The ID of the file upload field that gets received during an interaction.
-    min_values: Optional[:class:`int`]
+    min_values: :class:`int` | :obj:`None`
         The minimum number of files that must be uploaded.
         Defaults to 0 and must be between 0 and 10, inclusive.
-    max_values: Optional[:class:`int`]
+    max_values: :class:`int` | :obj:`None`
         The maximum number of files that can be uploaded.
         Must be between 1 and 10, inclusive.
-    required: Optional[:class:`bool`]
+    required: :class:`bool`
         Whether the file upload field is required or not. Defaults to ``True``.
-    id: Optional[:class:`int`]
+    id: :class:`int` | :obj:`None`
         The file upload field's ID.
+    file_types: list[:class:`str` | :class:`FileType`]
+        The file types allowed in this file upload. Supports a mix of :class:`FileType` and dot-prefixed extensions (e.g., ``".pdf"``).
+        A maximum of 10 file types can be provided, up to 16 characters each.
+
+        .. warning::
+            This only checks the file extension. You will still need to validate the file contents.
+
+        .. versionadded:: 2.9
     """
 
     __item_repr_attributes__: tuple[str, ...] = (
@@ -65,6 +73,7 @@ class FileUpload(ModalItem):
         "min_values",
         "max_values",
         "custom_id",
+        "file_types",
         "id",
     )
 
@@ -75,6 +84,7 @@ class FileUpload(ModalItem):
         min_values: int | None = None,
         max_values: int | None = None,
         required: bool = True,
+        file_types: list[str | FileType] | None = None,
         id: int | None = None,
     ):
         super().__init__()
@@ -86,8 +96,9 @@ class FileUpload(ModalItem):
             raise TypeError(
                 f"expected custom_id to be str, not {custom_id.__class__.__name__}"
             )
+
         if not isinstance(required, bool):
-            raise TypeError(f"required must be bool not {required.__class__.__name__}")  # type: ignore
+            raise TypeError(f"required must be bool not {required.__class__.__name__}")
         custom_id = os.urandom(16).hex() if custom_id is None else custom_id
         self._attachments: list[Attachment] | None = None
 
@@ -99,12 +110,16 @@ class FileUpload(ModalItem):
             id=id,
         )
 
+        if file_types:
+            self.file_types = file_types
+
     def _generate_underlying(
         self,
         custom_id: str | None = None,
         min_values: int | None = None,
         max_values: int | None = None,
         required: bool | None = None,
+        file_types: list[str | FileType] | None = None,
         id: int | None = None,
     ) -> FileUploadComponent:
         super()._generate_underlying(FileUploadComponent)
@@ -113,6 +128,7 @@ class FileUpload(ModalItem):
             custom_id=custom_id or self.custom_id,
             min_values=min_values if min_values is not None else self.min_values,
             max_values=max_values if max_values is not None else self.max_values,
+            file_types=file_types if file_types is not None else self.file_types,
             required=required if required is not None else self.required,
             id=id or self.id,
         )
@@ -168,6 +184,43 @@ class FileUpload(ModalItem):
         self.underlying.required = bool(value)
 
     @property
+    def file_types(self) -> list[str | FileType]:
+        """The file types allowed in this file upload. Supports a mix of :class:`FileType` and dot-prefixed extensions (e.g., ``".pdf"``).
+        A maximum of 10 file types can be provided, up to 16 characters each.
+
+        .. warning::
+            This only checks the file extension. You will still need to validate the file contents.
+
+        .. versionadded:: 2.9
+        """
+        return self.underlying.file_types
+
+    @file_types.setter
+    def file_types(self, value: list[str | FileType] | None):
+        if value:
+            if not isinstance(value, list):
+                raise TypeError(
+                    f"file_types must be a list, not {value.__class__.__name__}"
+                )
+            if len(value) > 10:
+                raise ValueError("file_types must be between 0 and 10 in length")
+            for f in value:
+                if not isinstance(f, (str, FileType)):
+                    raise TypeError(
+                        "items in file_types must be of type str or FileType"
+                    )
+                if isinstance(f, str):
+                    if len(f) > 16:
+                        raise ValueError(
+                            "custom extensions provided in file_types must be a maximum of 16 characters in length"
+                        )
+                    if not f.startswith("."):
+                        raise ValueError(
+                            'custom extensions provided in file_types must be dot-prefixed (e.g ".png")'
+                        )
+        self.underlying.file_types = value or []
+
+    @property
     def values(self) -> list[Attachment] | None:
         """The files that were uploaded to the field. This will be ``None`` if the file upload has not been submitted via a modal yet."""
         return self._attachments
@@ -195,5 +248,6 @@ class FileUpload(ModalItem):
             min_values=component.min_values,
             max_values=component.max_values,
             required=component.required,
+            file_types=component.file_types,
             id=component.id,
         )

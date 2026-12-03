@@ -1,5 +1,3 @@
-from typing import Union
-
 import discord
 from discord import option
 
@@ -41,13 +39,13 @@ async def hello(
 @bot.slash_command(name="channel")
 @option(
     "channel",
-    Union[discord.TextChannel, discord.VoiceChannel],
+    discord.TextChannel | discord.VoiceChannel,
     # You can specify allowed channel types by passing a union of them like this.
     description="Select a channel",
 )
 async def select_channel(
     ctx: discord.ApplicationContext,
-    channel: Union[discord.TextChannel, discord.VoiceChannel],
+    channel: discord.TextChannel | discord.VoiceChannel,
 ):
     await ctx.respond(f"Hi! You selected {channel.mention} channel.")
 

@@ -26,8 +26,9 @@ DEALINGS IN THE SOFTWARE.
 from __future__ import annotations
 
 import datetime
+from collections.abc import Callable, Generator
 from functools import cached_property
-from typing import TYPE_CHECKING, Any, Callable, ClassVar, Generator, TypeVar
+from typing import TYPE_CHECKING, Any, ClassVar, TypeVar
 
 from . import enums, utils
 from .asset import Asset
@@ -213,7 +214,7 @@ def _transform_communication_disabled_until(
     entry: AuditLogEntry, data: str
 ) -> datetime.datetime | None:
     if data:
-        return datetime.datetime.fromisoformat(data)
+        return utils.parse_time(data)
     return None
 
 
@@ -490,7 +491,7 @@ class AuditLogEntry(Hashable):
     -----------
     action: :class:`AuditLogAction`
         The action that was done.
-    user: Optional[:class:`abc.User`]
+    user: :class:`abc.User` | :obj:`None`
         The user who initiated this action. Usually a :class:`Member`\, unless gone
         then it's a :class:`User`.
     id: :class:`int`
@@ -498,7 +499,7 @@ class AuditLogEntry(Hashable):
     target: Any
         The target that got changed. The exact type of this depends on
         the action being done.
-    reason: Optional[:class:`str`]
+    reason: :class:`str` | :obj:`None`
         The reason this action was done.
     extra: Any
         Extra information that this entry has that might be useful.

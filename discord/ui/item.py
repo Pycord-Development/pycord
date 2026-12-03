@@ -25,7 +25,8 @@ DEALINGS IN THE SOFTWARE.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Callable, Coroutine, Generic, TypeVar
+from collections.abc import Callable, Coroutine
+from typing import TYPE_CHECKING, Any, Generic, TypeVar
 
 from ..interactions import Interaction
 
@@ -141,7 +142,7 @@ class Item(Generic[T]):
 
         Returns
         -------
-        Optional[:class:`int`]
+        :class:`int` | :obj:`None`
             The ID of this item, or ``None`` if the user didn't set one.
         """
         return self.underlying and self.underlying.id
@@ -203,7 +204,7 @@ class ViewItem(Item[V]):
 
         Returns
         -------
-        Optional[:class:`BaseView`]
+        :class:`BaseView` | :obj:`None`
             The parent view of this item, or ``None`` if the item is not attached to any view.
         """
         if self._view:
@@ -272,7 +273,7 @@ class ModalItem(Item[M]):
 
         Returns
         -------
-        Optional[:class:`BaseModal`]
+        :class:`BaseModal` | :obj:`None`
             The parent modal of this item, or ``None`` if the item is not attached to any modal.
         """
         return self._modal

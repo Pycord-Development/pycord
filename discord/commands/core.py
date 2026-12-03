@@ -30,20 +30,22 @@ import datetime
 import functools
 import inspect
 import re
-import sys
 import types
-from collections import OrderedDict
+from collections.abc import Callable, Coroutine, Generator
 from enum import Enum
 from typing import (
     TYPE_CHECKING,
+    Annotated,
     Any,
-    Callable,
-    Coroutine,
-    Generator,
     Generic,
+    Literal,
     TypeVar,
     Union,
+    get_args,
+    get_origin,
 )
+
+from typing_extensions import Self
 
 from ..channel import PartialMessageable, _threaded_guild_channel_factory
 from ..enums import Enum as DiscordEnum
@@ -65,11 +67,6 @@ from ..utils import MISSING, async_all, find, maybe_coroutine, utcnow, warn_depr
 from .context import ApplicationContext, AutocompleteContext
 from .options import Option, OptionChoice
 
-if sys.version_info >= (3, 11):
-    from typing import Annotated, Literal, Self, get_args, get_origin
-else:
-    from typing_extensions import Annotated, Literal, Self, get_args, get_origin
-
 __all__ = (
     "_BaseCommand",
     "ApplicationCommand",
@@ -86,7 +83,9 @@ __all__ = (
 )
 
 if TYPE_CHECKING:
-    from typing_extensions import Concatenate, Never, ParamSpec
+    from typing import Concatenate, ParamSpec
+
+    from typing_extensions import Never
 
     from .. import Permissions
     from ..bot import C
@@ -306,7 +305,11 @@ class ApplicationCommand(_BaseCommand, Generic[CogT, P, T]):
             "2.6",
             reference="https://docs.discord.com/developers/change-log#user-installable-apps-preview",
         )
-        return InteractionContextType.guild in self.contexts and len(self.contexts) == 1
+        return (
+            self.contexts is not None
+            and InteractionContextType.guild in self.contexts
+            and len(self.contexts) == 1
+        )
 
     @guild_only.setter
     def guild_only(self, value: bool) -> None:
@@ -475,7 +478,7 @@ class ApplicationCommand(_BaseCommand, Generic[CogT, P, T]):
             ctx.bot.dispatch("application_command_error", ctx, error)
 
     def _get_signature_parameters(self):
-        return OrderedDict(inspect.signature(self.callback).parameters)
+        return dict(inspect.signature(self.callback).parameters)
 
     def error(self, coro):
         """A decorator that registers a coroutine as a local error handler.
@@ -669,13 +672,13 @@ class SlashCommand(ApplicationCommand):
         The name of the command.
     callback: :ref:`coroutine <coroutine>`
         The coroutine that is executed when the command is called.
-    description: Optional[:class:`str`]
+    description: :class:`str` | :obj:`None`
         The description for the command.
-    guild_ids: Optional[List[:class:`int`]]
+    guild_ids: List[:class:`int`] | :obj:`None`
         The ids of the guilds where this command will be registered.
     options: List[:class:`Option`]
         The parameters for this command.
-    parent: Optional[:class:`SlashCommandGroup`]
+    parent: :class:`SlashCommandGroup` | :obj:`None`
         The parent group that this command belongs to. ``None`` if there
         isn't one.
     mention: :class:`str`
@@ -690,7 +693,7 @@ class SlashCommand(ApplicationCommand):
         Apps intending to be listed in the App Directory cannot have NSFW commands.
     default_member_permissions: :class:`~discord.Permissions`
         The default permissions a member needs to be able to run the command.
-    cog: Optional[:class:`Cog`]
+    cog: :class:`Cog` | :obj:`None`
         The cog that this command belongs to. ``None`` if there isn't one.
     checks: List[Callable[[:class:`.ApplicationContext`], :class:`bool`]]
         A list of predicates that verifies if the command could be executed
@@ -699,7 +702,7 @@ class SlashCommand(ApplicationCommand):
         :exc:`.ApplicationCommandError` should be used. Note that if the checks fail then
         :exc:`.CheckFailure` exception is raised to the :func:`.on_application_command_error`
         event.
-    cooldown: Optional[:class:`~discord.ext.commands.Cooldown`]
+    cooldown: :class:`~discord.ext.commands.Cooldown` | :obj:`None`
         The cooldown applied when the command is invoked. ``None`` if the command
         doesn't have a cooldown.
     name_localizations: Dict[:class:`str`, :class:`str`]
@@ -911,7 +914,7 @@ class SlashCommand(ApplicationCommand):
                 )
             o._parameter_name = p_name
 
-        left_out_params = OrderedDict()
+        left_out_params = {}
         for k, v in params:
             left_out_params[k] = v
         options.extend(self._parse_options(left_out_params, check_params=False))
@@ -1183,11 +1186,11 @@ class SlashCommandGroup(ApplicationCommand):
     -----------
     name: :class:`str`
         The name of the command.
-    description: Optional[:class:`str`]
+    description: :class:`str` | :obj:`None`
         The description for the command.
-    guild_ids: Optional[List[:class:`int`]]
+    guild_ids: List[:class:`int`] | :obj:`None`
         The ids of the guilds where this command will be registered.
-    parent: Optional[:class:`SlashCommandGroup`]
+    parent: :class:`SlashCommandGroup` | :obj:`None`
         The parent group that this group belongs to. ``None`` if there
         isn't one.
     guild_only: :class:`bool`
@@ -1341,7 +1344,11 @@ class SlashCommandGroup(ApplicationCommand):
     @property
     def guild_only(self) -> bool:
         warn_deprecated("guild_only", "contexts", "2.6")
-        return InteractionContextType.guild in self.contexts and len(self.contexts) == 1
+        return (
+            self.contexts is not None
+            and InteractionContextType.guild in self.contexts
+            and len(self.contexts) == 1
+        )
 
     @guild_only.setter
     def guild_only(self, value: bool) -> None:
@@ -1384,9 +1391,22 @@ class SlashCommandGroup(ApplicationCommand):
         return as_dict
 
     def add_command(self, command: SlashCommand | SlashCommandGroup) -> None:
+        """Adds a :class:`.SlashCommand` or :class:`.SlashCommandGroup` as a subcommand.
+
+        This is usually not called, instead the :meth:`command` or
+        other shortcut decorators are used instead.
+
+        .. versionadded:: 2.9
+
+        Parameters
+        ----------
+        command: :class:`.SlashCommand` | :class:`.SlashCommandGroup`
+            The command to add.
+        """
         if command.cog is None and self.cog is not None:
             command.cog = self.cog
 
+        command.parent = self
         self.subcommands.append(command)
 
     def command(
@@ -1402,7 +1422,7 @@ class SlashCommandGroup(ApplicationCommand):
         """
 
         def wrap(func) -> T:
-            command = cls(func, parent=self, **kwargs)
+            command = cls(func, **kwargs)
             self.add_command(command)
             return command
 
@@ -1422,9 +1442,9 @@ class SlashCommandGroup(ApplicationCommand):
         ----------
         name: :class:`str`
             The name of the group to create.
-        description: Optional[:class:`str`]
+        description: :class:`str` | :obj:`None`
             The description of the group to create.
-        guild_ids: Optional[List[:class:`int`]]
+        guild_ids: List[:class:`int`] | :obj:`None`
             A list of the IDs of each guild this group should be added to, making it a guild command.
             This will be a global command if ``None`` is passed.
         guild_only: :class:`bool`
@@ -1476,11 +1496,11 @@ class SlashCommandGroup(ApplicationCommand):
 
         Parameters
         ----------
-        name: Optional[:class:`str`]
+        name: :class:`str` | :obj:`None`
             The name of the group to create. This will resolve to the name of the decorated class if ``None`` is passed.
-        description: Optional[:class:`str`]
+        description: :class:`str` | :obj:`None`
             The description of the group to create.
-        guild_ids: Optional[List[:class:`int`]]
+        guild_ids: List[:class:`int`] | :obj:`None`
             A list of the IDs of each guild this group should be added to, making it a guild command.
             This will be a global command if ``None`` is passed.
 
@@ -1500,12 +1520,37 @@ class SlashCommandGroup(ApplicationCommand):
                     else "No description provided"
                 ),
                 guild_ids=guild_ids,
-                parent=self,
             )
             self.add_command(group)
             return group
 
         return inner
+
+    async def prepare(self, ctx: ApplicationContext) -> None:
+        # Resolve down to the actual leaf subcommand
+        leaf, data = self, ctx.interaction.data
+        while isinstance(leaf, SlashCommandGroup):
+            data = data["options"][0]
+            leaf = find(lambda x: x.name == data["name"], leaf.subcommands)
+
+        ctx.command = leaf
+
+        if not await self.can_run(ctx):
+            raise CheckFailure(
+                f"The check functions for the command {self.name} failed"
+            )
+
+        if self._max_concurrency is not None:
+            # For this application, context can be duck-typed as a Message
+            await self._max_concurrency.acquire(ctx)  # type: ignore # ctx instead of non-existent message
+
+        try:
+            self._prepare_cooldowns(ctx)
+            await self.call_before_hooks(ctx)
+        except:
+            if self._max_concurrency is not None:
+                await self._max_concurrency.release(ctx)  # type: ignore # ctx instead of non-existent message
+            raise
 
     async def _invoke(self, ctx: ApplicationContext) -> None:
         option = ctx.interaction.data["options"][0]
@@ -1618,7 +1663,7 @@ class ContextMenuCommand(ApplicationCommand):
         The name of the command.
     callback: :ref:`coroutine <coroutine>`
         The coroutine that is executed when the command is called.
-    guild_ids: Optional[List[:class:`int`]]
+    guild_ids: List[:class:`int`] | :obj:`None`
         The ids of the guilds where this command will be registered.
     guild_only: :class:`bool`
         Whether the command should only be usable inside a guild.
@@ -1630,7 +1675,7 @@ class ContextMenuCommand(ApplicationCommand):
         Apps intending to be listed in the App Directory cannot have NSFW commands.
     default_member_permissions: :class:`~discord.Permissions`
         The default permissions a member needs to be able to run the command.
-    cog: Optional[:class:`Cog`]
+    cog: :class:`Cog` | :obj:`None`
         The cog that this command belongs to. ``None`` if there isn't one.
     checks: List[Callable[[:class:`.ApplicationContext`], :class:`bool`]]
         A list of predicates that verifies if the command could be executed
@@ -1639,7 +1684,7 @@ class ContextMenuCommand(ApplicationCommand):
         :exc:`.ApplicationCommandError` should be used. Note that if the checks fail then
         :exc:`.CheckFailure` exception is raised to the :func:`.on_application_command_error`
         event.
-    cooldown: Optional[:class:`~discord.ext.commands.Cooldown`]
+    cooldown: :class:`~discord.ext.commands.Cooldown` | :obj:`None`
         The cooldown applied when the command is invoked. ``None`` if the command
         doesn't have a cooldown.
     name_localizations: Dict[:class:`str`, :class:`str`]
@@ -1758,7 +1803,7 @@ class UserCommand(ContextMenuCommand):
         The name of the command.
     callback: :ref:`coroutine <coroutine>`
         The coroutine that is executed when the command is called.
-    guild_ids: Optional[List[:class:`int`]]
+    guild_ids: List[:class:`int`] | :obj:`None`
         The ids of the guilds where this command will be registered.
     guild_only: :class:`bool`
         Whether the command should only be usable inside a guild.
@@ -1770,7 +1815,7 @@ class UserCommand(ContextMenuCommand):
         Apps intending to be listed in the App Directory cannot have NSFW commands.
     default_member_permissions: :class:`~discord.Permissions`
         The default permissions a member needs to be able to run the command.
-    cog: Optional[:class:`Cog`]
+    cog: :class:`Cog` | :obj:`None`
         The cog that this command belongs to. ``None`` if there isn't one.
     checks: List[Callable[[:class:`.ApplicationContext`], :class:`bool`]]
         A list of predicates that verifies if the command could be executed
@@ -1779,7 +1824,7 @@ class UserCommand(ContextMenuCommand):
         :exc:`.ApplicationCommandError` should be used. Note that if the checks fail then
         :exc:`.CheckFailure` exception is raised to the :func:`.on_application_command_error`
         event.
-    cooldown: Optional[:class:`~discord.ext.commands.Cooldown`]
+    cooldown: :class:`~discord.ext.commands.Cooldown` | :obj:`None`
         The cooldown applied when the command is invoked. ``None`` if the command
         doesn't have a cooldown.
     name_localizations: Dict[:class:`str`, :class:`str`]
@@ -1873,7 +1918,7 @@ class MessageCommand(ContextMenuCommand):
         The name of the command.
     callback: :ref:`coroutine <coroutine>`
         The coroutine that is executed when the command is called.
-    guild_ids: Optional[List[:class:`int`]]
+    guild_ids: List[:class:`int`] | :obj:`None`
         The ids of the guilds where this command will be registered.
     guild_only: :class:`bool`
         Whether the command should only be usable inside a guild.
@@ -1885,7 +1930,7 @@ class MessageCommand(ContextMenuCommand):
         Apps intending to be listed in the App Directory cannot have NSFW commands.
     default_member_permissions: :class:`~discord.Permissions`
         The default permissions a member needs to be able to run the command.
-    cog: Optional[:class:`Cog`]
+    cog: :class:`Cog` | :obj:`None`
         The cog that this command belongs to. ``None`` if there isn't one.
     checks: List[Callable[[:class:`.ApplicationContext`], :class:`bool`]]
         A list of predicates that verifies if the command could be executed
@@ -1894,7 +1939,7 @@ class MessageCommand(ContextMenuCommand):
         :exc:`.ApplicationCommandError` should be used. Note that if the checks fail then
         :exc:`.CheckFailure` exception is raised to the :func:`.on_application_command_error`
         event.
-    cooldown: Optional[:class:`~discord.ext.commands.Cooldown`]
+    cooldown: :class:`~discord.ext.commands.Cooldown` | :obj:`None`
         The cooldown applied when the command is invoked. ``None`` if the command
         doesn't have a cooldown.
     name_localizations: Dict[:class:`str`, :class:`str`]

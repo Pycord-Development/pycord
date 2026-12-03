@@ -26,9 +26,9 @@ from __future__ import annotations
 
 import asyncio
 import time
-from itertools import groupby
 from operator import attrgetter
-from typing import TYPE_CHECKING, Any, Callable
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Any
 
 from ..utils import find, get
 from .item import Item, ItemCallbackType
@@ -38,8 +38,6 @@ __all__ = ("ItemInterface",)
 
 if TYPE_CHECKING:
     from typing_extensions import Self
-
-    from .view import View
 
 
 def _item_getter(iterable, **attrs) -> Item | None:
@@ -76,7 +74,7 @@ class ItemInterface:
     ----------
     *items: :class:`Item`
         The initial items contained in this structure.
-    timeout: Optional[:class:`float`]
+    timeout: :class:`float` | :obj:`None`
         Timeout in seconds from last interaction with the UI before no longer accepting input. Defaults to 180.0.
         If ``None`` then there is no timeout.
     store: Optional[:class:`bool`]
@@ -84,11 +82,13 @@ class ItemInterface:
 
     Attributes
     ----------
-    timeout: Optional[:class:`float`]
+    timeout: :class:`float` | :obj:`None`
         Timeout from last interaction with the UI before no longer accepting input.
         If ``None`` then there is no timeout.
     children: List[:class:`Item`]
         The list of children attached to this structure.
+    store: :class:`bool` | :obj:`None`
+        Whether this interface should be stored for callback listening. Setting it to ``False`` will ignore callbacks and prevent item values from being refreshed. Defaults to ``True``.
     """
 
     def __init__(
@@ -103,7 +103,7 @@ class ItemInterface:
             self.add_item(item)
 
         loop = asyncio.get_running_loop()
-        self._cancel_callback: Callable[[View], None] | None = None
+        self._cancel_callback: Callable[[Self], None] | None = None
         self._timeout_expiry: float | None = None
         self._timeout_task: asyncio.Task[None] | None = None
         self._stopped: asyncio.Future[bool] = loop.create_future()
@@ -171,14 +171,14 @@ class ItemInterface:
 
         Parameters
         ----------
-        custom_id: Optional[Union[:class:`str`, :class:`int`]]
+        custom_id: :class:`str` | :class:`int` | :obj:`None`
             The id of the item to get
         \*\*attrs
             Keyword arguments that denote attributes to search with.
 
         Returns
         -------
-        Optional[:class:`Item`]
+        :class:`Item` | :obj:`None`
             The item with the matching ``custom_id``, ``id``, or ``attrs`` if it exists.
         """
         if custom_id:

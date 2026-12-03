@@ -28,8 +28,10 @@ from __future__ import annotations
 import inspect
 import re
 import sys
+from collections.abc import Iterator
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Iterator, Literal, Pattern, TypeVar, Union
+from re import Pattern
+from typing import TYPE_CHECKING, Any, Literal, TypeVar, Union
 
 from discord.utils import (
     MISSING,
@@ -215,7 +217,7 @@ def get_flags(
         # List[str] -> (max_args=-1)
         # Tuple[int, ...] -> (max_args=1)
         # Dict[K, V] -> (max_args=-1, override=True)
-        # Union[str, int] -> (max_args=1)
+        # str | int -> (max_args=1)
         # Optional[str] -> (default=None, max_args=1)
 
         try:

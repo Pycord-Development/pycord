@@ -25,7 +25,8 @@ DEALINGS IN THE SOFTWARE.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Callable, Generator, TypeVar
+from collections.abc import Callable, Generator
+from typing import TYPE_CHECKING, Any, TypeVar
 
 import discord
 
@@ -55,7 +56,7 @@ class Cog(Cog):
 
         Yields
         ------
-        Union[:class:`.Command`, :class:`.Group`]
+        :class:`.Command` | :class:`.Group`
             A command or group from the cog.
         """
         from .core import GroupMixin
@@ -75,7 +76,7 @@ class Cog(Cog):
         r"""
         Returns
         --------
-        List[Union[:class:`~discord.ApplicationCommand`, :class:`.Command`]]
+        List[:class:`~discord.ApplicationCommand` | :class:`.Command`]
             A :class:`list` of commands that are defined inside this cog.
 
             .. note::
