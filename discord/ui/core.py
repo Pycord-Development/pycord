@@ -41,19 +41,24 @@ if TYPE_CHECKING:
 
 
 def _item_getter(iterable, **attrs) -> Item | None:
-    _all = all
-    attrget = attrgetter
-    for i in iterable:
-        converted = [
-            (attrget(attr.replace("__", ".")), value) for attr, value in attrs.items()
-        ]
+    if not attrs:
+        return None
+    
+    converted = [
+        (attrgetter(attr.replace("__", ".")), value) for attr, value in attrs.items()
+    ]
+    
+    for item in iterable:
         try:
-            if _all(pred(i) == value for pred, value in converted):
-                return i
+            for pred, value in converted:
+                if pred(item) != value:
+                    break
+            else:
+                return item
         except AttributeError:
             pass
-        if hasattr(i, "get_item"):
-            if child := i.get_item(**attrs):
+        if hasattr(item, "get_item"):
+            if child := item.get_item(**attrs):
                 return child
     return None
 
