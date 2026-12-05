@@ -44,7 +44,13 @@ from .channel import PartialMessageable
 from .components import _component_factory
 from .embeds import Embed
 from .emoji import AppEmoji, GuildEmoji
-from .enums import ChannelType, MessageReferenceType, MessageType, try_enum
+from .enums import (
+    ChannelType,
+    MessageReferenceType,
+    MessageType,
+    SlashCommandOptionType,
+    try_enum,
+)
 from .errors import InvalidArgument
 from .file import File
 from .flags import AttachmentFlags, MessageFlags
@@ -212,6 +218,10 @@ class Attachment(Hashable):
 
         .. versionadded:: 2.5
     """
+
+    _slash_command_option_type: ClassVar[SlashCommandOptionType] = (
+        SlashCommandOptionType.attachment
+    )
 
     __slots__ = (
         "id",

@@ -31,6 +31,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import (
     TYPE_CHECKING,
     Any,
+    ClassVar,
     Literal,
     NamedTuple,
     TypeVar,
@@ -48,6 +49,7 @@ from .enums import (
     ChannelType,
     EmbeddedActivity,
     InviteTarget,
+    SlashCommandOptionType,
     SortOrder,
     StagePrivacyLevel,
 )
@@ -3427,6 +3429,10 @@ class DMChannel(discord.abc.Messageable, Hashable):
     id: :class:`int`
         The direct message channel ID.
     """
+
+    _slash_command_option_type: ClassVar[SlashCommandOptionType] = (
+        SlashCommandOptionType.channel
+    )
 
     __slots__ = ("id", "recipient", "me", "_state")
 

@@ -82,12 +82,13 @@ class ApplicationCommandOption(TypedDict):
     min_length: NotRequired[int]
     max_length: NotRequired[int]
     autocomplete: NotRequired[bool]
+    file_types: NotRequired[list[str]]
 
 
 class ApplicationCommandOptionChoice(TypedDict):
     name: str
     name_localizations: NotRequired[dict[str, str] | None]
-    value: str | int
+    value: str | int | float
 
 
 ApplicationCommandPermissionType = Literal[1, 2, 3]

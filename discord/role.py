@@ -26,13 +26,13 @@ DEALINGS IN THE SOFTWARE.
 from __future__ import annotations
 
 from contextlib import suppress
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, ClassVar, TypeVar
 
 from typing_extensions import Self, deprecated
 
 from .asset import Asset
 from .colour import Colour
-from .enums import RoleType
+from .enums import RoleType, SlashCommandOptionType
 from .errors import InvalidArgument
 from .flags import RoleFlags
 from .mixins import Hashable
@@ -487,6 +487,10 @@ class Role(Hashable):
 
         .. versionadded:: 2.7
     """
+
+    _slash_command_option_type: ClassVar[SlashCommandOptionType] = (
+        SlashCommandOptionType.role
+    )
 
     __slots__ = (
         "id",

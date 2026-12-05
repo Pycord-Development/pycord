@@ -30,19 +30,20 @@ import datetime
 import functools
 import inspect
 import re
-import types
-from collections.abc import Callable, Coroutine, Generator
+from collections.abc import (
+    Callable,
+    Coroutine,
+    Generator,
+    Mapping,
+    Sequence,
+)
 from enum import Enum
 from typing import (
     TYPE_CHECKING,
-    Annotated,
     Any,
     Generic,
-    Literal,
     TypeVar,
-    Union,
-    get_args,
-    get_origin,
+    cast,
 )
 
 from typing_extensions import Self
@@ -83,7 +84,8 @@ __all__ = (
 )
 
 if TYPE_CHECKING:
-    from typing import Concatenate, ParamSpec
+    from collections.abc import Awaitable
+    from typing import Concatenate, ParamSpec, TypeAlias
 
     from typing_extensions import Never
 
@@ -91,6 +93,10 @@ if TYPE_CHECKING:
     from ..bot import C
     from ..cog import Cog
     from ..ext.commands.cooldowns import Cooldown, CooldownMapping, MaxConcurrency
+
+    ApplicationCommandCallback: TypeAlias = (
+        "Callable[Concatenate[ApplicationContext, ...], Awaitable[object]] | Callable[Concatenate[Any, ApplicationContext, ...], Awaitable[object]]"
+    )
 
 T = TypeVar("T")
 CogT = TypeVar("CogT", bound="Cog")
@@ -102,11 +108,11 @@ else:
     P = TypeVar("P")
 
 
-def wrap_callback(coro):
+def wrap_callback(coro: Callable[P, Awaitable[T]]) -> Callable[P, Awaitable[T | None]]:
     from ..ext.commands.errors import CommandError
 
     @functools.wraps(coro)
-    async def wrapped(*args, **kwargs):
+    async def wrapped(*args: P.args, **kwargs: P.kwargs) -> T | None:
         try:
             ret = await coro(*args, **kwargs)
         except ApplicationCommandError:
@@ -658,6 +664,97 @@ class ApplicationCommand(_BaseCommand, Generic[CogT, P, T]):
         self.cog = cog
 
 
+def _validate_parameters(
+    params: dict[str, inspect.Parameter],
+    options_kwargs: Mapping[str, Option] | Sequence[Option],
+    *,
+    has_self: bool,
+    command_name: str,
+) -> dict[str, Option]:
+    option_params = _required_params(
+        params, has_self=has_self, command_name=command_name
+    )
+
+    if not isinstance(
+        options_kwargs, Mapping
+    ):  # TODO: Remove in the next major version
+        return _match_option_param_names(option_params, options_kwargs)
+
+    if unknown := options_kwargs.keys() - option_params.keys():
+        raise ClientException(
+            f"Callback forvthe {command_name} command has no params named {', '.join(sorted(unknown))},"
+            + " but options were passed for them."
+        )
+    for o in options_kwargs.values():
+        _validate_names(o)
+        if o.description is not None:
+            _validate_descriptions(o)
+
+    parsed = _parse_options(
+        {name: p for name, p in option_params.items() if name not in options_kwargs}
+    )
+    return {
+        name: options_kwargs[name] if name in options_kwargs else parsed[name]
+        for name in option_params
+    }
+
+
+def _required_params(
+    params: dict[str, inspect.Parameter], *, has_self: bool, command_name: str
+) -> dict[str, inspect.Parameter]:
+    """Returns the params after ``self`` and the context."""
+    params_iter = iter(params.items())
+    required_params = ("self", "context") if has_self else ("context")
+    for p in required_params:
+        try:
+            next(params_iter)
+        except StopIteration:
+            raise ClientException(
+                f'Callback for {command_name} command is missing "{p}" parameter.'
+            )
+
+    return dict(params_iter)
+
+
+def _parse_options(params: dict[str, inspect.Parameter]) -> dict[str, Option]:
+    options: dict[str, Option] = {}
+    for parameter_name, p_obj in params.items():
+        annotation = p_obj.annotation
+        if annotation is inspect.Parameter.empty:
+            annotation = str
+
+        option = Option.from_annotation(parameter_name, annotation)
+
+        if option.default is MISSING and p_obj.default is not inspect.Parameter.empty:
+            option.default = p_obj.default
+            option.required = False
+
+        options[parameter_name] = option
+
+    return options
+
+
+# TODO: Remove in the next major version
+def _match_option_param_names(
+    params: dict[str, inspect.Parameter], options: Sequence[Option]
+) -> dict[str, Option]:
+    params_iter = iter(params.items())
+
+    matched: dict[str, Option] = {}
+    for o in options:
+        _validate_names(o)
+        if o.description is not None:
+            _validate_descriptions(o)
+        try:
+            p_name, _ = next(params_iter)
+        except StopIteration:  # not enough params to fill
+            raise ClientException("Too many arguments passed to the options kwarg.")
+        matched[p_name] = o
+
+    matched.update(_parse_options(dict(params_iter)))
+    return matched
+
+
 class SlashCommand(ApplicationCommand):
     r"""A class that implements the protocol for a slash command.
 
@@ -729,7 +826,7 @@ class SlashCommand(ApplicationCommand):
         self.__original_kwargs__ = kwargs.copy()
         return self
 
-    def __init__(self, func: Callable, *args, **kwargs) -> None:
+    def __init__(self, func: ApplicationCommandCallback, *args, **kwargs) -> None:
         super().__init__(func, **kwargs)
         if not asyncio.iscoroutinefunction(func):
             raise TypeError("Callback must be a coroutine.")
@@ -754,9 +851,23 @@ class SlashCommand(ApplicationCommand):
 
         self.attached_to_group: bool = False
 
-        self._options_kwargs = kwargs.get("options", [])
-        self.options: list[Option] = []
-        self._validate_parameters()
+        # TODO: In next major version, remove `Sequence[Option]` handling
+        self._options_kwargs: Mapping[str, Option] | Sequence[Option] = cast(
+            "Mapping[str, Option] | Sequence[Option]", kwargs.get("options", {})
+        )
+        if self._options_kwargs and not isinstance(self._options_kwargs, Mapping):
+            warn_deprecated(
+                "Passing a sequence of options to a slash command",
+                "a dict of parameter names to options",
+                since="2.9",
+                removed="3.0",
+            )
+        self._options: dict[str, Option] = _validate_parameters(
+            self._get_signature_parameters(),
+            self._options_kwargs,
+            has_self=self.attached_to_group or self.cog is not None,
+            command_name=self.name,
+        )
 
         try:
             checks = func.__commands_checks__
@@ -769,173 +880,10 @@ class SlashCommand(ApplicationCommand):
         self._before_invoke = None
         self._after_invoke = None
 
-    def _validate_parameters(self):
-        params = self._get_signature_parameters()
-        if kwop := self._options_kwargs:
-            self.options = self._match_option_param_names(params, kwop)
-        else:
-            self.options = self._parse_options(params)
-
-    def _check_required_params(self, params):
-        params = iter(params.items())
-        required_params = (
-            ["self", "context"] if self.attached_to_group or self.cog else ["context"]
-        )
-        for p in required_params:
-            try:
-                next(params)
-            except StopIteration:
-                raise ClientException(
-                    f'Callback for {self.name} command is missing "{p}" parameter.'
-                )
-
-        return params
-
-    def _parse_options(self, params, *, check_params: bool = True) -> list[Option]:
-        if check_params:
-            params = self._check_required_params(params)
-        else:
-            params = iter(params.items())
-
-        final_options = []
-        for p_name, p_obj in params:
-            option = p_obj.annotation
-            if option == inspect.Parameter.empty:
-                option = str
-
-            option = Option._strip_none_type(option)
-            if self._is_typing_literal(option):
-                literal_values = get_args(option)
-                if not all(isinstance(v, (str, int, float)) for v in literal_values):
-                    raise TypeError(
-                        "Literal values for choices must be str, int, or float."
-                    )
-
-                value_type = type(literal_values[0])
-                if not all(isinstance(v, value_type) for v in literal_values):
-                    raise TypeError(
-                        "All Literal values for choices must be of the same type."
-                    )
-
-                option = Option(
-                    value_type,
-                    choices=[
-                        OptionChoice(name=str(v), value=v) for v in literal_values
-                    ],
-                )
-
-            if self._is_typing_annotated(option):
-                type_hint = get_args(option)[0]
-                metadata = option.__metadata__
-                # If multiple Options in metadata, the first will be used.
-                option_gen = (elem for elem in metadata if isinstance(elem, Option))
-                option = next(option_gen, Option())
-                # Handle Optional
-                if self._is_typing_optional(type_hint):
-                    option.input_type = SlashCommandOptionType.from_datatype(
-                        get_args(type_hint)[0]
-                    )
-                    option.default = None
-                else:
-                    option.input_type = SlashCommandOptionType.from_datatype(type_hint)
-
-            if self._is_typing_union(option):
-                if self._is_typing_optional(option):
-                    option = Option(option.__args__[0], default=None)
-                else:
-                    option = Option(option.__args__)
-
-            if not isinstance(option, Option):
-                if isinstance(p_obj.default, Option):
-                    if p_obj.default.input_type is None:
-                        p_obj.default.input_type = SlashCommandOptionType.from_datatype(
-                            option
-                        )
-                    option = p_obj.default
-                else:
-                    option = Option(option)
-
-            if option.default is None and not p_obj.default == inspect.Parameter.empty:
-                if isinstance(p_obj.default, Option):
-                    pass
-                elif isinstance(p_obj.default, type) and issubclass(
-                    p_obj.default, (DiscordEnum, Enum)
-                ):
-                    option = Option(p_obj.default)
-                else:
-                    option.default = p_obj.default
-                    option.required = False
-            if option.name is None:
-                option.name = p_name
-            if option.name != p_name or option._parameter_name is None:
-                option._parameter_name = p_name
-
-            _validate_names(option)
-            _validate_descriptions(option)
-
-            final_options.append(option)
-
-        return final_options
-
-    def _match_option_param_names(self, params, options):
-        options = list(options)
-        params = self._check_required_params(params)
-
-        check_annotations: list[Callable[[Option, type], bool]] = [
-            lambda o, a: (
-                o.input_type == SlashCommandOptionType.string
-                and o.converter is not None
-            ),  # pass on converters
-            lambda o, a: isinstance(
-                o.input_type, SlashCommandOptionType
-            ),  # pass on slash cmd option type enums
-            lambda o, a: isinstance(o._raw_type, tuple) and a == Union[o._raw_type],  # type: ignore # union types
-            lambda o, a: (
-                self._is_typing_optional(a)
-                and not o.required
-                and o._raw_type in a.__args__
-            ),  # optional
-            lambda o, a: (
-                isinstance(a, type) and issubclass(a, o._raw_type)
-            ),  # 'normal' types
-        ]
-        for o in options:
-            _validate_names(o)
-            _validate_descriptions(o)
-            try:
-                p_name, p_obj = next(params)
-            except StopIteration:  # not enough params for all the options
-                raise ClientException("Too many arguments passed to the options kwarg.")
-            p_obj = p_obj.annotation
-
-            if not any(check(o, p_obj) for check in check_annotations):
-                raise TypeError(
-                    f"Parameter {p_name} does not match input type of {o.name}."
-                )
-            o._parameter_name = p_name
-
-        left_out_params = {}
-        for k, v in params:
-            left_out_params[k] = v
-        options.extend(self._parse_options(left_out_params, check_params=False))
-
-        return options
-
-    def _is_typing_union(self, annotation):
-        return getattr(annotation, "__origin__", None) is Union or type(
-            annotation
-        ) is getattr(
-            types, "UnionType", Union
-        )  # type: ignore
-
-    def _is_typing_optional(self, annotation):
-        return self._is_typing_union(annotation) and type(None) in annotation.__args__  # type: ignore
-
-    def _is_typing_literal(self, annotation):
-        return get_origin(annotation) is Literal
-
-    def _is_typing_annotated(self, annotation):
-        return get_origin(annotation) is Annotated
+    # TODO: handle .setter for this
+    @property
+    def options(self) -> list[Option]:
+        return list(self._options.values())
 
     @property
     def cog(self):
@@ -952,7 +900,12 @@ class SlashCommand(ApplicationCommand):
             or value is None
             and old_cog is not None
         ):
-            self._validate_parameters()
+            self._options = _validate_parameters(
+                self._get_signature_parameters(),
+                self._options_kwargs,
+                has_self=self.attached_to_group or self.cog is not None,
+                command_name=self.name,
+            )
 
     @property
     def is_subcommand(self) -> bool:
@@ -2245,8 +2198,8 @@ def command(**kwargs):
     return application_command(**kwargs)
 
 
-docs = "https://docs.discord.com/developers"
-valid_locales = [
+DISCORD_API_DOCS = "https://docs.discord.com/developers"
+VALID_DISCORD_LOCALES = [  # We might want to drop this validation to not explode when Discord may add a new locale
     "id",
     "da",
     "de",
@@ -2283,12 +2236,12 @@ valid_locales = [
 
 
 # Validation
-def validate_chat_input_name(name: Any, locale: str | None = None):
+def validate_chat_input_name(name: object, locale: str | None = None):
     # Must meet the regex ^[-_\w\d\u0901-\u097D\u0E00-\u0E7F]{1,32}$
-    if locale is not None and locale not in valid_locales:
+    if locale is not None and locale not in VALID_DISCORD_LOCALES:
         raise ValidationError(
-            f"Locale '{locale}' is not a valid locale, see {docs}/reference#locales for"
-            " list of supported locales."
+            f"Locale '{locale}' is not a valid locale, see {DISCORD_API_DOCS}/reference#locales for"
+            + " list of supported locales."
         )
     error = None
     if not isinstance(name, str):
@@ -2298,10 +2251,10 @@ def validate_chat_input_name(name: Any, locale: str | None = None):
     elif not re.match(r"^[-_\w\d\u0901-\u097D\u0E00-\u0E7F]{1,32}$", name):
         error = ValidationError(
             r"Command names and options must follow the regex"
-            r" \"^[-_\w\d\u0901-\u097D\u0E00-\u0E7F]{1,32}$\". "
-            "For more information, see"
-            f" {docs}/interactions/application-commands#application-command-object-"
-            f'application-command-naming. Received "{name}"'
+            + r" \"^[-_\w\d\u0901-\u097D\u0E00-\u0E7F]{1,32}$\". "
+            + "For more information, see"
+            + f" {DISCORD_API_DOCS}/interactions/application-commands#application-command-object-"
+            + f'application-command-naming. Received "{name}"'
         )
     elif (
         name.lower() != name
@@ -2316,22 +2269,22 @@ def validate_chat_input_name(name: Any, locale: str | None = None):
         raise error
 
 
-def validate_chat_input_description(description: Any, locale: str | None = None):
-    if locale is not None and locale not in valid_locales:
+def validate_chat_input_description(description: object, locale: str | None = None):
+    if locale is not None and locale not in VALID_DISCORD_LOCALES:
         raise ValidationError(
-            f"Locale '{locale}' is not a valid locale, see {docs}/reference#locales for"
-            " list of supported locales."
+            f"Locale '{locale}' is not a valid locale, see {DISCORD_API_DOCS}/reference#locales for"
+            + " list of supported locales."
         )
     error = None
     if not isinstance(description, str):
         error = TypeError(
             "Command and option description must be of type str. Received"
-            f' "{description}"'
+            + f' "{description}"'
         )
     elif not 1 <= len(description) <= 100:
         error = ValidationError(
             "Command and option description must be 1-100 characters long. Received"
-            f' "{description}"'
+            + f' "{description}"'
         )
 
     if error:

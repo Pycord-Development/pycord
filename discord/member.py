@@ -30,7 +30,7 @@ import inspect
 import itertools
 import sys
 from operator import attrgetter
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, ClassVar, TypeVar
 
 import discord.abc
 
@@ -39,7 +39,7 @@ from .activity import ActivityTypes, create_activity
 from .asset import Asset
 from .collectibles import Collectibles
 from .colour import Colour
-from .enums import Status, try_enum
+from .enums import SlashCommandOptionType, Status, try_enum
 from .errors import InvalidArgument
 from .flags import MemberFlags
 from .object import Object
@@ -294,6 +294,10 @@ class Member(discord.abc.Messageable, _UserTag):
 
         .. versionadded:: 2.6
     """
+
+    _slash_command_option_type: ClassVar[SlashCommandOptionType] = (
+        SlashCommandOptionType.user
+    )
 
     __slots__ = (
         "_roles",

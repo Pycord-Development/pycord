@@ -29,12 +29,15 @@ import types
 from collections import namedtuple
 from collections.abc import Callable
 from enum import IntEnum
-from typing import TYPE_CHECKING, Any, ClassVar, TypeVar, Union
+from typing import TYPE_CHECKING, Any, ClassVar, TypeVar
+
+from typing_extensions import Self
 
 from .utils import warn_deprecated
 
 if TYPE_CHECKING:
     from typing_extensions import deprecated
+
 else:
 
     def deprecated(message: str) -> Callable[[T], T]:
@@ -877,71 +880,13 @@ class SlashCommandOptionType(Enum):
     number = 10
     attachment = 11
 
-    @classmethod
-    def from_datatype(cls, datatype):
-        if isinstance(datatype, tuple):  # typing.Union has been used
-            datatypes = [cls.from_datatype(op) for op in datatype]
-            if all(x == cls.channel for x in datatypes):
-                return cls.channel
-            elif all(x == cls.user for x in datatypes):
-                return cls.user
-            elif set(datatypes) <= {cls.role, cls.user}:
-                return cls.mentionable
-            else:
-                raise TypeError("Invalid usage of typing.Union")
+    @property
+    def numeric(self) -> bool:
+        return self in {__class__.integer, __class__.number}
 
-        if (
-            isinstance(datatype, types.UnionType)
-            or getattr(datatype, "__origin__", None) is Union
-        ):
-            # Python 3.10+ "|" operator or typing.Union has been used. The __args__ attribute is a tuple of the types.
-            # Type checking fails for this case, so ignore it.
-            return cls.from_datatype(datatype.__args__)  # type: ignore
-
-        if isinstance(datatype, str):
-            datatype_name = datatype
-        else:
-            datatype_name = datatype.__name__
-        if datatype_name in ["Member", "User"]:
-            return cls.user
-        if datatype_name in [
-            "GuildChannel",
-            "TextChannel",
-            "VoiceChannel",
-            "StageChannel",
-            "CategoryChannel",
-            "ThreadOption",
-            "Thread",
-            "ForumChannel",
-            "MediaChannel",
-            "DMChannel",
-        ]:
-            return cls.channel
-        if datatype_name == "Role":
-            return cls.role
-        if datatype_name == "Attachment":
-            return cls.attachment
-        if datatype_name == "Mentionable":
-            return cls.mentionable
-
-        if isinstance(datatype, str) or issubclass(datatype, str):
-            return cls.string
-        if issubclass(datatype, bool):
-            return cls.boolean
-        if issubclass(datatype, int):
-            return cls.integer
-        if issubclass(datatype, float):
-            return cls.number
-
-        from .commands.context import ApplicationContext
-        from .ext.bridge import BridgeContext
-
-        if not issubclass(
-            datatype, (ApplicationContext, BridgeContext)
-        ):  # TODO: prevent ctx being passed here in cog commands
-            raise TypeError(
-                f"Invalid class {datatype} used as an input type for an Option"
-            )  # TODO: Improve the error message
+    @property
+    def choice_compatible(self) -> bool:
+        return self in {__class__.integer, __class__.number, __class__.string}
 
 
 class EmbeddedActivity(Enum):
