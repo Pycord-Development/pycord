@@ -33,6 +33,7 @@ import logging
 from collections.abc import Awaitable, Callable, Iterable, Sequence
 from dataclasses import dataclass, field, fields
 from types import UnionType
+import types
 from typing import (
     TYPE_CHECKING,
     Annotated,
@@ -40,6 +41,7 @@ from typing import (
     ClassVar,
     Generic,
     Literal,
+    Optional,
     Protocol,
     TypeAlias,
     cast,
@@ -48,8 +50,9 @@ from typing import (
     overload,
     runtime_checkable,
 )
+import typing
 
-from typing_extensions import TypeVar, override
+from typing_extensions import Self, TypeVar, override
 
 from ..channel import (
     CategoryChannel,
@@ -63,9 +66,11 @@ from ..channel import (
 from ..enums import ChannelType, FileType, SlashCommandOptionType
 from ..threads import Thread
 from ..utils import MISSING, _takes_arguments_of, warn_deprecated
+from ..user import _UserTag
 
 if TYPE_CHECKING:
     from typing import Concatenate
+    from _typeshed import AnnotationForm
 
     from ..cog import Cog
     from ..types.interactions import (
@@ -168,7 +173,7 @@ def _is_number(value: Any) -> bool:
 
 
 T = TypeVar("T", bound="str | int | float", default="str")
-
+U = TypeVar("U")
 
 class Option(Generic[T]):
     """Represents a selectable option for a slash command.
@@ -602,6 +607,69 @@ class Option(Generic[T]):
             )
             == 2
         )
+
+    @staticmethod
+    def _strip_none(seq: Sequence[U]) -> list[U]:
+        return [t for t in seq if t is not None]
+
+    @classmethod
+    def _flatten_types(cls, annotation: "AnnotationForm") -> "AnnotationForm":
+        origin = get_origin(annotation)
+        if origin is Optional:  # pyright: ignore[reportDeprecated]
+            return cls._flatten_types( get_args(annotation))
+        if origin in (typing.Union, types.UnionType):  # pyright: ignore[reportDeprecated]
+            return [cls._flatten_types(t) for t in get_args(annotation) if t is not None]
+        if origin is typing.Literal:
+            return [type(t) for t in get_args(annotation)]
+        return annotation
+
+    @classmethod
+    def from_annotation(cls, parameter_name: str, annotation: "AnnotationForm") -> Self:
+        # Ok this is the messy part...
+        found_input_type = annotation
+        found_metadata = None
+
+        # def cmd(ctx, param: Annotated[str, OptionMetadata(description="meow")])
+        # extract type and put metadata aside
+        if get_origin(found_input_type) is Annotated:
+            found_input_type, *found_metadata = get_args(annotation)
+            if isinstance(found_metadata, Sequence) and len(found_metadata) == 1:
+                found_metadata = found_metadata[0]
+            else:
+                raise TypeError("Error mechanism TBD but this is not ok")
+
+        # def cmd(ctx, param: discord.Member | discord.User)
+        # def cmd(ctx, param: Literal["meow", "mrow"])
+        # def cmd(ctx, param: Optional[Union[str, None]]) if you do that for some reason -_-
+        found_input_type = cls._flatten_types(found_input_type)
+
+        if isinstance(found_input_type, Sequence) and len(set(found_input_type)) == 1:
+            found_input_type = found_input_type[0]
+        elif isinstance(found_input_type, Sequence):
+            if all(issubclass(t, _UserTag) for t in cast("Sequence[AnnotationForm]", found_input_type)):
+                found_input_type = SlashCommandOptionType.user
+            # There are probably other intersect cases ?
+
+
+        # def cmd(ctx, param: discord.Member), also parsing from the above, all the base ones basically
+        if isinstance(found_input_type, SupportsSlashCommandOptionType):
+            found_input_type = found_input_type._slash_command_option_type
+        elif isinstance(found_input_type, type):
+            if issubclass(found_input_type, str):
+                found_input_type = SlashCommandOptionType.string
+            elif issubclass(found_input_type, bool):
+                found_input_type = SlashCommandOptionType.boolean
+            elif issubclass(found_input_type, int):
+                found_input_type = SlashCommandOptionType.integer
+            elif issubclass(found_input_type, float):
+                found_input_type = SlashCommandOptionType.number
+
+
+        kwargs: dict[str, Any] = found_metadata.__dict__ or {} if found_metadata else {}
+        kwargs.setdefault("name", parameter_name)
+        kwargs["input_type"] = found_input_type
+
+        return cls(**kwargs)
 
 
 class OptionChoice(Generic[T]):
