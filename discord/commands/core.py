@@ -2245,8 +2245,8 @@ def command(**kwargs):
     return application_command(**kwargs)
 
 
-docs = "https://docs.discord.com/developers"
-valid_locales = [
+DISCORD_API_DOCS = "https://docs.discord.com/developers"
+VALID_DISCORD_LOCALES = [  # We might want to drop this validation to not explode when Discord may add a new locale
     "id",
     "da",
     "de",
@@ -2283,12 +2283,12 @@ valid_locales = [
 
 
 # Validation
-def validate_chat_input_name(name: Any, locale: str | None = None):
+def validate_chat_input_name(name: object, locale: str | None = None):
     # Must meet the regex ^[-_\w\d\u0901-\u097D\u0E00-\u0E7F]{1,32}$
-    if locale is not None and locale not in valid_locales:
+    if locale is not None and locale not in VALID_DISCORD_LOCALES:
         raise ValidationError(
-            f"Locale '{locale}' is not a valid locale, see {docs}/reference#locales for"
-            " list of supported locales."
+            f"Locale '{locale}' is not a valid locale, see {DISCORD_API_DOCS}/reference#locales for"
+            + " list of supported locales."
         )
     error = None
     if not isinstance(name, str):
@@ -2298,10 +2298,10 @@ def validate_chat_input_name(name: Any, locale: str | None = None):
     elif not re.match(r"^[-_\w\d\u0901-\u097D\u0E00-\u0E7F]{1,32}$", name):
         error = ValidationError(
             r"Command names and options must follow the regex"
-            r" \"^[-_\w\d\u0901-\u097D\u0E00-\u0E7F]{1,32}$\". "
-            "For more information, see"
-            f" {docs}/interactions/application-commands#application-command-object-"
-            f'application-command-naming. Received "{name}"'
+            + r" \"^[-_\w\d\u0901-\u097D\u0E00-\u0E7F]{1,32}$\". "
+            + "For more information, see"
+            + f" {DISCORD_API_DOCS}/interactions/application-commands#application-command-object-"
+            + f'application-command-naming. Received "{name}"'
         )
     elif (
         name.lower() != name
@@ -2316,22 +2316,22 @@ def validate_chat_input_name(name: Any, locale: str | None = None):
         raise error
 
 
-def validate_chat_input_description(description: Any, locale: str | None = None):
-    if locale is not None and locale not in valid_locales:
+def validate_chat_input_description(description: object, locale: str | None = None):
+    if locale is not None and locale not in VALID_DISCORD_LOCALES:
         raise ValidationError(
-            f"Locale '{locale}' is not a valid locale, see {docs}/reference#locales for"
-            " list of supported locales."
+            f"Locale '{locale}' is not a valid locale, see {DISCORD_API_DOCS}/reference#locales for"
+            + " list of supported locales."
         )
     error = None
     if not isinstance(description, str):
         error = TypeError(
             "Command and option description must be of type str. Received"
-            f' "{description}"'
+            + f' "{description}"'
         )
     elif not 1 <= len(description) <= 100:
         error = ValidationError(
             "Command and option description must be 1-100 characters long. Received"
-            f' "{description}"'
+            + f' "{description}"'
         )
 
     if error:
