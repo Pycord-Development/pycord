@@ -30,10 +30,11 @@ DEALINGS IN THE SOFTWARE.
 
 import inspect
 import logging
+import types
+import typing
 from collections.abc import Awaitable, Callable, Iterable, Sequence
 from dataclasses import dataclass, field, fields
 from types import UnionType
-import types
 from typing import (
     TYPE_CHECKING,
     Annotated,
@@ -50,7 +51,6 @@ from typing import (
     overload,
     runtime_checkable,
 )
-import typing
 
 from typing_extensions import Self, TypeVar, override
 
@@ -65,11 +65,12 @@ from ..channel import (
 )
 from ..enums import ChannelType, FileType, SlashCommandOptionType
 from ..threads import Thread
-from ..utils import MISSING, _takes_arguments_of, warn_deprecated
 from ..user import _UserTag
+from ..utils import MISSING, _takes_arguments_of, warn_deprecated
 
 if TYPE_CHECKING:
     from typing import Concatenate
+
     from _typeshed import AnnotationForm
 
     from ..cog import Cog
@@ -174,6 +175,7 @@ def _is_number(value: Any) -> bool:
 
 T = TypeVar("T", bound="str | int | float", default="str")
 U = TypeVar("U")
+
 
 class Option(Generic[T]):
     """Represents a selectable option for a slash command.
@@ -616,9 +618,14 @@ class Option(Generic[T]):
     def _flatten_types(cls, annotation: "AnnotationForm") -> "AnnotationForm":
         origin = get_origin(annotation)
         if origin is Optional:  # pyright: ignore[reportDeprecated]
-            return cls._flatten_types( get_args(annotation))
-        if origin in (typing.Union, types.UnionType):  # pyright: ignore[reportDeprecated]
-            return [cls._flatten_types(t) for t in get_args(annotation) if t is not None]
+            return cls._flatten_types(get_args(annotation))
+        if origin in (
+            typing.Union,
+            types.UnionType,
+        ):  # pyright: ignore[reportDeprecated]
+            return [
+                cls._flatten_types(t) for t in get_args(annotation) if t is not None
+            ]
         if origin is typing.Literal:
             return [type(t) for t in get_args(annotation)]
         return annotation
@@ -646,10 +653,12 @@ class Option(Generic[T]):
         if isinstance(found_input_type, Sequence) and len(set(found_input_type)) == 1:
             found_input_type = found_input_type[0]
         elif isinstance(found_input_type, Sequence):
-            if all(issubclass(t, _UserTag) for t in cast("Sequence[AnnotationForm]", found_input_type)):
+            if all(
+                issubclass(t, _UserTag)
+                for t in cast("Sequence[AnnotationForm]", found_input_type)
+            ):
                 found_input_type = SlashCommandOptionType.user
             # There are probably other intersect cases ?
-
 
         # def cmd(ctx, param: discord.Member), also parsing from the above, all the base ones basically
         if isinstance(found_input_type, SupportsSlashCommandOptionType):
@@ -663,7 +672,6 @@ class Option(Generic[T]):
                 found_input_type = SlashCommandOptionType.integer
             elif issubclass(found_input_type, float):
                 found_input_type = SlashCommandOptionType.number
-
 
         kwargs: dict[str, Any] = found_metadata.__dict__ or {} if found_metadata else {}
         kwargs.setdefault("name", parameter_name)

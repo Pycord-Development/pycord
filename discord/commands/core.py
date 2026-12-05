@@ -675,7 +675,9 @@ def _validate_parameters(
         params, has_self=has_self, command_name=command_name
     )
 
-    if not isinstance(options_kwargs, Mapping): # TODO: Remove in the next major version
+    if not isinstance(
+        options_kwargs, Mapping
+    ):  # TODO: Remove in the next major version
         return _match_option_param_names(option_params, options_kwargs)
 
     if unknown := options_kwargs.keys() - option_params.keys():
@@ -696,6 +698,7 @@ def _validate_parameters(
         for name in option_params
     }
 
+
 def _required_params(
     params: dict[str, inspect.Parameter], *, has_self: bool, command_name: str
 ) -> dict[str, inspect.Parameter]:
@@ -712,6 +715,7 @@ def _required_params(
 
     return dict(params_iter)
 
+
 def _parse_options(params: dict[str, inspect.Parameter]) -> dict[str, Option]:
     options: dict[str, Option] = {}
     for parameter_name, p_obj in params.items():
@@ -721,16 +725,14 @@ def _parse_options(params: dict[str, inspect.Parameter]) -> dict[str, Option]:
 
         option = Option.from_annotation(parameter_name, annotation)
 
-        if (
-            option.default is MISSING
-            and p_obj.default is not inspect.Parameter.empty
-        ):
+        if option.default is MISSING and p_obj.default is not inspect.Parameter.empty:
             option.default = p_obj.default
             option.required = False
 
         options[parameter_name] = option
 
     return options
+
 
 # TODO: Remove in the next major version
 def _match_option_param_names(
@@ -882,7 +884,6 @@ class SlashCommand(ApplicationCommand):
     @property
     def options(self) -> list[Option]:
         return list(self._options.values())
-
 
     @property
     def cog(self):
