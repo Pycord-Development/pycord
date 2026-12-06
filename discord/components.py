@@ -1427,6 +1427,7 @@ class FileUpload(Component):
 
     __slots__: tuple[str, ...] = (
         "custom_id",
+        "file_types",
         "min_values",
         "max_values",
         "required",
