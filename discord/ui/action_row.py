@@ -49,11 +49,11 @@ if TYPE_CHECKING:
     from .view import DesignerView
 
 
+RowItem = Button | Select
 A = TypeVar("A", bound="ActionRow")
 V = TypeVar("V", bound="DesignerView", covariant=True)
 
-
-class ActionRow(ViewItem[V]):
+class ActionRow(RowItem[V]):
     """Represents a UI Action Row used in :class:`discord.ui.DesignerView`.
 
     The items supported are as follows:
@@ -72,7 +72,7 @@ class ActionRow(ViewItem[V]):
 
     Parameters
     ----------
-    *items: :class:`ViewItem`
+    *items: :class:`Button` | :class:`Select`
         The initial items in this action row.
     id: :class:`int` | :obj:`None`
         The action's ID.
@@ -96,17 +96,17 @@ class ActionRow(ViewItem[V]):
 
     def __init__(
         self,
-        *items: ViewItem,
+        *items: RowItem,
         id: int | None = None,
     ):
         super().__init__()
 
-        self.children: list[ViewItem] = []
+        self.children: list[RowItem] = []
 
         self._underlying = self._generate_underlying(id=id)
 
         for func in self.__row_children_items__:
-            item: ViewItem = func.__discord_ui_model_type__(
+            item: RowItem = func.__discord_ui_model_type__(
                 **func.__discord_ui_model_kwargs__
             )
             item.callback = partial(func, self, item)
@@ -119,17 +119,17 @@ class ActionRow(ViewItem[V]):
         return len(self.children) + 1
 
     @property
-    def items(self) -> list[ViewItem]:
+    def items(self) -> list[RowItem]:
         return self.children
 
     @items.setter
-    def items(self, value: list[ViewItem]) -> None:
+    def items(self, value: list[RowItem]) -> None:
         self.children = value
 
-    def _add_component_from_item(self, item: ViewItem):
+    def _add_component_from_item(self, item: RowItem):
         self.underlying.children.append(item._generate_underlying())
 
-    def _set_components(self, items: list[ViewItem]):
+    def _set_components(self, items: list[RowItem]):
         self.underlying.children.clear()
         for item in items:
             self._add_component_from_item(item)
@@ -147,29 +147,29 @@ class ActionRow(ViewItem[V]):
 
     def add_item(
         self,
-        item: ViewItem,
+        item: RowItem,
         *,
         index: int | None = None,
-        before: ViewItem[V] | str | int | None = None,
-        after: ViewItem[V] | str | int | None = None,
+        before: RowItem[V] | str | int | None = None,
+        after: RowItem[V] | str | int | None = None,
     ) -> Self:
         """Adds an item to the action row.
 
         Parameters
         ----------
-        item: :class:`ViewItem`
+        item: :class:`Button` | :class:`Select`
             The item to add to the action row.
         index: :class:`int` | :obj:`None`
             Add the new item at the specific index of :attr:`children`. Same behavior as Python's :func:`~list.insert`.
-        before: :class:`ViewItem` | :class:`int` | :class:`str` | :obj:`None`
+        before: :class:`Button` | :class:`Select` | :class:`int` | :class:`str` | :obj:`None`
             Add the new item **before** the specified item. If an :class:`int` is provided, the item will be detected by ``id``, otherwise by ``custom_id``.
-        after: :class:`ViewItem` | :class:`int` | :class:`str` | :obj:`None`
+        after: :class:`Button` | :class:`Select` | :class:`int` | :class:`str` | :obj:`None`
             Add the new item **after** the specified item. If an :class:`int` is provided, the item will be detected by ``id``, otherwise by ``custom_id``.
 
         Raises
         ------
         TypeError
-            A :class:`ViewItem` was not passed.
+            A :class:`Button` or :class:`Select` was not passed.
         ValueError
             Maximum number of items has been exceeded (5 buttons or 1 select),
             or you specified the row attribute on the item,
@@ -213,12 +213,12 @@ class ActionRow(ViewItem[V]):
         self._add_component_from_item(item)
         return self
 
-    def remove_item(self, item: ViewItem | str | int) -> Self:
-        """Removes an item from the action row. If an int or str is passed, it will remove by Item :attr:`id` or ``custom_id`` respectively.
+    def remove_item(self, item: RowItem | str | int) -> Self:
+        """Removes an item from the action row. If an :class:`int` or :class:`str` is provided, the item will be removed by :attr:`id` or :attr:`custom_id` respectively.
 
         Parameters
         ----------
-        item: :class:`ViewItem` | :class:`int` | :class:`str`
+        item: :class:`Button` | :class:`Select` | :class:`int` | :class:`str`
             The item, ``id``, or item ``custom_id`` to remove from the action row.
         """
 
@@ -234,33 +234,36 @@ class ActionRow(ViewItem[V]):
         return self
 
     def replace_item(
-        self, original_item: ViewItem | str | int, new_item: ViewItem
+        self, original_item: RowItem | str | int, new_item: RowItem
     ) -> Self:
         """Directly replace an item in this row.
-        If an :class:`int` is provided, the item will be replaced by ``id``, otherwise by  ``custom_id``.
+        If an :class:`int` or :class:`str` is provided, the item will be replaced by :attr:`id` or :attr:`custom_id` respectively.
 
         Parameters
         ----------
-        original_item: :class:`ViewItem` | :class:`int` | :class:`str` | :obj:`None`
+        original_item: :class:`Button` | :class:`Select` | :class:`int` | :class:`str` | :obj:`None`
             The item, item ``id``, or item ``custom_id`` to replace in the row.
-        new_item: :class:`ViewItem`
+        new_item: :class:`Button` | :class:`Select`
             The new item to insert into the row.
 
         Raises
         ------
         TypeError
-            A :class:`ViewItem` was not passed.
+            A :class:`Button` or :class:`Select` was not passed.
         ValueError
             A searched item could not be found in the row.
         """
 
         if not isinstance(new_item, (Select, Button)):
             raise TypeError(f"expected Select or Button, not {new_item.__class__!r}")
-
+        
+        if not isinstance(original_item, (RowItem, str, int)):
+            raise ValueError("Must pass an valid Button, Select, id, or custom_id as original_item")
         if isinstance(original_item, (str, int)):
             original_item = self.get_item(original_item)
         if not original_item:
             raise ValueError(f"Could not find {original_item} in row.")
+        
         try:
             i = self.children.index(original_item)
             new_item.parent = self
@@ -270,9 +273,9 @@ class ActionRow(ViewItem[V]):
             raise ValueError(f"Could not find {original_item} in row.")
         return self
 
-    def get_item(self, id: str | int | None = None, **attrs: Any) -> ViewItem | None:
+    def get_item(self, id: str | int | None = None, **attrs: Any) -> RowItem | None:
         r"""Get an item from this action row. Roughly equivalent to `utils.get(row.children, ...)`.
-        If an ``int`` is provided, the item will be retrieved by ``id``, otherwise by ``custom_id``.
+        If an :class:`int` is provided the item will be retrieved by ``id``, otherwise by ``custom_id``.
         If ``attrs`` are provided, it will check them by logical AND as done in :func:`~utils.get`.
         To have a nested attribute search (i.e. search by ``x.y``) then pass in ``x__y`` as the keyword argument.
 
@@ -285,7 +288,7 @@ class ActionRow(ViewItem[V]):
 
         Returns
         -------
-        :class:`ViewItem` | :obj:`None`
+        :class:`Button` | :class:`Select` | :obj:`None`
             The item with the matching ``id`` or ``custom_id`` if it exists.
         """
         if id:
@@ -472,13 +475,13 @@ class ActionRow(ViewItem[V]):
             x = self.children[i]
             x.refresh_component(y)
 
-    def disable_all_items(self, *, exclusions: list[ViewItem] | None = None) -> Self:
+    def disable_all_items(self, *, exclusions: list[RowItem] | None = None) -> Self:
         """
         Disables all items in the row.
 
         Parameters
         ----------
-        exclusions: List[:class:`ViewItem`] | :obj:`None`
+        exclusions: List[:class:`Button` | :class:`Select`] | :obj:`None`
             A list of items in `self.children` to not disable.
         """
         for item in self.walk_items():
@@ -486,13 +489,13 @@ class ActionRow(ViewItem[V]):
                 item.disabled = True
         return self
 
-    def enable_all_items(self, *, exclusions: list[ViewItem] | None = None) -> Self:
+    def enable_all_items(self, *, exclusions: list[RowItem] | None = None) -> Self:
         """
         Enables all items in the row.
 
         Parameters
         ----------
-        exclusions: List[:class:`ViewItem`] | :obj:`None`
+        exclusions: List[:class:`Button` | :class:`Select`] | :obj:`None`
             A list of items in `self.children` to not enable.
         """
         for item in self.walk_items():
@@ -508,7 +511,7 @@ class ActionRow(ViewItem[V]):
             t += 1 if item.underlying.type is ComponentType.button else 5
         return t
 
-    def walk_items(self) -> Iterator[ViewItem]:
+    def walk_items(self) -> Iterator[RowItem]:
         yield from self.children
 
     def to_component_dict(self) -> ActionRowPayload:

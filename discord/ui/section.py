@@ -245,7 +245,7 @@ class Section(ViewItem[V]):
         self, original_item: ViewItem | str | int, new_item: ViewItem
     ) -> Self:
         """Directly replace an item in this section.
-        If an :class:`int` is provided, the item will be replaced by ``id``, otherwise by  ``custom_id``.
+        If an :class:`int` or :class:`str` is provided, the item will be replaced by ``id`` or ``custom_id`` respectively.
 
         Parameters
         ----------
@@ -266,11 +266,14 @@ class Section(ViewItem[V]):
             raise TypeError(
                 f"expected new_item to be ViewItem, not {new_item.__class__!r}"
             )
-
+        
+        if not isinstance(original_item, (ViewItem, str, int)):
+            raise ValueError("Must pass an valid ViewItem, id, or custom_id as original_item")
         if isinstance(original_item, (str, int)):
             original_item = self.get_item(original_item)
         if not original_item:
             raise ValueError(f"Could not find {original_item} in section.")
+        
         try:
             if original_item is self.accessory:
                 self.accessory = new_item
