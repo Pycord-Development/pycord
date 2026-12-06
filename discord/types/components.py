@@ -269,4 +269,11 @@ AllowedLabelComponents = (
 )
 
 
-AllowedCollapsibleComponents = ActionRow | SectionComponent | TextDisplayComponent | MediaGalleryComponent | FileComponent | SeparatorComponent
+AllowedCollapsibleComponents = (
+    ActionRow
+    | SectionComponent
+    | TextDisplayComponent
+    | MediaGalleryComponent
+    | FileComponent
+    | SeparatorComponent
+)

@@ -1790,7 +1790,11 @@ class Checkbox(Component):
 
         return payload
 
-CollapsibleItemComponents = ActionRow | Section | TextDisplay | MediaGallery | FileComponent | Separator
+
+CollapsibleItemComponents = (
+    ActionRow | Section | TextDisplay | MediaGallery | FileComponent | Separator
+)
+
 
 class CollapsibleItem:
     """Represents a :class:`discord.Collapsible`'s item.
@@ -1816,7 +1820,9 @@ class CollapsibleItem:
         "expanded",
     )
 
-    def __init__(self, data: CollapsibleItemPayload, state: ConnectionState | None = None) -> None:
+    def __init__(
+        self, data: CollapsibleItemPayload, state: ConnectionState | None = None
+    ) -> None:
         self.label: str = data.get("label")
         self.description: str | None = data.get("description", None)
         self.expanded: bool = data.get("expanded", False)
@@ -1869,15 +1875,19 @@ class Collapsible(Component):
     __repr_info__: ClassVar[tuple[str, ...]] = __slots__
     versions: tuple[int, ...] = (2,)
 
-    def __init__(self, data: CollapsibleComponentPayload, state: ConnectionState | None = None):
+    def __init__(
+        self, data: CollapsibleComponentPayload, state: ConnectionState | None = None
+    ):
         self.type: Literal[ComponentType.collapsible] = ComponentType.collapsible
         self.id: int | None = data.get("id")
-        self.items: list[CollapsibleItem] = [CollapsibleItem(i, state) for i in data["items"]]
+        self.items: list[CollapsibleItem] = [
+            CollapsibleItem(i, state) for i in data["items"]
+        ]
 
     def to_dict(self) -> CollapsibleComponentPayload:
         payload: CollapsibleComponentPayload = {
             "type": self.type.value,
-            "items": [i.to_dict() for i in self.items]
+            "items": [i.to_dict() for i in self.items],
         }
         if self.id is not None:
             payload["id"] = self.id
@@ -1909,7 +1919,14 @@ COMPONENT_MAPPINGS = {
     24: Collapsible,
 }
 
-STATE_COMPONENTS = (Section, Container, Thumbnail, MediaGallery, FileComponent, Collapsible)
+STATE_COMPONENTS = (
+    Section,
+    Container,
+    Thumbnail,
+    MediaGallery,
+    FileComponent,
+    Collapsible,
+)
 
 
 def _component_factory(data: ComponentPayload, state=None) -> Component:
