@@ -58,7 +58,17 @@ if TYPE_CHECKING:
         ActionRow | Section | TextDisplay | MediaGallery | File | Separator
     )
 
-    CollapsibleItemAllChildren = Button | Select | ActionRow | Section | TextDisplay | Thumbnail | MediaGallery | File | Separator
+    CollapsibleItemAllChildren = (
+        Button
+        | Select
+        | ActionRow
+        | Section
+        | TextDisplay
+        | Thumbnail
+        | MediaGallery
+        | File
+        | Separator
+    )
 
 
 V_co = TypeVar("V_co", bound="DesignerView", covariant=True)
@@ -230,7 +240,9 @@ class Collapsible(ViewItem[V_co]):
                 return child  # pyright: ignore[reportReturnType]
         return None
 
-    def disable_all_items(self, *, exclusions: list[CollapsibleItemAllChildren] | None = None) -> Self:
+    def disable_all_items(
+        self, *, exclusions: list[CollapsibleItemAllChildren] | None = None
+    ) -> Self:
         """
         Disables all items in the menu.
 
@@ -244,7 +256,9 @@ class Collapsible(ViewItem[V_co]):
                 item.disabled = True
         return self
 
-    def enable_all_items(self, *, exclusions: list[CollapsibleItemAllChildren] | None = None) -> Self:
+    def enable_all_items(
+        self, *, exclusions: list[CollapsibleItemAllChildren] | None = None
+    ) -> Self:
         """
         Enables all items in the menu.
 
