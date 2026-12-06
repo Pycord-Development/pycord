@@ -544,6 +544,9 @@ of :class:`enum.Enum`.
     .. attribute:: checkbox
 
         Represents a checkbox component.
+    .. attribute:: collapsible
+
+        Represents a collapsible component.
 
 .. class:: ButtonStyle
 

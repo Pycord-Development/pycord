@@ -512,6 +512,18 @@ UI Components
     :members:
     :inherited-members:
 
+.. attributetable:: Collapsible
+
+.. autoclass:: Collapsible()
+    :members:
+    :inherited-members:
+
+.. attributetable:: CollapsibleItem
+
+.. autoclass:: CollapsibleItem()
+    :members:
+    :inherited-members:
+
 Emoji
 -----
 
