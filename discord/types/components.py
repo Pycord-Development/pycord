@@ -24,6 +24,7 @@ DEALINGS IN THE SOFTWARE.
 """
 
 from __future__ import annotations
+from examples.basic_bot import description
 
 from typing import Literal
 
@@ -213,6 +214,18 @@ class CheckboxComponent(BaseComponent):
     default: NotRequired[bool]
 
 
+class CollapsibleItem(TypedDict):
+    label: str
+    description: NotRequired[str]
+    expanded: NotRequired[bool]
+    components: list[AllowedCollapsibleComponents]
+
+
+class CollapsibleComponent(BaseComponent):
+    type: Literal[24]
+    items: list[CollapsibleItem]
+
+
 Component = (
     ActionRow
     | ButtonComponent
@@ -255,3 +268,6 @@ AllowedLabelComponents = (
     | CheckboxComponent
     | CheckboxGroupComponent
 )
+
+
+AllowedCollapsibleComponents = ActionRow | SectionComponent | TextDisplayComponent | MediaGalleryComponent | FileComponent | SeparatorComponent

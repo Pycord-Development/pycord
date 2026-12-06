@@ -24,11 +24,11 @@ DEALINGS IN THE SOFTWARE.
 """
 
 from __future__ import annotations
+from discord.state import ConnectionState
+from typing_extensions import override
 
 from collections.abc import Iterator
-from typing import TYPE_CHECKING, Any, ClassVar, TypeVar, overload
-
-from typing_extensions import override
+from typing import TYPE_CHECKING, Any, ClassVar, TypeVar, overload, Literal
 
 from .asset import AssetMixin
 from .colour import Colour
@@ -36,7 +36,6 @@ from .enums import (
     ButtonStyle,
     ChannelType,
     ComponentType,
-    FileType,
     InputTextStyle,
     SelectDefaultValueType,
     SeparatorSpacingSize,
@@ -56,6 +55,8 @@ if TYPE_CHECKING:
         CheckboxGroupComponent as CheckboxGroupComponentPayload,
     )
     from .types.components import CheckboxGroupOption as CheckboxGroupOptionPayload
+    from .types.components import CollapsibleComponent as CollapsibleComponentPayload
+    from .types.components import CollapsibleItem as CollapsibleItemPayload
     from .types.components import Component as ComponentPayload
     from .types.components import ContainerComponent as ContainerComponentPayload
     from .types.components import FileComponent as FileComponentPayload
@@ -1390,10 +1391,6 @@ class FileUpload(Component):
         The maximum number of files that can be uploaded.
     required: :class:`bool` | :obj:`None`
         Whether the file upload field is required or not. Defaults to `True`.
-    file_types: list[:class:`str` | :class:`FileType`]
-            This only checks the file extension. You will still need to validate the file contents.
-
-        .. versionadded:: 2.9
     id: :class:`int` | :obj:`None`
         The file upload's ID.
     """
@@ -1404,7 +1401,6 @@ class FileUpload(Component):
         "min_values",
         "max_values",
         "required",
-        "file_types",
         "id",
     )
 
@@ -1418,16 +1414,9 @@ class FileUpload(Component):
         self.min_values: int | None = data.get("min_values", None)
         self.max_values: int | None = data.get("max_values", None)
         self.required: bool = data.get("required", True)
-        self.file_types: list[str | FileType] = []
-        for f in data.get("file_types") or []:
-            if f in FileType.__members__:
-                self.file_types.append(try_enum(FileType, f))
-            else:
-                self.file_types.append(f)
 
-    @override
     def to_dict(self) -> FileUploadComponentPayload:
-        payload: FileUploadComponentPayload = {
+        payload = {
             "type": 19,
             "custom_id": self.custom_id,
         }
@@ -1443,10 +1432,7 @@ class FileUpload(Component):
         if not self.required:
             payload["required"] = self.required
 
-        if self.file_types:
-            payload["file_types"] = [str(f) for f in self.file_types]
-
-        return payload
+        return payload  # type: ignore
 
 
 class RadioGroup(Component):
@@ -1803,6 +1789,100 @@ class Checkbox(Component):
 
         return payload
 
+CollapsibleItemComponents = ActionRow | Section | TextDisplay | MediaGallery | FileComponent | Separator
+
+class CollapsibleItem:
+    """Represents a :class:`discord.Collapsible`'s item.
+
+    .. note::
+
+        This class is not useable by end-users; see :class:`discord.ui.CollapsibleItem` instead.
+
+    .. versionadded:: 2.9
+
+    Attributes
+    ----------
+    label: :class:`str` | :obj:`None`
+        The label of the group. This is displayed to users.
+    components: list[:class:`ActionRow` | :class:`Section` | :class:`TextDisplay` | :class:`MediaGallery` | :class:`FileComponent` | :class:`Separator`]
+        The components in this group.
+    """
+
+    __slots__: tuple[str, ...] = (
+        "components",
+        "label",
+        "description",
+        "expanded",
+    )
+
+    def __init__(self, data: CollapsibleItemPayload, state: ConnectionState | None = None) -> None:
+        self.label: str = data.get("label")
+        self.description: str | None = data.get("description", None)
+        self.expanded: bool = data.get("expanded", False)
+        self.components: list[CollapsibleItemComponents] = [
+            _component_factory(c, state) for c in data["components"]
+        ]
+
+    @override
+    def __repr__(self) -> str:
+        return f"<CollapsibleItem label={self.label!r} description={self.description!r} expanded={self.expanded!r} components={self.components!r}>"
+
+    def to_dict(self) -> CollapsibleItemPayload:
+        payload: CollapsibleItemPayload = {
+            "label": self.label,
+            "components": [c.to_dict() for c in self.components],
+            "expanded": self.expanded,
+        }
+
+        if self.description:
+            payload["description"] = self.description
+
+        return payload
+
+
+class Collapsible(Component):
+    """Represents an Collapsible component from the Discord Bot UI Kit.
+
+    This inherits from :class:`Component`.
+
+    .. note::
+
+        This class is not useable by end-users; see :class:`discord.ui.Collapsible` instead.
+
+    .. versionadded:: 2.8
+
+    Attributes
+    ----------
+    items: list[:class:`CollapsibleItem`]
+        The items displayed in this collapsible.
+    id: :class:`int` | :obj:`None`
+        The collapsible's ID.
+    """
+
+    __slots__: tuple[str, ...] = (
+        "id",
+        "items",
+        "type",
+    )
+
+    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    versions: tuple[int, ...] = (2,)
+
+    def __init__(self, data: CollapsibleComponentPayload, state: ConnectionState | None = None):
+        self.type: Literal[ComponentType.collapsible] = ComponentType.collapsible
+        self.id: int | None = data.get("id")
+        self.items: list[CollapsibleItem] = [CollapsibleItem(i, state) for i in data["items"]]
+
+    def to_dict(self) -> CollapsibleComponentPayload:
+        payload: CollapsibleComponentPayload = {
+            "type": self.type.value,
+            "items": [i.to_dict() for i in self.items]
+        }
+        if self.id is not None:
+            payload["id"] = self.id
+
+        return payload
+
 
 COMPONENT_MAPPINGS = {
     1: ActionRow,
@@ -1825,9 +1905,10 @@ COMPONENT_MAPPINGS = {
     21: RadioGroup,
     22: CheckboxGroup,
     23: Checkbox,
+    24: Collapsible,
 }
 
-STATE_COMPONENTS = (Section, Container, Thumbnail, MediaGallery, FileComponent)
+STATE_COMPONENTS = (Section, Container, Thumbnail, MediaGallery, FileComponent, Collapsible)
 
 
 def _component_factory(data: ComponentPayload, state=None) -> Component:
