@@ -1125,7 +1125,7 @@ class RawVoiceServerUpdateEvent(_PayloadLike):
         "_raw_data",
         "_state",
     )
-    __repr_info__: ClassVar[tuple[str, ...]] = ("token", "guild_id", "endpoint")
+    __repr_info__: ClassVar[tuple[str, ...]] = ("guild_id", "endpoint")
 
     def __init__(self, *, data: VoiceServerUpdateEvent, state: ConnectionState) -> None:
         self._state: ConnectionState = state
