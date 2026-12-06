@@ -487,14 +487,13 @@ class CollapsibleItem:
         return self
 
     def _generate_underlying(
-        self, label: str | None = None, description: str | None = None, expanded: bool = False,
+        self, label: str | None = None, description: str | None = None, expanded: bool | None = None,
     ) -> CollapsibleItemComponent:
         components: list[Component] = []
         for component in self.components:
             components.append(component._generate_underlying())
         payload = {
             "components": [],
-            "expanded": expanded,
         }
         if label:
             payload["label"] = label
@@ -504,6 +503,10 @@ class CollapsibleItem:
             payload["description"] = description
         elif hasattr(self, "_underlying") and self.description:
             payload["description"] = self.description
+        if expanded is not None:
+            payload["expanded"] = expanded
+        elif hasattr(self, "_underlying") and self.expanded is not None:
+            payload["expanded"] = self.expanded
         item = CollapsibleItemComponent(cast("CollapsibleItemPayload", payload))
         item.components = components
         return item
