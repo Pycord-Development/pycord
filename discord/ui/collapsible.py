@@ -44,6 +44,7 @@ from .select import Select
 from .separator import Separator
 from .text_display import TextDisplay
 from .thumbnail import Thumbnail
+from .view import _component_to_item
 
 __all__ = ("Collapsible", "CollapsibleItem")
 
@@ -145,12 +146,8 @@ class Collapsible(ViewItem[V_co]):
             A :class:`~discord.ui.CollapsibleItem` was not passed.
         """
 
-        if not isinstance(
-            item, CollapsibleItem
-        ):  # pyright: ignore[reportUnnecessaryIsInstance]
-            raise TypeError(
-                f"expected CollapsibleItem not {item.__class__!r}"
-            )  # pyright: ignore[reportUnreachable]
+        if not isinstance(item, CollapsibleItem):  # pyright: ignore[reportUnnecessaryIsInstance]
+            raise TypeError(f"expected CollapsibleItem not {item.__class__!r}")  # pyright: ignore[reportUnreachable]
 
         if len(self.items) >= 10:
             raise ValueError("Collapsible cannot have more than 10 items")
@@ -317,7 +314,7 @@ class Collapsible(ViewItem[V_co]):
     def from_component(  # pyright: ignore[reportIncompatibleMethodOverride]
         cls, component: CollapsibleComponent
     ) -> Self:
-        items: list[OverflowMenuGroup] = [
+        items: list[CollapsibleItem] = [
             CollapsibleItem.from_component(i) for i in component.items
         ]
         return cls(
@@ -420,12 +417,8 @@ class CollapsibleItem:
         TypeError
             A :class:`~discord.ui.MenuActionItem` was not passed.
         """
-        if not isinstance(
-            item, ViewItem
-        ):  # pyright: ignore[reportUnnecessaryIsInstance]
-            raise TypeError(
-                f"expected ViewItem not {item.__class__!r}"
-            )  # pyright: ignore[reportUnreachable]
+        if not isinstance(item, ViewItem):  # pyright: ignore[reportUnnecessaryIsInstance]
+            raise TypeError(f"expected ViewItem not {item.__class__!r}")  # pyright: ignore[reportUnreachable]
 
         if isinstance(item, (Button, Select)):
             raise TypeError(
