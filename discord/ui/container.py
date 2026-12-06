@@ -288,9 +288,11 @@ class Container(ViewItem[V]):
             raise TypeError(
                 f"expected new_item to be ViewItem, not {new_item.__class__!r}"
             )
-        
+
         if not isinstance(original_item, (ViewItem, str, int)):
-            raise ValueError("Must pass an valid ViewItem, id, or custom_id as original_item")
+            raise ValueError(
+                "Must pass an valid ViewItem, id, or custom_id as original_item"
+            )
         if isinstance(original_item, (str, int)):
             original_item = self.get_item(original_item)
         if not original_item:
