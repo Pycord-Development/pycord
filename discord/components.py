@@ -83,6 +83,8 @@ __all__ = (
     "Checkbox",
     "CheckboxGroup",
     "CheckboxGroupOption",
+    "Collapsible",
+    "CollapsibleItem",
     "Component",
     "Container",
     "FileComponent",

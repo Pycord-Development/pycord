@@ -31,12 +31,19 @@ from typing_extensions import override
 
 from ..components import Collapsible as CollapsibleComponent
 from ..components import CollapsibleItem as CollapsibleItemComponent
-from ..components import Component
-from ..enums import ComponentType
+from ..components import Component, MediaGalleryItem
+from ..enums import ComponentType, SeparatorSpacingSize
 from ..utils import find
+from .action_row import ActionRow
 from .button import Button
+from .file import File
 from .item import ViewItem
+from .media_gallery import MediaGallery
+from .section import Section
 from .select import Select
+from .separator import Separator
+from .text_display import TextDisplay
+from .thumbnail import Thumbnail
 
 __all__ = ("Collapsible", "CollapsibleItem")
 
@@ -45,17 +52,13 @@ if TYPE_CHECKING:
 
     from ..types.components import CollapsibleComponent as CollapsibleComponentPayload
     from ..types.components import CollapsibleItem as CollapsibleItemPayload
-    from .action_row import ActionRow
-    from .file import File
-    from .media_gallery import MediaGallery
-    from .section import Section
-    from .separator import Separator
-    from .text_display import TextDisplay
     from .view import DesignerView
 
     CollapsibleItemComponents = (
         ActionRow | Section | TextDisplay | MediaGallery | File | Separator
     )
+
+    CollapsibleItemAllChildren = Button | Select | ActionRow | Section | TextDisplay | Thumbnail | MediaGallery | File | Separator
 
 
 V_co = TypeVar("V_co", bound="DesignerView", covariant=True)
@@ -205,7 +208,7 @@ class Collapsible(ViewItem[V_co]):
             pass
         return self
 
-    def get_item(self, id: str | int) -> MenuActionItem[V_co] | None:
+    def get_item(self, id: str | int) -> CollapsibleItemAllChildren | None:
         """Get an item from this overflow. Roughly equivalent to `utils.get(overflow.groups, ...)`.
         If an ``int`` is provided, the item will be retrieved by ``id``, otherwise by ``custom_id``.
         This method will also search for nested items.
@@ -227,7 +230,7 @@ class Collapsible(ViewItem[V_co]):
                 return child  # pyright: ignore[reportReturnType]
         return None
 
-    def disable_all_items(self, *, exclusions: list[ViewItem] | None = None) -> Self:
+    def disable_all_items(self, *, exclusions: list[CollapsibleItemAllChildren] | None = None) -> Self:
         """
         Disables all items in the menu.
 
@@ -241,7 +244,7 @@ class Collapsible(ViewItem[V_co]):
                 item.disabled = True
         return self
 
-    def enable_all_items(self, *, exclusions: list[ViewItem] | None = None) -> Self:
+    def enable_all_items(self, *, exclusions: list[CollapsibleItemAllChildren] | None = None) -> Self:
         """
         Enables all items in the menu.
 
@@ -254,6 +257,12 @@ class Collapsible(ViewItem[V_co]):
             if exclusions is None or item not in exclusions:
                 item.disabled = False
         return self
+
+    def copy_text(self) -> str:
+        """Returns the text of all :class:`~discord.ui.TextDisplay` items in this container.
+        Equivalent to the `Copy Text` option on Discord clients.
+        """
+        return "\n".join(t for i in self.items if (t := i.copy_text()))
 
     @override
     def is_dispatchable(self) -> bool:
@@ -274,7 +283,7 @@ class Collapsible(ViewItem[V_co]):
             x = self.items[i]
             x.refresh_component(y)
 
-    def walk_items(self) -> Iterator[ViewItem]:
+    def walk_items(self) -> Iterator[CollapsibleItemAllChildren]:
         for item in self.items:
             yield from item.walk_items()
 
@@ -384,7 +393,7 @@ class CollapsibleItem:
     def expanded(self, value: bool):
         self.underlying.expanded = bool(value)
 
-    def add_item(self, item: CollapsibleItemComponent) -> Self:
+    def add_item(self, item: CollapsibleItemComponents) -> Self:
         """Adds an :class:`~discord.ui.MenuActionItem` to the overflow group.
 
         Parameters
@@ -418,7 +427,7 @@ class CollapsibleItem:
         self._add_component_from_item(item)
         return self
 
-    def remove_item(self, item: CollapsibleItemComponent | str | int) -> Self:
+    def remove_item(self, item: CollapsibleItemComponents | str | int) -> Self:
         """Removes an item from the item. If an int or str is passed, it will remove by Item :attr:`id` or ``custom_id`` respectively.
 
         Parameters
@@ -438,7 +447,7 @@ class CollapsibleItem:
             pass
         return self
 
-    def get_item(self, id: str | int) -> ViewItem[DesignerView] | None:
+    def get_item(self, id: str | int) -> CollapsibleItemAllChildren | None:
         """Get an item from this item. Roughly equivalent to `utils.get(group.components, ...)`.
         If an ``int`` is provided, the item will be retrieved by ``id``, otherwise by ``custom_id``.
 
@@ -459,8 +468,121 @@ class CollapsibleItem:
             self.components,
         )
 
+    def add_row(
+        self,
+        *items: ViewItem,
+        id: int | None = None,
+    ) -> Self:
+        """Adds an :class:`ActionRow` to the item.
+
+        To append a pre-existing :class:`ActionRow`, use :meth:`add_item` instead.
+
+        Parameters
+        ----------
+        *items: :class:`Button` | :class:`Select`
+            The items this action row contains.
+        id: :class:`int` | :obj:`None`
+            The action row's ID.
+        """
+
+        return self.add_item(ActionRow(*items, id=id))
+
+    def add_section(
+        self,
+        *items: ViewItem,
+        accessory: ViewItem,
+        id: int | None = None,
+    ) -> Self:
+        """Adds a :class:`Section` to the item.
+
+        To append a pre-existing :class:`Section`, use the
+        :meth:`add_item` method, instead.
+
+        Parameters
+        ----------
+        *items: :class:`ViewItem`
+            The items contained in this section, up to 3.
+            Currently only supports :class:`~discord.ui.TextDisplay`.
+        accessory: :class:`ViewItem` | :obj:`None`
+            The section's accessory. This is displayed in the top right of the section.
+            Currently only supports :class:`~discord.ui.Button` and :class:`~discord.ui.Thumbnail`.
+        id: :class:`int` | :obj:`None`
+            The section's ID.
+        """
+        return self.add_item(Section(*items, accessory=accessory, id=id))
+
+    def add_text(self, content: str, id: int | None = None) -> Self:
+        """Adds a :class:`TextDisplay` to the item.
+
+        Parameters
+        ----------
+        content: :class:`str`
+            The content of the TextDisplay
+        id: :class:`int` | :obj:`None`
+            The text displays' ID.
+        """
+        return self.add_item(TextDisplay(content, id=id))
+
+    def add_gallery(
+        self,
+        *items: MediaGalleryItem,
+        id: int | None = None,
+    ) -> Self:
+        """Adds a :class:`MediaGallery` to the item.
+
+        To append a pre-existing :class:`MediaGallery`, use :meth:`add_item` instead.
+
+        Parameters
+        ----------
+        *items: :class:`MediaGalleryItem`
+            The media this gallery contains.
+        id: :class:`int` | :obj:`None`
+            The gallery's ID.
+        """
+        return self.add_item(MediaGallery(*items, id=id))
+
+    def add_file(self, url: str, spoiler: bool = False, id: int | None = None) -> Self:
+        """Adds a :class:`File` to the item.
+
+        Parameters
+        ----------
+        url: :class:`str`
+            The URL of this file's media. This must be an ``attachment://`` URL that references a :class:`~discord.File`.
+        spoiler: :class:`bool` | :obj:`None`
+            Whether the file has the spoiler overlay. Defaults to ``False``.
+        id: :class:`int` | :obj:`None`
+            The file's ID.
+        """
+        return self.add_item(File(url, spoiler=spoiler, id=id))
+
+    def add_separator(
+        self,
+        *,
+        divider: bool = True,
+        spacing: SeparatorSpacingSize = SeparatorSpacingSize.small,
+        id: int | None = None,
+    ) -> Self:
+        """Adds a :class:`Separator` to the item.
+
+        Parameters
+        ----------
+        divider: :class:`bool`
+            Whether the separator is a divider. Defaults to ``True``.
+        spacing: :class:`~discord.SeparatorSpacingSize`
+            The spacing size of the separator. Defaults to :attr:`~discord.SeparatorSpacingSize.small`.
+        id: :class:`int` | :obj:`None`
+            The separator's ID.
+        """
+        return self.add_item(Separator(divider=divider, spacing=spacing, id=id))
+
+    def copy_text(self) -> str:
+        """Returns the text of all :class:`~discord.ui.TextDisplay` items in this container.
+        Equivalent to the `Copy Text` option on Discord clients.
+        """
+        return "\n".join(t for i in self.components if (t := i.copy_text()))
+
     def disable_all_items(
-        self, *, exclusions: list[ViewItem[DesignerView]] | None = None
+        self, *, exclusions: list[CollapsibleItemAllChildren] | None = None
     ) -> Self:
         """
         Disables all items in the item.
@@ -476,7 +598,7 @@ class CollapsibleItem:
         return self
 
     def enable_all_items(
-        self, *, exclusions: list[ViewItem[DesignerView]] | None = None
+        self, *, exclusions: list[CollapsibleItemAllChildren] | None = None
     ) -> Self:
         """
         Enables all items in the item.
@@ -570,7 +692,7 @@ class CollapsibleItem:
             x = self.components[i]
             x.refresh_component(y)
 
-    def walk_items(self) -> Iterator[CollapsibleItemComponents]:
+    def walk_items(self) -> Iterator[CollapsibleItemAllChildren]:
         for component in self.components:
             if hasattr(component, "walk_items"):
                 yield from component.walk_items()
