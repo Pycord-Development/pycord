@@ -32,7 +32,7 @@ from ..components import (
 )
 from ..components import Label as LabelComponent
 from ..components import RadioGroupOption, SelectDefaultValue, SelectOption
-from ..enums import ChannelType, ComponentType, InputTextStyle
+from ..enums import ChannelType, ComponentType, FileType, InputTextStyle
 from .checkbox import Checkbox
 from .checkbox_group import CheckboxGroup
 from .file_upload import FileUpload
@@ -362,6 +362,7 @@ class Label(ModalItem[M]):
         custom_id: str | None = None,
         min_values: int | None = None,
         max_values: int | None = None,
+        file_types: list[str | FileType] | None = None,
         required: bool = True,
         id: int | None = None,
     ) -> Self:
@@ -390,6 +391,7 @@ class Label(ModalItem[M]):
             custom_id=custom_id,
             min_values=min_values,
             max_values=max_values,
+            file_types=file_types,
             required=required,
             id=id,
         )

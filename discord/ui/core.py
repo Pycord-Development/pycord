@@ -38,8 +38,6 @@ __all__ = ("ItemInterface",)
 if TYPE_CHECKING:
     from typing_extensions import Self
 
-    from .view import View
-
 
 class ItemInterface:
     """The base structure for classes that contain :class:`~discord.ui.Item`.
@@ -77,7 +75,7 @@ class ItemInterface:
             self.add_item(item)
 
         loop = asyncio.get_running_loop()
-        self._cancel_callback: Callable[[View], None] | None = None
+        self._cancel_callback: Callable[[Self], None] | None = None
         self._timeout_expiry: float | None = None
         self._timeout_task: asyncio.Task[None] | None = None
         self._stopped: asyncio.Future[bool] = loop.create_future()
