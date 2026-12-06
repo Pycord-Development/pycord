@@ -184,7 +184,7 @@ class ActionRow(RowItem[V]):
         if item.row:
             raise ValueError(f"{item.__class__!r}.row is not supported in ActionRow")
         if self.width + item.width > 5:
-            raise ValueError(f"Not enough space left on this ActionRow")
+            raise ValueError("Not enough space left on this ActionRow")
 
         if before is not None or after is not None:
             try:
