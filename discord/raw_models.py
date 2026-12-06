@@ -1030,8 +1030,7 @@ class RawVoiceStateUpdateEvent(_PayloadLike):
         An aware datetime object that specifies when a member has requested to speak
         in a stage channel. It will be ``None`` if they are not requesting to speak
         anymore or have been accepted to.
-    afk: :class:`bool`
-        Whether the user is connected on the guild's AFK channel.
+
     channel: :class:`VoiceChannel` | :class:`StageChannel` | :obj:`None`
         The voice channel that the user is currently connected to. ``None`` if the user
         is not currently in a voice channel.
@@ -1055,7 +1054,6 @@ class RawVoiceStateUpdateEvent(_PayloadLike):
         "self_video",
         "suppress",
         "requested_to_speak_at",
-        "afk",
         "guild_id",
         "channel_id",
         "_state",
@@ -1071,7 +1069,6 @@ class RawVoiceStateUpdateEvent(_PayloadLike):
         "self_video",
         "suppress",
         "requested_to_speak_at",
-        "afk",
         "guild_id",
         "channel_id",
     )
@@ -1082,6 +1079,8 @@ class RawVoiceStateUpdateEvent(_PayloadLike):
 
         self.self_mute: bool = data.get("self_mute", False)
         self.self_deaf: bool = data.get("self_deaf", False)
+        self.self_stream: bool = data.get("self_stream", False)
+        self.self_video: bool = data.get("self_video", False)
         self.mute: bool = data.get("mute", False)
         self.deaf: bool = data.get("deaf", False)
         self.suppress: bool = data.get("suppress", False)
