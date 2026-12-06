@@ -146,8 +146,12 @@ class Collapsible(ViewItem[V_co]):
             A :class:`~discord.ui.CollapsibleItem` was not passed.
         """
 
-        if not isinstance(item, CollapsibleItem):  # pyright: ignore[reportUnnecessaryIsInstance]
-            raise TypeError(f"expected CollapsibleItem not {item.__class__!r}")  # pyright: ignore[reportUnreachable]
+        if not isinstance(
+            item, CollapsibleItem
+        ):  # pyright: ignore[reportUnnecessaryIsInstance]
+            raise TypeError(
+                f"expected CollapsibleItem not {item.__class__!r}"
+            )  # pyright: ignore[reportUnreachable]
 
         if len(self.items) >= 10:
             raise ValueError("Collapsible cannot have more than 10 items")
@@ -417,8 +421,12 @@ class CollapsibleItem:
         TypeError
             A :class:`~discord.ui.MenuActionItem` was not passed.
         """
-        if not isinstance(item, ViewItem):  # pyright: ignore[reportUnnecessaryIsInstance]
-            raise TypeError(f"expected ViewItem not {item.__class__!r}")  # pyright: ignore[reportUnreachable]
+        if not isinstance(
+            item, ViewItem
+        ):  # pyright: ignore[reportUnnecessaryIsInstance]
+            raise TypeError(
+                f"expected ViewItem not {item.__class__!r}"
+            )  # pyright: ignore[reportUnreachable]
 
         if isinstance(item, (Button, Select)):
             raise TypeError(
