@@ -114,8 +114,9 @@ class Invite(IncompleteInvite):
     profile: GuildInviteProfile
 
 
-class InviteWithCounts(Invite, GuildPreview):
-    pass
+class InviteWithCounts(Invite):
+    approximate_presence_count: NotRequired[int]
+    approximate_member_count: NotRequired[int]
 
 
 TargetUsersJobStatus = Literal[

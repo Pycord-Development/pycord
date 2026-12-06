@@ -87,11 +87,23 @@ AutoModTriggerMetadata = (
 )
 
 
-class AutoModActionMetadata(TypedDict):
-    # Which fields are sent depends on the action type
-    channel_id: NotRequired[Snowflake]
-    duration_seconds: NotRequired[int]
+class AutoModSendAlertMessageActionMetadata(TypedDict):
+    channel_id: Snowflake
+
+
+class AutoModTimeoutActionMetadata(TypedDict):
+    duration_seconds: int
+
+
+class AutoModBlockMessageActionMetadata(TypedDict):
     custom_message: NotRequired[str | None]
+
+
+AutoModActionMetadata = (
+    AutoModSendAlertMessageActionMetadata
+    | AutoModTimeoutActionMetadata
+    | AutoModBlockMessageActionMetadata
+)
 
 
 class AutoModAction(TypedDict):

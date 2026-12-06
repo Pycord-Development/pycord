@@ -514,7 +514,7 @@ class PartialAppInfo:
         self._icon: str | None = data.get("icon")
         self.description: str = data.get("description", "")
         self.rpc_origins: list[str] | None = data.get("rpc_origins")
-        self.summary: str = data["summary"]
+        self.summary: str | None = data.get("summary")
         self.verify_key: str = data["verify_key"]
         self.terms_of_service_url: str | None = data.get("terms_of_service_url")
         self.privacy_policy_url: str | None = data.get("privacy_policy_url")
