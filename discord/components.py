@@ -24,11 +24,11 @@ DEALINGS IN THE SOFTWARE.
 """
 
 from __future__ import annotations
-from discord.state import ConnectionState
-from typing_extensions import override
 
 from collections.abc import Iterator
-from typing import TYPE_CHECKING, Any, ClassVar, TypeVar, overload, Literal
+from typing import TYPE_CHECKING, Any, ClassVar, Literal, TypeVar, overload
+
+from typing_extensions import override
 
 from .asset import AssetMixin
 from .colour import Colour
@@ -48,6 +48,7 @@ from .utils import MISSING, find, get_slots
 if TYPE_CHECKING:
     from . import abc
     from .emoji import AppEmoji, GuildEmoji
+    from .state import ConnectionState
     from .types.components import ActionRow as ActionRowPayload
     from .types.components import ButtonComponent as ButtonComponentPayload
     from .types.components import CheckboxComponent as CheckboxComponentPayload
@@ -77,29 +78,29 @@ if TYPE_CHECKING:
     from .types.components import UnfurledMediaItem as UnfurledMediaItemPayload
 
 __all__ = (
-    "Component",
     "ActionRow",
     "Button",
-    "SelectMenu",
-    "SelectOption",
-    "InputText",
-    "Section",
-    "TextDisplay",
-    "Thumbnail",
-    "MediaGallery",
-    "MediaGalleryItem",
-    "UnfurledMediaItem",
-    "FileComponent",
-    "Separator",
-    "Container",
-    "Label",
-    "SelectDefaultValue",
-    "FileUpload",
-    "RadioGroup",
-    "RadioGroupOption",
+    "Checkbox",
     "CheckboxGroup",
     "CheckboxGroupOption",
-    "Checkbox",
+    "Component",
+    "Container",
+    "FileComponent",
+    "FileUpload",
+    "InputText",
+    "Label",
+    "MediaGallery",
+    "MediaGalleryItem",
+    "RadioGroup",
+    "RadioGroupOption",
+    "Section",
+    "SelectDefaultValue",
+    "SelectMenu",
+    "SelectOption",
+    "Separator",
+    "TextDisplay",
+    "Thumbnail",
+    "UnfurledMediaItem",
 )
 
 C = TypeVar("C", bound="Component")

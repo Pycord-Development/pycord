@@ -24,7 +24,6 @@ DEALINGS IN THE SOFTWARE.
 """
 
 from __future__ import annotations
-from examples.basic_bot import description
 
 from typing import Literal
 

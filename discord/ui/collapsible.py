@@ -152,7 +152,7 @@ class Collapsible(ViewItem[V_co]):
         return self
 
     def add_items(
-        self, *components: CollapsibleItemComponents, label: str, description: str | None = None, expanded: bool = False.
+        self, *components: CollapsibleItemComponents, label: str, description: str | None = None, expanded: bool = False,
     ) -> Self:
         """Adds a :class:`CollapsibleItem` to the menu.
 
@@ -560,7 +560,11 @@ class CollapsibleItem:
             x.refresh_component(y)
 
     def walk_items(self) -> Iterator[CollapsibleItemComponents]:
-        yield from self.components
+        for component in self.components:
+            if hasattr(component, "walk_items"):
+                yield from component.walk_items()
+            else:
+                yield component
 
     def to_component_dict(self) -> CollapsibleItemPayload:
         self._underlying = self._generate_underlying()
