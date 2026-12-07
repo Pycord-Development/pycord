@@ -160,3 +160,5 @@ class ColourPicker(ModalItem):
         self, interaction: Interaction, data: ColourPickerComponentPayload
     ) -> None:
         return self.refresh_state(data)
+
+ColorPicker = ColourPicker
