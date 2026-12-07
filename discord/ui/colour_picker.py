@@ -122,7 +122,7 @@ class ColourPicker(ModalItem):
     @property
     def required(self) -> bool:
         """Whether this colour picker is required or not. Defaults to ``True``"""
-        return self.underlying.default
+        return self.underlying.required
 
     @required.setter
     def required(self, value: bool):
