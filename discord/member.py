@@ -468,7 +468,7 @@ class Member(discord.abc.Messageable, _UserTag):
         self.communication_disabled_until = utils.parse_time(
             data.get("communication_disabled_until")
         )
-        self.flags = MemberFlags._from_value(data.get("flags", 0))
+        self.flags = MemberFlags._from_value(data.get("flags") or 0)
         self._avatar_decoration = data.get("avatar_decoration_data")
 
     def _presence_update(
@@ -811,7 +811,8 @@ class Member(discord.abc.Messageable, _UserTag):
         for r in self.roles:
             base.value |= r.permissions.value
 
-        if base.administrator:
+        # Pylint doesn't know how to interpret flag_value.__get__
+        if base.administrator:  # pylint: disable=using-constant-test
             return Permissions.all()
 
         return base

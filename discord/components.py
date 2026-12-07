@@ -28,12 +28,15 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import TYPE_CHECKING, Any, ClassVar, TypeVar, overload
 
+from typing_extensions import override
+
 from .asset import AssetMixin
 from .colour import Colour
 from .enums import (
     ButtonStyle,
     ChannelType,
     ComponentType,
+    FileType,
     InputTextStyle,
     SelectDefaultValueType,
     SeparatorSpacingSize,
@@ -179,7 +182,7 @@ class ActionRow(Component):
 
     __slots__: tuple[str, ...] = ("children",)
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = ("children",)
     versions: tuple[int, ...] = (1, 2)
 
     def __init__(self, data: ComponentPayload):
@@ -233,7 +236,7 @@ class ActionRow(Component):
     @classmethod
     def with_components(cls, *components, id=None):
         return cls._raw_construct(
-            type=ComponentType.action_row, id=id, children=[c for c in components]
+            type=ComponentType.action_row, id=id, children=list(components)
         )
 
 
@@ -265,6 +268,17 @@ class InputText(Component):
     """
 
     __slots__: tuple[str, ...] = (
+        "style",
+        "custom_id",
+        "label",
+        "placeholder",
+        "min_length",
+        "max_length",
+        "required",
+        "value",
+    )
+
+    __repr_info__: ClassVar[tuple[str, ...]] = (
         "type",
         "style",
         "custom_id",
@@ -276,8 +290,6 @@ class InputText(Component):
         "value",
         "id",
     )
-
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
     versions: tuple[int, ...] = (1, 2)
 
     def __init__(self, data: InputTextComponentPayload):
@@ -362,7 +374,15 @@ class Button(Component):
         "sku_id",
     )
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = (
+        "style",
+        "custom_id",
+        "url",
+        "disabled",
+        "label",
+        "emoji",
+        "sku_id",
+    )
     versions: tuple[int, ...] = (1, 2)
 
     def __init__(self, data: ButtonComponentPayload):
@@ -464,7 +484,17 @@ class SelectMenu(Component):
         "default_values",
     )
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = (
+        "custom_id",
+        "placeholder",
+        "min_values",
+        "max_values",
+        "options",
+        "channel_types",
+        "disabled",
+        "required",
+        "default_values",
+    )
     versions: tuple[int, ...] = (1, 2)
 
     def __init__(self, data: SelectMenuPayload):
@@ -827,7 +857,7 @@ class Section(Component):
 
     __slots__: tuple[str, ...] = ("components", "accessory")
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = ("components", "accessory")
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: SectionComponentPayload, state=None):
@@ -899,7 +929,7 @@ class TextDisplay(Component):
 
     __slots__: tuple[str, ...] = ("content",)
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = ("content",)
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: TextDisplayComponentPayload):
@@ -1001,7 +1031,7 @@ class Thumbnail(Component):
         "spoiler",
     )
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = ("media", "description", "spoiler")
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: ThumbnailComponentPayload, state=None):
@@ -1104,7 +1134,7 @@ class MediaGallery(Component):
 
     __slots__: tuple[str, ...] = ("items",)
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = ("items",)
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: MediaGalleryComponentPayload, state=None):
@@ -1154,7 +1184,7 @@ class FileComponent(Component):
         "size",
     )
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = ("file", "spoiler", "name", "size")
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: FileComponentPayload, state=None):
@@ -1200,7 +1230,7 @@ class Separator(Component):
         "spacing",
     )
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = ("divider", "spacing")
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: SeparatorComponentPayload):
@@ -1257,7 +1287,7 @@ class Container(Component):
         "components",
     )
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = ("accent_color", "spoiler", "components")
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: ContainerComponentPayload, state=None):
@@ -1342,7 +1372,7 @@ class Label(Component):
 
     __slots__: tuple[str, ...] = ("component", "label", "description")
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = ("component", "label", "description")
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: LabelComponentPayload):
@@ -1387,20 +1417,31 @@ class FileUpload(Component):
         The maximum number of files that can be uploaded.
     required: :class:`bool` | :obj:`None`
         Whether the file upload field is required or not. Defaults to `True`.
+    file_types: list[:class:`str` | :class:`FileType`]
+            This only checks the file extension. You will still need to validate the file contents.
+
+        .. versionadded:: 2.9
     id: :class:`int` | :obj:`None`
         The file upload's ID.
     """
 
     __slots__: tuple[str, ...] = (
+        "custom_id",
+        "file_types",
+        "min_values",
+        "max_values",
+        "required",
+    )
+
+    __repr_info__: ClassVar[tuple[str, ...]] = (
         "type",
         "custom_id",
         "min_values",
         "max_values",
         "required",
+        "file_types",
         "id",
     )
-
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: FileUploadComponentPayload):
@@ -1410,9 +1451,16 @@ class FileUpload(Component):
         self.min_values: int | None = data.get("min_values", None)
         self.max_values: int | None = data.get("max_values", None)
         self.required: bool = data.get("required", True)
+        self.file_types: list[str | FileType] = []
+        for f in data.get("file_types") or []:
+            if f in FileType.__members__:
+                self.file_types.append(try_enum(FileType, f))
+            else:
+                self.file_types.append(f)
 
+    @override
     def to_dict(self) -> FileUploadComponentPayload:
-        payload = {
+        payload: FileUploadComponentPayload = {
             "type": 19,
             "custom_id": self.custom_id,
         }
@@ -1428,7 +1476,10 @@ class FileUpload(Component):
         if not self.required:
             payload["required"] = self.required
 
-        return payload  # type: ignore
+        if self.file_types:
+            payload["file_types"] = [str(f) for f in self.file_types]
+
+        return payload
 
 
 class RadioGroup(Component):
@@ -1455,14 +1506,18 @@ class RadioGroup(Component):
     """
 
     __slots__: tuple[str, ...] = (
+        "custom_id",
+        "options",
+        "required",
+    )
+
+    __repr_info__: ClassVar[tuple[str, ...]] = (
         "type",
         "custom_id",
         "options",
         "required",
         "id",
     )
-
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: RadioGroupComponentPayload):
@@ -1605,6 +1660,14 @@ class CheckboxGroup(Component):
     """
 
     __slots__: tuple[str, ...] = (
+        "custom_id",
+        "options",
+        "min_values",
+        "max_values",
+        "required",
+    )
+
+    __repr_info__: ClassVar[tuple[str, ...]] = (
         "type",
         "custom_id",
         "options",
@@ -1613,8 +1676,6 @@ class CheckboxGroup(Component):
         "required",
         "id",
     )
-
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: CheckboxGroupComponentPayload):
@@ -1757,13 +1818,16 @@ class Checkbox(Component):
     """
 
     __slots__: tuple[str, ...] = (
+        "custom_id",
+        "default",
+    )
+
+    __repr_info__: ClassVar[tuple[str, ...]] = (
         "type",
         "custom_id",
         "default",
         "id",
     )
-
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: CheckboxComponentPayload):

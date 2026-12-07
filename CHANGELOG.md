@@ -33,15 +33,19 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3432](https://github.com/Pycord-Development/pycord/pull/3432))
 - Added `ChannelFlags.channel_obfuscated` and `GuildChannel.obfuscated`
   ([#3134](https://github.com/Pycord-Development/pycord/pull/3134))
-  ([#3152](https://github.com/Pycord-Development/pycord/pull/3152))
+  ([#3352](https://github.com/Pycord-Development/pycord/pull/3352))
 - Added `Embed.components` and `DesignerView.from_embed`.
   ([#3443](https://github.com/Pycord-Development/pycord/pull/3443))
-
-### Changed
-
+- Added support for spoiler channels.
+  ([#3252](https://github.com/Pycord-Development/pycord/pull/3252))
+- Added support for `file_types` in `FileUpload` and `Attachment`-type slash command `Option`s.
+  ([#3284](https://github.com/Pycord-Development/pycord/pull/3284))
 - Added support for Discord DAVE (Audio & Video E2EE) for voice-receive related features and
   refactored the voice-reception system.
   ([#3159](https://github.com/Pycord-Development/pycord/pull/3159))
+
+### Changed
+
 - Simplify and optimize the `utils.get()` function.
   ([#3283](https://github.com/Pycord-Development/pycord/pull/3283))
 - Changed `Label.set_radio_group()` and `Label.set_file_upload()` to no longer accept a nullable
@@ -53,6 +57,8 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Fixed
 
+- Fixed views attached to a message staying in the view store after timing out, until the message
+  was deleted. ([#3491](https://github.com/Pycord-Development/pycord/pull/3491))
 - Fixed `Thumbnail` components ignoring the `spoiler` parameter when used as a `Section` accessory.
   ([#3403](https://github.com/Pycord-Development/pycord/pull/3403))
 - Fixed `AttributeError` when using `Modal.remove_item()`.
@@ -78,8 +84,17 @@ These changes are available on the `master` branch, but have not yet been releas
 - Fixed the `input_type` of options typed as `Member | User` to be `SlashCommandOptionType.user`
   instead of `SlashCommandOptionType.mentionable`.
   ([#3425](https://github.com/Pycord-Development/pycord/pull/3425))
+- Fixed `AttributeError` when fetching a message from a `PartialMessageable` object that has a
+  thread. ([#3309](https://github.com/Pycord-Development/pycord/pull/3309))
 - Fixed a bug where audio reception would drop after prolonged silence in a voice channel.
   ([#3436](https://github.com/Pycord-Development/pycord/pull/3436))
+- Fixed reflected subtraction (`flag - flags`) on flag classes such as `Intents` returning the
+  operands in reverse order. ([#3473](https://github.com/Pycord-Development/pycord/pull/3473))
+- Fixed an issue where stopped views would not be cleaned up.
+  ([#3360](https://github.com/Pycord-Development/pycord/pull/3360))
+- Fix `ctx.command.qualified_name` returning only the parent `SlashCommandGroup` name instead of the
+  full subcommand path when accessed inside `cog_check`.
+  ([#3363](https://github.com/Pycord-Development/pycord/pull/3363))
 
 ### Deprecated
 

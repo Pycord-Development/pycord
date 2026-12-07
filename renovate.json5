@@ -17,6 +17,13 @@
   },
   "packageRules": [
     {
+      "description": "Wait 4 days before pushing PyPI updates",
+      "matchDatasources": [
+        "pypi"
+      ],
+      "minimumReleaseAge": "4 days"
+    },
+    {
       "groupName": null,
       "description": "Python interpreter upgrades",
       "matchDatasources": [
@@ -34,6 +41,29 @@
         "pre-commit"
       ],
       "groupName": null
+    },
+    {
+      "description": "Group tox and its plugins",
+      "matchDatasources": [
+        "pypi"
+      ],
+      "matchPackageNames": [
+        "tox",
+        "tox-uv",
+        "tox-gh"
+      ],
+      "groupName": "tox",
+      "rangeStrategy": "bump"
+    },
+    {
+      "description": "Group mdformat and its plugins",
+      "matchPackageNames": [
+        "hukkin/mdformat", // from pre-commit
+        "mdformat",
+        "mdformat-gfm",
+        "mdformat-gfm-alerts"
+      ],
+      "groupName": "mdformat"
     }
   ]
 }
