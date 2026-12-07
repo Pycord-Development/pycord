@@ -44,7 +44,10 @@ async def start(ctx: discord.ApplicationContext, encoding: str) -> None:
             discord.File(audio.file, f"{user_id}.{sink.encoding}")
             for user_id, audio in sink.audio_data.items()
         ]
-        await channel.send(f"Finished! Recorded audio for {", ".join(f"<@{user_id}>" for user_id in sink.audio_data)}.", files=files)
+        await channel.send(
+            f"Finished! Recorded audio for {", ".join(f"<@{user_id}>" for user_id in sink.audio_data)}.",
+            files=files,
+        )
 
     vc = await ctx.author.voice.channel.connect()
     vc.start_recording(SINKS[encoding](), finished)
