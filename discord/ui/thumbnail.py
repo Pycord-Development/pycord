@@ -57,6 +57,9 @@ class Thumbnail(ViewItem[V]):
         Whether the thumbnail has the spoiler overlay. Defaults to ``False``.
     size: :class:`ThumbnailSize`
         The size and scaling behavior of the thumbnail. Defaults to :attr:`~discord.ThumbnailSize.large_responsive`.
+
+        .. versionadded:: 2.9
+
     id: :class:`int` | :obj:`None`
         The thumbnail's ID.
     """
@@ -147,14 +150,17 @@ class Thumbnail(ViewItem[V]):
 
     @property
     def size(self) -> ThumbnailSize:
-        """The size and scaling behavior of the thumbnail. Defaults to :attr:`~discord.ThumbnailSize.large_responsive`."""
+        """The size and scaling behavior of the thumbnail. Defaults to :attr:`~discord.ThumbnailSize.large_responsive`.
+
+        .. versionadded:: 2.9
+        """
         return self.underlying.size
 
     @size.setter
     def size(self, value: ThumbnailSize) -> None:
         if not isinstance(value, ThumbnailSize):
             raise ValueError(
-                "size must be of type ThumbnailSize, not {value.__class__!r}"
+                f"size must be of type ThumbnailSize, not {value.__class__!r}"
             )
         self.underlying.size = value
 

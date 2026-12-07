@@ -1294,7 +1294,10 @@ class FileType(Enum):
 
 
 class ThumbnailSize(Enum):
-    """A thumbnail component's size and scaling behavior."""
+    """A thumbnail component's size and scaling behavior.
+
+    .. versionadded:: 2.9
+    """
 
     large_responsive = 0
     large = 1

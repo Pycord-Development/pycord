@@ -275,6 +275,11 @@ class Section(ViewItem[V]):
             The thumbnail's description, up to 1024 characters.
         spoiler: :class:`bool` | :obj:`None`
             Whether the thumbnail has the spoiler overlay. Defaults to ``False``.
+        size: :class:`ThumbnailSize`
+            The size and scaling behavior of the thumbnail. Defaults to :attr:`~discord.ThumbnailSize.large_responsive`.
+
+            .. versionadded:: 2.9
+
         id: :class:`int` | :obj:`None`
             The thumbnail's ID.
         """

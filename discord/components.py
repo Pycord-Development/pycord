@@ -1026,6 +1026,9 @@ class Thumbnail(Component):
         Whether the thumbnail has the spoiler overlay.
     size: :class:`ThumbnailSize`
         The size and scaling behavior of the thumbnail. Defaults to :attr:`~discord.ThumbnailSize.large_responsive`.
+
+        .. versionadded:: 2.9
+
     """
 
     __slots__: tuple[str, ...] = (
