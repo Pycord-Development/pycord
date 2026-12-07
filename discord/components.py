@@ -1899,7 +1899,7 @@ class ColourPicker(Component):
         self.default: Colour | None = data.get("default", None)
 
     def to_dict(self) -> ColourPickerComponentPayload:
-        payload = {
+        payload: ColourPickerComponentPayload = {
             "type": 28,
             "custom_id": self.custom_id,
             "required": self.required,
