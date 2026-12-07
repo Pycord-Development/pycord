@@ -1296,9 +1296,7 @@ class Container(Component):
     def __init__(self, data: ContainerComponentPayload, state=None):
         self.type: ComponentType = try_enum(ComponentType, data["type"])
         self.id: int = data.get("id")
-        self.accent_color: Colour | None = (c := data.get("accent_color")) and Colour(
-            c
-        )  # at this point, not adding alternative spelling
+        self.accent_color: Colour | None = Colour.resolve_value(data.get("accent_color"))
         self.spoiler: bool | None = data.get("spoiler")
         self.components: list[Component] = [
             _component_factory(d, state=state) for d in data.get("components", [])
@@ -1896,7 +1894,7 @@ class ColourPicker(Component):
         self.id: int | None = data.get("id")
         self.custom_id: str = data.get("custom_id")
         self.required: bool = data.get("required", True)
-        self.default: Colour | None = data.get("default", None)
+        self.default: Colour | None = Colour.resolve_value(data.get("default", None))
 
     @override
     def to_dict(self) -> ColourPickerComponentPayload:

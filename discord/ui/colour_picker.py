@@ -49,7 +49,7 @@ class ColourPicker(ModalItem):
     ----------
     custom_id: :class:`str` | :obj:`None`
         The custom ID of the colour picker that gets received during an interaction.
-    default: :class:`Colour` | :obj:`None`
+    default: :class:`Colour` | :class:`int` | :obj:`None`
         The default colour to display, if applicable.
     required: :class:`bool`
         Whether the colour picker requires a selection or not. Defaults to ``True``.
@@ -68,7 +68,7 @@ class ColourPicker(ModalItem):
         self,
         *,
         custom_id: str | None = None,
-        default: Colour | None = None,
+        default: int | Colour | None = None,
         required: bool = True,
         id: int | None = None,
     ):
@@ -93,7 +93,7 @@ class ColourPicker(ModalItem):
     def _generate_underlying(
         self,
         custom_id: str | None = None,
-        default: Colour | None = None,
+        default: int | Colour | None = None,
         required: bool | None = None,
         id: int | None = None,
     ) -> ColourPickerComponent:
@@ -101,7 +101,7 @@ class ColourPicker(ModalItem):
         return ColourPickerComponent._raw_construct(
             type=ComponentType.colour_picker,
             custom_id=custom_id or self.custom_id,
-            default=default if default is not None else self.default,
+            default=Colour.resolve_value(default if default is not None else self.default),
             required=required if required is not None else self.required,
             id=id or self.id,
         )
@@ -136,12 +136,12 @@ class ColourPicker(ModalItem):
         return self.underlying.default
 
     @default.setter
-    def default(self, value: Colour | None):
-        if not isinstance(value, (Colour, NoneType)):
+    def default(self, value: int | Colour | None):
+        if not isinstance(value, (int, Colour, NoneType)):
             raise TypeError(
-                f"default must be Colour or NoneType, not {value.__class__.__name__}"
+                f"default must be int, Colour or NoneType, not {value.__class__.__name__}"
             )
-        self.underlying.default = value
+        self.underlying.default = Colour.resolve_value(value)
 
     @property
     def value(self) -> Colour | None:
