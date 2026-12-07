@@ -514,7 +514,7 @@ class Label(ModalItem[M]):
         *,
         custom_id: str | None = None,
         default: Colour | None = None,
-        required: bool | None = True,
+        required: bool = True,
         id: int | None = None,
     ) -> Self:
         """Set this label's item to a colour picker.
