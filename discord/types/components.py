@@ -34,7 +34,7 @@ from .emoji import PartialEmoji
 from .snowflake import Snowflake
 
 ComponentType = Literal[
-    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 21, 22, 23
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 21, 22, 23, 28
 ]
 ButtonStyle = Literal[1, 2, 3, 4, 5, 6]
 InputTextStyle = Literal[1, 2]
@@ -213,6 +213,16 @@ class CheckboxComponent(BaseComponent):
     default: NotRequired[bool]
 
 
+class ColourPickerComponent(BaseComponent):
+    type: Literal[28]
+    custom_id: str
+    default: NotRequired[int]
+    required: NotRequired[bool]
+    
+
+ColorPickerComponent = ColourPickerComponent
+
+
 Component = (
     ActionRow
     | ButtonComponent
@@ -230,6 +240,7 @@ Component = (
     | RadioGroupComponent
     | CheckboxGroupComponent
     | CheckboxComponent
+    | ColourPickerComponent
 )
 
 AllowedActionRowComponents = ButtonComponent | InputText | SelectMenu
@@ -254,4 +265,5 @@ AllowedLabelComponents = (
     | RadioGroupComponent
     | CheckboxComponent
     | CheckboxGroupComponent
+    | ColourPickerComponent
 )

@@ -58,6 +58,7 @@ if TYPE_CHECKING:
     from .types.components import CheckboxGroupOption as CheckboxGroupOptionPayload
     from .types.components import Component as ComponentPayload
     from .types.components import ContainerComponent as ContainerComponentPayload
+    from .types.components import ColourPickerComponent as ColourPickerComponentPayload
     from .types.components import FileComponent as FileComponentPayload
     from .types.components import FileUploadComponent as FileUploadComponentPayload
     from .types.components import InputText as InputTextComponentPayload
@@ -1850,6 +1851,67 @@ class Checkbox(Component):
         return payload
 
 
+class ColourPicker(Component):
+    """Represents an Colour Picker component from the Discord Bot UI Kit.
+
+    This inherits from :class:`Component`.
+
+    .. note::
+
+        This class is not useable by end-users; see :class:`discord.ui.ColourPicker` instead.
+
+    .. versionadded:: 2.8
+
+    Attributes
+    ----------
+    custom_id: :class:`str` | :obj:`None`
+        The custom ID of the colour picker that gets received during an interaction.
+    default: :class:`Colour` | :obj:`None`
+        The default colour to display, if applicable.
+    required: :class:`bool`
+        Whether the colour picker requires a selection or not. Defaults to ``True``.
+    id: :class:`int` | :obj:`None`
+        The colour picker's ID.
+    """
+
+    __slots__: tuple[str, ...] = (
+        "custom_id",
+        "default",
+        "required",        
+    )
+
+    __repr_info__: ClassVar[tuple[str, ...]] = (
+        "type",
+        "custom_id",
+        "default",
+        "required",       
+        "id",
+    )
+    versions: tuple[int, ...] = (2,)
+
+    def __init__(self, data: ColourPickerComponentPayload):
+        self.type = ComponentType.colour_picker
+        self.id: int | None = data.get("id")
+        self.custom_id: str = data.get("custom_id")
+        self.required: bool = data.get("required", True)
+        self.default: Colour | None = data.get("default", None)
+
+    def to_dict(self) -> CheckboxComponentPayload:
+        payload = {
+            "type": 28,
+            "custom_id": self.custom_id,
+            "required": self.required,
+        }
+        if self.id is not None:
+            payload["id"] = self.id
+
+        if self.default is not None:
+            payload["default"] = self.default.value
+
+        return payload
+
+ColorPicker = ColourPicker
+
 COMPONENT_MAPPINGS = {
     1: ActionRow,
     2: Button,
@@ -1871,6 +1933,7 @@ COMPONENT_MAPPINGS = {
     21: RadioGroup,
     22: CheckboxGroup,
     23: Checkbox,
+    28: ColourPicker,
 }
 
 STATE_COMPONENTS = (Section, Container, Thumbnail, MediaGallery, FileComponent)
