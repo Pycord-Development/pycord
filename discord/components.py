@@ -1868,7 +1868,7 @@ class Collapsible(Component):
         The collapsible's ID.
     """
 
-    __slots__: tuple[str, ...] = (
+    __slots__: tuple[str, ...] = (  # pylint: disable=redefined-slots-in-subclass
         "id",
         "items",
         "type",
@@ -1918,7 +1918,7 @@ COMPONENT_MAPPINGS = {
     21: RadioGroup,
     22: CheckboxGroup,
     23: Checkbox,
-    24: Collapsible,  # pylint: disable=redefined-slots-in-subclass
+    24: Collapsible,
 }
 
 STATE_COMPONENTS = (
