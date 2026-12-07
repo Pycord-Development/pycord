@@ -363,29 +363,32 @@ class AuditLogChanges:
                 if transformer:
                     after = transformer(entry, after)
 
+            if attr == "location":
+                from .scheduled_events import (
+                    ScheduledEventEntityMetadata,
+                    ScheduledEventLocation,
+                )
+
+                self.before.entity_metadata = None
+                self.after.entity_metadata = None
+                # backwards compat for .location
+                if isinstance(before, str):
+                    self.before.entity_metadata = ScheduledEventEntityMetadata(
+                        location=before
+                    )
+                    before = ScheduledEventLocation(
+                        state=state, value=before, _suppress_deprecation=True
+                    )
+                if isinstance(after, str):
+                    self.after.entity_metadata = ScheduledEventEntityMetadata(
+                        location=after
+                    )
+                    after = ScheduledEventLocation(
+                        state=state, value=after, _suppress_deprecation=True
+                    )
+
             setattr(self.before, attr, before)
             setattr(self.after, attr, after)
-            if attr == "location":
-                from .scheduled_events import ScheduledEventEntityMetadata
-
-                setattr(
-                    self.after,
-                    "entity_metadata",
-                    (
-                        ScheduledEventEntityMetadata(location=after)
-                        if after is not None
-                        else None
-                    ),
-                )
-                setattr(
-                    self.before,
-                    "entity_metadata",
-                    (
-                        ScheduledEventEntityMetadata(location=before)
-                        if before is not None
-                        else None
-                    ),
-                )
 
         # add an alias
         if hasattr(self.after, "entity_type"):
