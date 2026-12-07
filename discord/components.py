@@ -1862,7 +1862,7 @@ class ColourPicker(Component):
 
         This class is not useable by end-users; see :class:`discord.ui.ColourPicker` instead.
 
-    .. versionadded:: 2.8
+    .. versionadded:: 2.9
 
     Attributes
     ----------
