@@ -1036,6 +1036,7 @@ class UnfurledMediaItem(AssetMixin):
         """
         return await super().save(fp, seek_begin=seek_begin)
 
+    @override
     async def read(self) -> bytes:
         """|coro|
 
