@@ -221,13 +221,13 @@ class _VoiceRegionMeta(Enum.__class__):
         )
 
     def __getattribute__(cls, name: str) -> Any:
-        members = super().__getattribute__("_enum_member_map_")
+        members = cls.__members__
         if name in members:
             cls._warn(f"VoiceRegion.{name}")
         return super().__getattribute__(name)
 
     def __getitem__(cls, name: str) -> Any:
-        member = super().__getitem__(name)
+        member = cls.__members__[name]
         cls._warn(f"VoiceRegion[{name!r}]")
         return member
 
@@ -239,7 +239,7 @@ class _VoiceRegionMeta(Enum.__class__):
         if name.startswith("_"):
             raise AttributeError(name)
         cls._warn(f"VoiceRegion.{name}")
-        return create_unknown_value(cls, name.replace("_", "-"))
+        return cls(name.replace("_", "-"))
 
 
 @deprecated(
