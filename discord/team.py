@@ -146,7 +146,9 @@ class TeamMember(BaseUser):
 
     def __init__(self, team: Team, state: ConnectionState, data: TeamMemberPayload):
         self.team: Team = team
-        self.membership_state: TeamMembershipState = TeamMembershipState(data["membership_state"])
+        self.membership_state: TeamMembershipState = TeamMembershipState(
+            data["membership_state"]
+        )
         self.role: TeamRole = (
             TeamRole.owner
             if team.owner_id == int(data["user"]["id"])

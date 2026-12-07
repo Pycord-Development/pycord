@@ -201,7 +201,9 @@ class StreamIntegration(Integration):
     def _from_data(self, data: StreamIntegrationPayload) -> None:
         super()._from_data(data)
         self.revoked: bool = data["revoked"]
-        self.expire_behaviour: ExpireBehaviour = ExpireBehaviour(data["expire_behavior"])
+        self.expire_behaviour: ExpireBehaviour = ExpireBehaviour(
+            data["expire_behavior"]
+        )
         self.expire_grace_period: int = data["expire_grace_period"]
         self.synced_at: datetime.datetime = parse_time(data["synced_at"])
         self._role_id: int | None = _get_as_snowflake(data, "role_id")

@@ -194,7 +194,9 @@ class PartialInviteGuild:
         self._icon: str | None = data.get("icon")
         self._banner: str | None = data.get("banner")
         self._splash: str | None = data.get("splash")
-        self.verification_level: VerificationLevel = VerificationLevel(data.get("verification_level"))
+        self.verification_level: VerificationLevel = VerificationLevel(
+            data.get("verification_level")
+        )
         self.description: str | None = data.get("description")
 
     def __str__(self) -> str:
@@ -266,7 +268,9 @@ class InviteTargetUsersJobStatus:
             data.get("completed_at")
         )
         self.error_message: str | None = data.get("error_message")
-        self.status: InviteTargetUsersJobStatusCode = InviteTargetUsersJobStatusCode(data["status"])
+        self.status: InviteTargetUsersJobStatusCode = InviteTargetUsersJobStatusCode(
+            data["status"]
+        )
 
     @override
     def __repr__(self) -> str:

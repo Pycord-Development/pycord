@@ -26,10 +26,9 @@ DEALINGS IN THE SOFTWARE.
 from __future__ import annotations
 
 import types
-from collections import namedtuple
 from collections.abc import Callable
 from enum import Enum
-from typing import TYPE_CHECKING, Any, ClassVar, TypeVar, Union
+from typing import TYPE_CHECKING, Any, TypeVar, Union
 
 from .utils import warn_deprecated
 
@@ -106,6 +105,7 @@ __all__ = (
     "SharedClientThemeBaseType",
 )
 
+
 class DiscordEnum(Enum):
     """Base Enum class for Discord Enums. If an unknown value is passed, an ``unknown_`` member will be created automatically."""
 
@@ -114,13 +114,16 @@ class DiscordEnum(Enum):
         unknown_value = object.__new__(cls)
         unknown_value._name_ = f"unknown_{value}"
         unknown_value._value_ = value
-        return DiscordEnum(cls.__name__, )
-    
+        return DiscordEnum(
+            cls.__name__,
+        )
+
     def __eq__(self, other):
         return self.name == other.name and self.value == other.value
-    
+
     def __str__(self) -> str:
         return self.name
+
 
 class StrEnum(str, DiscordEnum):
     """StrEnum implemenation of DiscordEnum"""
@@ -132,6 +135,7 @@ class StrEnum(str, DiscordEnum):
         unknown_value._value_ = value
         return unknown_value
 
+
 class IntEnum(int, DiscordEnum):
     """IntEnum implemenation of DiscordEnum"""
 
@@ -141,7 +145,7 @@ class IntEnum(int, DiscordEnum):
         unknown_value._name_ = f"unknown_{value}"
         unknown_value._value_ = value
         return unknown_value
-    
+
 
 class ChannelType(IntEnum):
     """Channel type"""

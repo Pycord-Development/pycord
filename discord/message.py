@@ -607,8 +607,7 @@ class MessageReference:
     ) -> MR:
         self = cls.__new__(cls)
         self.type = (
-            MessageReferenceType(data.get("type"))
-            or MessageReferenceType.default
+            MessageReferenceType(data.get("type")) or MessageReferenceType.default
         )
         self.message_id = utils._get_as_snowflake(data, "message_id")
         self.channel_id = utils._get_as_snowflake(data, "channel_id")

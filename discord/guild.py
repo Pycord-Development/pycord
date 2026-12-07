@@ -591,9 +591,15 @@ class Guild(Hashable):
             self._member_count: int | None = member_count
 
         self.name: str = guild.get("name")
-        self.verification_level: VerificationLevel = VerificationLevel(guild.get("verification_level"))
-        self.default_notifications: NotificationLevel = NotificationLevel(guild.get("default_message_notifications"))
-        self.explicit_content_filter: ContentFilter = ContentFilter(guild.get("explicit_content_filter", 0))
+        self.verification_level: VerificationLevel = VerificationLevel(
+            guild.get("verification_level")
+        )
+        self.default_notifications: NotificationLevel = NotificationLevel(
+            guild.get("default_message_notifications")
+        )
+        self.explicit_content_filter: ContentFilter = ContentFilter(
+            guild.get("explicit_content_filter", 0)
+        )
         self.afk_timeout: int = guild.get("afk_timeout")
         self._icon: str | None = guild.get("icon")
         self._banner: str | None = guild.get("banner")

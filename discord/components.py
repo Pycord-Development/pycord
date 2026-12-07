@@ -1236,7 +1236,9 @@ class Separator(Component):
         self.type: ComponentType = ComponentType(data["type"])
         self.id: int = data.get("id")
         self.divider: bool = data.get("divider")
-        self.spacing: SeparatorSpacingSize = SeparatorSpacingSize(data.get("spacing", 1))
+        self.spacing: SeparatorSpacingSize = SeparatorSpacingSize(
+            data.get("spacing", 1)
+        )
 
     def to_dict(self) -> SeparatorComponentPayload:
         return {

@@ -255,9 +255,7 @@ class Interaction:
             else AuthorizingIntegrationOwners(data={}, state=self._state)
         )
         self.context: InteractionContextType | None = (
-            InteractionContextType(data["context"])
-            if "context" in data
-            else None
+            InteractionContextType(data["context"]) if "context" in data else None
         )
 
         self.command: ApplicationCommand | None = None

@@ -52,11 +52,7 @@ from .enums import (
     StagePrivacyLevel,
 )
 from .enums import ThreadArchiveDuration as ThreadArchiveDurationEnum
-from .enums import (
-    VideoQualityMode,
-    VoiceChannelEffectAnimationType,
-    VoiceRegion,
-)
+from .enums import VideoQualityMode, VoiceChannelEffectAnimationType, VoiceRegion
 from .errors import ClientException, InvalidArgument
 from .file import File
 from .flags import ChannelFlags, MessageFlags
@@ -1801,7 +1797,9 @@ class VocalGuildChannel(discord.abc.Connectable, discord.abc.GuildChannel, Hasha
             self.rtc_region: VoiceRegion | None = (
                 VoiceRegion(rtc) if rtc is not None else None
             )
-            self.video_quality_mode: VideoQualityMode = VideoQualityMode(data.get("video_quality_mode", 1))
+            self.video_quality_mode: VideoQualityMode = VideoQualityMode(
+                data.get("video_quality_mode", 1)
+            )
             self.last_message_id: int | None = utils._get_as_snowflake(
                 data, "last_message_id"
             )
@@ -3822,7 +3820,9 @@ class VoiceChannelEffectSendEvent:
         channel_id = int(data["channel_id"])
         user_id = int(data["user_id"])
         guild_id = int(data["guild_id"])
-        self.animation_type: VoiceChannelEffectAnimationType = VoiceChannelEffectAnimationType(data["animation_type"])
+        self.animation_type: VoiceChannelEffectAnimationType = (
+            VoiceChannelEffectAnimationType(data["animation_type"])
+        )
         self.animation_id = int(data["animation_id"])
         self.sound = sound
         self.guild = state._get_guild(guild_id)
