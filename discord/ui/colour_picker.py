@@ -101,7 +101,9 @@ class ColourPicker(ModalItem):
         return ColourPickerComponent._raw_construct(
             type=ComponentType.colour_picker,
             custom_id=custom_id or self.custom_id,
-            default=Colour.resolve_value(default if default is not None else self.default),
+            default=Colour.resolve_value(
+                default if default is not None else self.default
+            ),
             required=required if required is not None else self.required,
             id=id or self.id,
         )

@@ -1296,7 +1296,9 @@ class Container(Component):
     def __init__(self, data: ContainerComponentPayload, state=None):
         self.type: ComponentType = try_enum(ComponentType, data["type"])
         self.id: int = data.get("id")
-        self.accent_color: Colour | None = Colour.resolve_value(data.get("accent_color"))
+        self.accent_color: Colour | None = Colour.resolve_value(
+            data.get("accent_color")
+        )
         self.spoiler: bool | None = data.get("spoiler")
         self.components: list[Component] = [
             _component_factory(d, state=state) for d in data.get("components", [])

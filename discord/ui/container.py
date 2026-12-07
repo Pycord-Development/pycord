@@ -140,7 +140,9 @@ class Container(ViewItem[V]):
             type=ComponentType.container,
             id=id or self.id,
             components=[],
-            accent_color=Colour.resolve_value(accent_color if accent_color is not None else self.colour),
+            accent_color=Colour.resolve_value(
+                accent_color if accent_color is not None else self.colour
+            ),
             spoiler=spoiler if spoiler is not None else self.spoiler,
         )
         for i in self.items:
