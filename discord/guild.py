@@ -4489,11 +4489,15 @@ class Guild(Hashable):
                 if not event.get("creator", None)
                 else self.get_member(event.get("creator_id"))
             )
-            result.append(
-                ScheduledEvent(
-                    state=self._state, guild=self, creator=creator, data=event
-                )
+            scheduled_event = ScheduledEvent(
+                state=self._state, guild=self, creator=creator, data=event
             )
+            old_event = self._scheduled_events.get(scheduled_event.id)
+            if old_event is not None:
+                scheduled_event._cached_subscribers = (
+                    old_event._cached_subscribers.copy()
+                )
+            result.append(scheduled_event)
 
         self._scheduled_events_from_list(result)
         return result
@@ -4544,10 +4548,9 @@ class Guild(Hashable):
         )
 
         old_event = self._scheduled_events.get(event.id)
-        if old_event:
-            self._scheduled_events[event.id] = event
-        else:
-            self._add_scheduled_event(event)
+        if old_event is not None:
+            event._cached_subscribers = old_event._cached_subscribers.copy()
+        self._add_scheduled_event(event)
 
         return event
 
