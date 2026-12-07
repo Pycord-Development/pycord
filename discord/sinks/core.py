@@ -197,11 +197,7 @@ class Sink(Filters):
 
     just replace the following like so: ::
 
-        vc.start_recording(
-            MySubClassedSink(),
-            finished_callback,
-            ctx.channel,
-        )
+        vc.start_recording(MySubClassedSink(), finished_callback)
 
     .. versionadded:: 2.0
 

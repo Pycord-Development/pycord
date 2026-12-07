@@ -701,9 +701,13 @@ class VoiceClient(VoiceProtocol["Client"]):
             A Sink in which all audio packets will be processed in.
         callback:
             A (potentially async) function which is called after the bot has stopped recording.
-            The function must take the sink as its first parameter.
+            It receives the sink as its only argument. If you would like to pass other arguments to it, you can use a
+            :func:`functools.partial` for example.
         \*args:
-            Any additional positional arguments to pass to the callback coroutine.
+            Any additional positional arguments to pass to the callback after the sink.
+
+            .. deprecated:: 2.7
+                Use a :func:`functools.partial` instead.
         sync_start: :class:`bool`
             If ``True``, the recordings of subsequent users will start with silence.
             This is useful for recording audio just as it was heard.
