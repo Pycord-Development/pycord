@@ -292,9 +292,7 @@ class Section(ViewItem[V]):
             raise ValueError(f"Could not find {original_item} in section.")
         return self
 
-    def get_item(
-        self, id: int | str | None = None, **attrs: Any
-    ) -> ViewItem[V] | None:
+    def get_item(self, id: int | str | None = None, **attrs: Any) -> ViewItem[V] | None:
         r"""Get an item from this section. Alias for `utils.get(section.walk_items(), ...)`.
         If an ``int`` is provided, it will be retrieved by ``id``, otherwise it will check the accessory's ``custom_id``.
         If ``attrs`` are provided, it will check them by logical AND as done in :func:`~utils.get`.

@@ -279,9 +279,7 @@ class ActionRow(ViewItem[V]):
             raise ValueError(f"Could not find {original_item} in row.")
         return self
 
-    def get_item(
-        self, id: str | int | None = None, **attrs: Any
-    ) -> ViewItem[V] | None:
+    def get_item(self, id: str | int | None = None, **attrs: Any) -> ViewItem[V] | None:
         r"""Get an item from this action row. Roughly equivalent to `utils.get(row.children, ...)`.
         If an :class:`int` is provided the item will be retrieved by ``id``, otherwise by ``custom_id``.
         If ``attrs`` are provided, it will check them by logical AND as done in :func:`~utils.get`.
