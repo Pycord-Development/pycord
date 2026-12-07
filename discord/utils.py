@@ -161,8 +161,6 @@ class _MissingSentinel:
 MISSING: Any = _MissingSentinel()
 
 if TYPE_CHECKING:
-    from typing import ParamSpec
-
     from .abc import Snowflake
     from .commands.context import AutocompleteContext
     from .commands.options import OptionChoice
