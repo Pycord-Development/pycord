@@ -28,7 +28,7 @@ from __future__ import annotations
 import types
 from collections import namedtuple
 from collections.abc import Callable
-from enum import IntEnum
+from enum import Enum
 from typing import TYPE_CHECKING, Any, ClassVar, TypeVar, Union
 
 from .utils import warn_deprecated
@@ -106,134 +106,51 @@ __all__ = (
     "SharedClientThemeBaseType",
 )
 
+class DiscordEnum(Enum):
+    """Base Enum class for Discord Enums. If an unknown value is passed, an ``unknown_`` member will be created automatically."""
 
-def _create_value_cls(name, comparable):
-    cls = namedtuple(f"_EnumValue_{name}", "name value")
-    cls.__repr__ = lambda self: f"<{name}.{self.name}: {self.value!r}>"
-    cls.__str__ = lambda self: f"{name}.{self.name}"
-    if comparable:
-        cls.__le__ = lambda self, other: (
-            isinstance(other, self.__class__) and self.value <= other.value
-        )
-        cls.__ge__ = lambda self, other: (
-            isinstance(other, self.__class__) and self.value >= other.value
-        )
-        cls.__lt__ = lambda self, other: (
-            isinstance(other, self.__class__) and self.value < other.value
-        )
-        cls.__gt__ = lambda self, other: (
-            isinstance(other, self.__class__) and self.value > other.value
-        )
-    return cls
-
-
-def _is_descriptor(obj):
-    return (
-        hasattr(obj, "__get__") or hasattr(obj, "__set__") or hasattr(obj, "__delete__")
-    )
-
-
-class EnumMeta(type):
-    if TYPE_CHECKING:
-        __name__: ClassVar[str]
-        _enum_member_names_: ClassVar[list[str]]
-        _enum_member_map_: ClassVar[dict[str, Any]]
-        _enum_value_map_: ClassVar[dict[Any, Any]]
-
-    def __new__(cls, name, bases, attrs, *, comparable: bool = False):
-        value_mapping = {}
-        member_mapping = {}
-        member_names = []
-
-        value_cls = _create_value_cls(name, comparable)
-        for key, value in list(attrs.items()):
-            is_descriptor = _is_descriptor(value)
-            if key[0] == "_" and not is_descriptor:
-                continue
-
-            # Special case classmethod to just pass through
-            if isinstance(value, classmethod):
-                continue
-
-            if is_descriptor:
-                setattr(value_cls, key, value)
-                del attrs[key]
-                continue
-
-            try:
-                new_value = value_mapping[value]
-            except KeyError:
-                new_value = value_cls(name=key, value=value)
-                value_mapping[value] = new_value
-                member_names.append(key)
-
-            member_mapping[key] = new_value
-            attrs[key] = new_value
-
-        attrs["_enum_value_map_"] = value_mapping
-        attrs["_enum_member_map_"] = member_mapping
-        attrs["_enum_member_names_"] = member_names
-        attrs["_enum_value_cls_"] = value_cls
-        actual_cls = super().__new__(cls, name, bases, attrs)
-        value_cls._actual_enum_cls_ = actual_cls  # type: ignore
-        return actual_cls
-
-    def __iter__(cls):
-        return (cls._enum_member_map_[name] for name in cls._enum_member_names_)
-
-    def __reversed__(cls):
-        return (
-            cls._enum_member_map_[name] for name in reversed(cls._enum_member_names_)
-        )
-
-    def __len__(cls):
-        return len(cls._enum_member_names_)
-
-    def __repr__(cls):
-        return f"<enum {cls.__name__}>"
-
-    @property
-    def __members__(cls):
-        return types.MappingProxyType(cls._enum_member_map_)
-
-    def __call__(cls, value):
+    @classmethod
+    def try_value(cls, value):
         try:
             return cls._enum_value_map_[value]
         except (KeyError, TypeError):
-            raise ValueError(f"{value!r} is not a valid {cls.__name__}")
+            return value
 
-    def __getitem__(cls, key):
-        return cls._enum_member_map_[key]
+    @classmethod
+    def _missing_(cls, value):
+        unknown_value = object.__new__(cls)
+        unknown_value._name_ = f"unknown_{value}"
+        unknown_value._value_ = value
+        return DiscordEnum(cls.__name__, )
+    
+    def __eq__(self, other):
+        return self.name == other.name and self.value == other.value
+    
+    def __str__(self) -> str:
+        return self.name
 
-    def __setattr__(cls, name, value):
-        raise TypeError("Enums are immutable.")
+class StrEnum(str, DiscordEnum):
+    """StrEnum implemenation of DiscordEnum"""
 
-    def __delattr__(cls, attr):
-        raise TypeError("Enums are immutable")
+    @classmethod
+    def _missing_(cls, value):
+        unknown_value = str.__new__(cls, value)
+        unknown_value._name_ = f"unknown_{value}"
+        unknown_value._value_ = value
+        return unknown_value
 
-    def __instancecheck__(self, instance):
-        # isinstance(x, Y)
-        # -> __instancecheck__(Y, x)
-        try:
-            return instance._actual_enum_cls_ is self
-        except AttributeError:
-            return False
+class IntEnum(int, DiscordEnum):
+    """IntEnum implemenation of DiscordEnum"""
 
+    @classmethod
+    def _missing_(cls, value):
+        unknown_value = int.__new__(cls, value)
+        unknown_value._name_ = f"unknown_{value}"
+        unknown_value._value_ = value
+        return unknown_value
+    
 
-if TYPE_CHECKING:
-    from enum import Enum
-else:
-
-    class Enum(metaclass=EnumMeta):
-        @classmethod
-        def try_value(cls, value):
-            try:
-                return cls._enum_value_map_[value]
-            except (KeyError, TypeError):
-                return value
-
-
-class ChannelType(Enum):
+class ChannelType(IntEnum):
     """Channel type"""
 
     text = 0
@@ -250,11 +167,8 @@ class ChannelType(Enum):
     forum = 15
     media = 16
 
-    def __str__(self):
-        return self.name
 
-
-class MessageType(Enum):
+class MessageType(IntEnum):
     """Message type"""
 
     default = 0
@@ -299,6 +213,7 @@ class MessageType(Enum):
 
 
 class _VoiceRegionMeta(Enum.__class__):
+    # TODO: idfk???
     def _warn(self, label: str) -> None:
         warn_deprecated(
             label,
@@ -334,7 +249,7 @@ class _VoiceRegionMeta(Enum.__class__):
     "VoiceRegion is deprecated since version 2.9 and will be removed in version 3.0. "
     "Use Guild.fetch_voice_regions() to retrieve available regions as a list of VoiceServerRegion objects."
 )
-class VoiceRegion(Enum, metaclass=_VoiceRegionMeta):
+class VoiceRegion(StrEnum, metaclass=_VoiceRegionMeta):
     """Specifies the region a voice server belongs to.
 
     .. deprecated:: 2.9
@@ -357,11 +272,8 @@ class VoiceRegion(Enum, metaclass=_VoiceRegionMeta):
     us_south = "us-south"
     us_west = "us-west"
 
-    def __str__(self):
-        return self.value
 
-
-class SpeakingState(Enum):
+class SpeakingState(IntEnum):
     """Speaking state"""
 
     none = 0
@@ -369,14 +281,8 @@ class SpeakingState(Enum):
     soundshare = 2
     priority = 4
 
-    def __str__(self):
-        return self.name
 
-    def __int__(self):
-        return self.value
-
-
-class VerificationLevel(Enum, comparable=True):
+class VerificationLevel(IntEnum):
     """Verification level"""
 
     none = 0
@@ -385,32 +291,23 @@ class VerificationLevel(Enum, comparable=True):
     high = 3
     highest = 4
 
-    def __str__(self):
-        return self.name
 
-
-class SortOrder(Enum):
+class SortOrder(IntEnum):
     """Forum Channel Sort Order"""
 
     latest_activity = 0
     creation_date = 1
 
-    def __str__(self):
-        return self.name
 
-
-class ContentFilter(Enum, comparable=True):
+class ContentFilter(IntEnum):
     """Content Filter"""
 
     disabled = 0
     no_role = 1
     all_members = 2
 
-    def __str__(self):
-        return self.name
 
-
-class Status(Enum):
+class Status(StrEnum):
     """Status"""
 
     online = "online"
@@ -421,18 +318,15 @@ class Status(Enum):
     invisible = "invisible"
     streaming = "streaming"
 
-    def __str__(self):
-        return self.value
 
-
-class NotificationLevel(Enum, comparable=True):
+class NotificationLevel(IntEnum):
     """Notification level"""
 
     all_messages = 0
     only_mentions = 1
 
 
-class AuditLogActionCategory(Enum):
+class AuditLogActionCategory(IntEnum):
     """Audit log action category"""
 
     create = 1
@@ -440,7 +334,7 @@ class AuditLogActionCategory(Enum):
     update = 3
 
 
-class AuditLogAction(Enum):
+class AuditLogAction(IntEnum):
     """Audit log action"""
 
     guild_update = 1
@@ -629,7 +523,8 @@ class AuditLogAction(Enum):
             return "voice_channel_status"
 
 
-class UserFlags(Enum):
+class UserFlags(IntEnum):
+    # TODO: FlagEnum?
     """User flags"""
 
     staff = 1
@@ -656,7 +551,7 @@ class UserFlags(Enum):
     active_developer = 4194304
 
 
-class ActivityType(Enum):
+class ActivityType(IntEnum):
     """Activity type"""
 
     unknown = -1
@@ -667,18 +562,15 @@ class ActivityType(Enum):
     custom = 4
     competing = 5
 
-    def __int__(self):
-        return self.value
 
-
-class TeamMembershipState(Enum):
+class TeamMembershipState(IntEnum):
     """Team membership state"""
 
     invited = 1
     accepted = 2
 
 
-class TeamRole(Enum):
+class TeamRole(StrEnum):
     """Role of a team member."""
 
     owner = "owner"
@@ -687,7 +579,7 @@ class TeamRole(Enum):
     read_only = "read_only"
 
 
-class WebhookType(Enum):
+class WebhookType(IntEnum):
     """Webhook Type"""
 
     incoming = 1
@@ -695,7 +587,7 @@ class WebhookType(Enum):
     application = 3
 
 
-class ExpireBehaviour(Enum):
+class ExpireBehaviour(IntEnum):
     """Expire Behaviour"""
 
     remove_role = 0
@@ -705,14 +597,14 @@ class ExpireBehaviour(Enum):
 ExpireBehavior = ExpireBehaviour
 
 
-class StickerType(Enum):
+class StickerType(IntEnum):
     """Sticker type"""
 
     standard = 1
     guild = 2
 
 
-class StickerFormatType(Enum):
+class StickerFormatType(IntEnum):
     """Sticker format Type"""
 
     png = 1
@@ -731,7 +623,7 @@ class StickerFormatType(Enum):
         return lookup.get(self, "png")
 
 
-class InviteTarget(Enum):
+class InviteTarget(IntEnum):
     """Invite target"""
 
     unknown = 0
@@ -739,7 +631,7 @@ class InviteTarget(Enum):
     embedded_application = 2
 
 
-class InteractionType(Enum):
+class InteractionType(IntEnum):
     """Interaction type"""
 
     ping = 1
@@ -749,7 +641,7 @@ class InteractionType(Enum):
     modal_submit = 5
 
 
-class InteractionResponseType(Enum):
+class InteractionResponseType(IntEnum):
     """Interaction response type"""
 
     pong = 1
@@ -764,17 +656,14 @@ class InteractionResponseType(Enum):
     premium_required = 10
 
 
-class VideoQualityMode(Enum):
+class VideoQualityMode(IntEnum):
     """Video quality mode"""
 
     auto = 1
     full = 2
 
-    def __int__(self):
-        return self.value
 
-
-class ComponentType(Enum):
+class ComponentType(IntEnum):
     """Component type"""
 
     action_row = 1
@@ -800,11 +689,8 @@ class ComponentType(Enum):
     checkbox_group = 22
     checkbox = 23
 
-    def __int__(self):
-        return self.value
 
-
-class ButtonStyle(Enum):
+class ButtonStyle(IntEnum):
     """Button style"""
 
     primary = 1
@@ -822,11 +708,8 @@ class ButtonStyle(Enum):
     red = 4
     url = 5
 
-    def __int__(self):
-        return self.value
 
-
-class InputTextStyle(Enum):
+class InputTextStyle(IntEnum):
     """Input text style"""
 
     short = 1
@@ -836,7 +719,7 @@ class InputTextStyle(Enum):
     long = 2
 
 
-class ApplicationType(Enum):
+class ApplicationType(IntEnum):
     """Application type"""
 
     game = 1
@@ -845,7 +728,7 @@ class ApplicationType(Enum):
     guild_role_subscriptions = 4
 
 
-class StagePrivacyLevel(Enum):
+class StagePrivacyLevel(IntEnum):
     """Stage privacy level"""
 
     # public = 1 (deprecated)
@@ -853,7 +736,7 @@ class StagePrivacyLevel(Enum):
     guild_only = 2
 
 
-class NSFWLevel(Enum, comparable=True):
+class NSFWLevel(IntEnum):
     """NSFW level"""
 
     default = 0
@@ -862,7 +745,7 @@ class NSFWLevel(Enum, comparable=True):
     age_restricted = 3
 
 
-class SlashCommandOptionType(Enum):
+class SlashCommandOptionType(IntEnum):
     """Slash command option type"""
 
     sub_command = 1
@@ -944,7 +827,7 @@ class SlashCommandOptionType(Enum):
             )  # TODO: Improve the error message
 
 
-class EmbeddedActivity(Enum):
+class EmbeddedActivity(IntEnum):
     """Embedded activity"""
 
     ask_away = 976052223358406656
@@ -997,7 +880,7 @@ class EmbeddedActivity(Enum):
     youtube_together = 755600276941176913
 
 
-class ScheduledEventStatus(Enum):
+class ScheduledEventStatus(IntEnum):
     """Scheduled event status"""
 
     scheduled = 1
@@ -1006,20 +889,14 @@ class ScheduledEventStatus(Enum):
     canceled = 4
     cancelled = 4
 
-    def __int__(self):
-        return self.value
 
-
-class ScheduledEventPrivacyLevel(Enum):
+class ScheduledEventPrivacyLevel(IntEnum):
     """Scheduled event privacy level"""
 
     guild_only = 2
 
-    def __int__(self):
-        return self.value
 
-
-class ScheduledEventLocationType(Enum):
+class ScheduledEventLocationType(IntEnum):
     """Scheduled event location type"""
 
     stage_instance = 1
@@ -1027,7 +904,7 @@ class ScheduledEventLocationType(Enum):
     external = 3
 
 
-class AutoModTriggerType(Enum):
+class AutoModTriggerType(IntEnum):
     """Automod trigger type"""
 
     keyword = 1
@@ -1037,13 +914,13 @@ class AutoModTriggerType(Enum):
     mention_spam = 5
 
 
-class AutoModEventType(Enum):
+class AutoModEventType(IntEnum):
     """Automod event type"""
 
     message_send = 1
 
 
-class AutoModActionType(Enum):
+class AutoModActionType(IntEnum):
     """Automod action type"""
 
     block_message = 1
@@ -1051,7 +928,7 @@ class AutoModActionType(Enum):
     timeout = 3
 
 
-class AutoModKeywordPresetType(Enum):
+class AutoModKeywordPresetType(IntEnum):
     """Automod keyword preset type"""
 
     profanity = 1
@@ -1059,7 +936,7 @@ class AutoModKeywordPresetType(Enum):
     slurs = 3
 
 
-class ApplicationRoleConnectionMetadataType(Enum):
+class ApplicationRoleConnectionMetadataType(IntEnum):
     """Application role connection metadata type"""
 
     integer_less_than_or_equal = 1
@@ -1072,28 +949,28 @@ class ApplicationRoleConnectionMetadataType(Enum):
     boolean_not_equal = 8
 
 
-class PromptType(Enum):
+class PromptType(IntEnum):
     """Guild Onboarding Prompt Type"""
 
     multiple_choice = 0
     dropdown = 1
 
 
-class OnboardingMode(Enum):
+class OnboardingMode(IntEnum):
     """Guild Onboarding Mode"""
 
     default = 0
     advanced = 1
 
 
-class ReactionType(Enum):
+class ReactionType(IntEnum):
     """The reaction type"""
 
     normal = 0
     burst = 1
 
 
-class SKUType(Enum):
+class SKUType(IntEnum):
     """The SKU type"""
 
     durable = 2
@@ -1102,7 +979,7 @@ class SKUType(Enum):
     subscription_group = 6
 
 
-class EntitlementType(Enum):
+class EntitlementType(IntEnum):
     """The entitlement type"""
 
     purchase = 1
@@ -1115,21 +992,21 @@ class EntitlementType(Enum):
     application_subscription = 8
 
 
-class EntitlementOwnerType(Enum):
+class EntitlementOwnerType(IntEnum):
     """The entitlement owner type"""
 
     guild = 1
     user = 2
 
 
-class IntegrationType(Enum):
+class IntegrationType(IntEnum):
     """The application's integration type."""
 
     guild_install = 0
     user_install = 1
 
 
-class InteractionContextType(Enum):
+class InteractionContextType(IntEnum):
     """The interaction's context type"""
 
     guild = 0
@@ -1137,13 +1014,13 @@ class InteractionContextType(Enum):
     private_channel = 2
 
 
-class PollLayoutType(Enum):
+class PollLayoutType(IntEnum):
     """The poll's layout type."""
 
     default = 1
 
 
-class VoiceChannelEffectAnimationType(Enum):
+class VoiceChannelEffectAnimationType(IntEnum):
     """Voice channel effect animation type.
 
     .. versionadded:: 2.7
@@ -1153,14 +1030,14 @@ class VoiceChannelEffectAnimationType(Enum):
     basic = 1
 
 
-class MessageReferenceType(Enum):
+class MessageReferenceType(IntEnum):
     """The type of the message reference object"""
 
     default = 0
     forward = 1
 
 
-class SubscriptionStatus(Enum):
+class SubscriptionStatus(IntEnum):
     """The status of a subscription."""
 
     active = 0
@@ -1177,17 +1054,14 @@ class ThreadArchiveDuration(IntEnum):
     one_week = 10080
 
 
-class SeparatorSpacingSize(Enum):
+class SeparatorSpacingSize(IntEnum):
     """A separator component's spacing size."""
 
     small = 1
     large = 2
 
-    def __int__(self):
-        return self.value
 
-
-class SelectDefaultValueType(Enum):
+class SelectDefaultValueType(StrEnum):
     """Represents the default value type of a select menu."""
 
     channel = "channel"
@@ -1246,7 +1120,7 @@ class RoleType(IntEnum):
     UNKNOWN = 9
 
 
-class ApplicationEventWebhookStatus(Enum):
+class ApplicationEventWebhookStatus(IntEnum):
     """Represents the application event webhook status."""
 
     disabled = 1
@@ -1254,14 +1128,14 @@ class ApplicationEventWebhookStatus(Enum):
     disabled_by_discord = 3
 
 
-class InviteTargetUsersJobStatusCode(Enum):
+class InviteTargetUsersJobStatusCode(IntEnum):
     unspecified = 0
     processing = 1
     completed = 2
     failed = 3
 
 
-class SharedClientThemeBaseType(Enum):
+class SharedClientThemeBaseType(IntEnum):
     unset = 0
     dark = 1
     light = 2
@@ -1269,7 +1143,7 @@ class SharedClientThemeBaseType(Enum):
     midnight = 4
 
 
-class FileType(Enum):
+class FileType(StrEnum):
     """Represents the allowed file types in an attachment option or component. The types are subject to change based on what is supported on Discord clients.
 
     .. versionadded:: 2.9
@@ -1299,15 +1173,3 @@ def create_unknown_value(cls: type[T], val: Any) -> T:
     value_cls = cls._enum_value_cls_  # type: ignore
     name = f"unknown_{val}"
     return value_cls(name=name, value=val)
-
-
-def try_enum(cls: type[T], val: Any) -> T:
-    """A function that tries to turn the value into enum ``cls``.
-
-    If it fails it returns a proxy invalid value instead.
-    """
-
-    try:
-        return cls._enum_value_map_[val]  # type: ignore
-    except (KeyError, TypeError, AttributeError):
-        return create_unknown_value(cls, val)

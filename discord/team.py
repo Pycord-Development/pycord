@@ -31,7 +31,7 @@ from typing_extensions import deprecated
 
 from . import utils
 from .asset import Asset
-from .enums import TeamMembershipState, TeamRole, try_enum
+from .enums import TeamMembershipState, TeamRole
 from .user import BaseUser
 
 if TYPE_CHECKING:
@@ -146,13 +146,11 @@ class TeamMember(BaseUser):
 
     def __init__(self, team: Team, state: ConnectionState, data: TeamMemberPayload):
         self.team: Team = team
-        self.membership_state: TeamMembershipState = try_enum(
-            TeamMembershipState, data["membership_state"]
-        )
+        self.membership_state: TeamMembershipState = TeamMembershipState(data["membership_state"])
         self.role: TeamRole = (
             TeamRole.owner
             if team.owner_id == int(data["user"]["id"])
-            else try_enum(TeamRole, data["role"])
+            else TeamRole(data["role"])
         )
         super().__init__(state=state, data=data["user"])
 

@@ -31,7 +31,7 @@ from typing import TYPE_CHECKING
 from typing_extensions import Self
 
 from .colour import Colour
-from .enums import SharedClientThemeBaseType, try_enum
+from .enums import SharedClientThemeBaseType
 from .utils import MISSING
 
 __all__ = ("SharedClientTheme",)
@@ -127,7 +127,7 @@ class SharedClientTheme:
             gradient_angle=data["gradient_angle"],
             base_mix=data["base_mix"],
             base_theme=(
-                try_enum(SharedClientThemeBaseType, base_theme_value)
+                SharedClientThemeBaseType(base_theme_value)
                 if base_theme_value is not None
                 else None
             ),

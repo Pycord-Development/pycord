@@ -68,7 +68,6 @@ from .enums import (
     VerificationLevel,
     VideoQualityMode,
     VoiceRegion,
-    try_enum,
 )
 from .errors import ClientException, HTTPException, InvalidArgument, InvalidData
 from .file import File
@@ -592,15 +591,9 @@ class Guild(Hashable):
             self._member_count: int | None = member_count
 
         self.name: str = guild.get("name")
-        self.verification_level: VerificationLevel = try_enum(
-            VerificationLevel, guild.get("verification_level")
-        )
-        self.default_notifications: NotificationLevel = try_enum(
-            NotificationLevel, guild.get("default_message_notifications")
-        )
-        self.explicit_content_filter: ContentFilter = try_enum(
-            ContentFilter, guild.get("explicit_content_filter", 0)
-        )
+        self.verification_level: VerificationLevel = VerificationLevel(guild.get("verification_level"))
+        self.default_notifications: NotificationLevel = NotificationLevel(guild.get("default_message_notifications"))
+        self.explicit_content_filter: ContentFilter = ContentFilter(guild.get("explicit_content_filter", 0))
         self.afk_timeout: int = guild.get("afk_timeout")
         self._icon: str | None = guild.get("icon")
         self._banner: str | None = guild.get("banner")
@@ -644,7 +637,7 @@ class Guild(Hashable):
         self._public_updates_channel_id: int | None = utils._get_as_snowflake(
             guild, "public_updates_channel_id"
         )
-        self.nsfw_level: NSFWLevel = try_enum(NSFWLevel, guild.get("nsfw_level", 0))
+        self.nsfw_level: NSFWLevel = NSFWLevel(guild.get("nsfw_level", 0))
         self.approximate_presence_count = guild.get("approximate_presence_count")
         self.approximate_member_count = guild.get("approximate_member_count")
 

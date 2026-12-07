@@ -28,7 +28,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from .activity import BaseActivity, Spotify, create_activity
-from .enums import Status, try_enum
+from .enums import Status
 from .invite import Invite
 from .user import BaseUser
 from .utils import _get_as_snowflake, resolve_invite, snowflake_time
@@ -177,7 +177,7 @@ class WidgetMember(BaseUser):
     ) -> None:
         super().__init__(state=state, data=data)
         self.nick: str | None = data.get("nick")
-        self.status: Status = try_enum(Status, data.get("status"))
+        self.status: Status = Status(data.get("status"))
         self.deafened: bool | None = data.get("deaf", False) or data.get(
             "self_deaf", False
         )

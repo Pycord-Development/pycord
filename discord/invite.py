@@ -39,7 +39,6 @@ from .enums import (
     InviteTarget,
     InviteTargetUsersJobStatusCode,
     VerificationLevel,
-    try_enum,
 )
 from .file import File
 from .mixins import Hashable
@@ -116,7 +115,7 @@ class PartialInviteChannel:
     def __init__(self, data: InviteChannelPayload):
         self.id: int = int(data["id"])
         self.name: str = data["name"]
-        self.type: ChannelType = try_enum(ChannelType, data["type"])
+        self.type: ChannelType = ChannelType(data["type"])
 
     def __str__(self) -> str:
         return self.name
@@ -195,9 +194,7 @@ class PartialInviteGuild:
         self._icon: str | None = data.get("icon")
         self._banner: str | None = data.get("banner")
         self._splash: str | None = data.get("splash")
-        self.verification_level: VerificationLevel = try_enum(
-            VerificationLevel, data.get("verification_level")
-        )
+        self.verification_level: VerificationLevel = VerificationLevel(data.get("verification_level"))
         self.description: str | None = data.get("description")
 
     def __str__(self) -> str:
@@ -269,9 +266,7 @@ class InviteTargetUsersJobStatus:
             data.get("completed_at")
         )
         self.error_message: str | None = data.get("error_message")
-        self.status: InviteTargetUsersJobStatusCode = try_enum(
-            InviteTargetUsersJobStatusCode, data["status"]
-        )
+        self.status: InviteTargetUsersJobStatusCode = InviteTargetUsersJobStatusCode(data["status"])
 
     @override
     def __repr__(self) -> str:
@@ -580,9 +575,7 @@ class Invite(Hashable):
             else self._state.create_user(target_user_data)
         )
 
-        self.target_type: InviteTarget = try_enum(
-            InviteTarget, data.get("target_type", 0)
-        )
+        self.target_type: InviteTarget = InviteTarget(data.get("target_type", 0))
 
         from .scheduled_events import ScheduledEvent
 

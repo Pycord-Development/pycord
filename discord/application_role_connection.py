@@ -26,7 +26,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from .enums import ApplicationRoleConnectionMetadataType, try_enum
+from .enums import ApplicationRoleConnectionMetadataType
 from .utils import MISSING
 
 if TYPE_CHECKING:
@@ -106,7 +106,7 @@ class ApplicationRoleConnectionMetadata:
         cls, data: ApplicationRoleConnectionMetadataPayload
     ) -> ApplicationRoleConnectionMetadata:
         return cls(
-            type=try_enum(ApplicationRoleConnectionMetadataType, data["type"]),
+            type=ApplicationRoleConnectionMetadataType(data["type"]),
             key=data["key"],
             name=data["name"],
             description=data["description"],

@@ -56,7 +56,6 @@ from .enums import (
     VideoQualityMode,
     VoiceChannelEffectAnimationType,
     VoiceRegion,
-    try_enum,
 )
 from .errors import ClientException, InvalidArgument
 from .file import File
@@ -283,7 +282,7 @@ class _TextChannel(discord.abc.GuildChannel, Hashable):
     @property
     def type(self) -> ChannelType:
         """The channel's Discord type."""
-        return try_enum(ChannelType, self._type)
+        return ChannelType(self._type)
 
     @property
     def _sorting_bucket(self) -> int:
@@ -1126,7 +1125,7 @@ class ForumChannel(_TextChannel):
         ]
         self.default_sort_order: SortOrder | None = data.get("default_sort_order", None)
         if self.default_sort_order is not None:
-            self.default_sort_order = try_enum(SortOrder, self.default_sort_order)
+            self.default_sort_order = SortOrder(self.default_sort_order)
 
         self.default_reaction_emoji = None
 
@@ -1800,11 +1799,9 @@ class VocalGuildChannel(discord.abc.Connectable, discord.abc.GuildChannel, Hasha
         if not data.pop("_invoke_flag", False):
             rtc = data.get("rtc_region")
             self.rtc_region: VoiceRegion | None = (
-                try_enum(VoiceRegion, rtc) if rtc is not None else None
+                VoiceRegion(rtc) if rtc is not None else None
             )
-            self.video_quality_mode: VideoQualityMode = try_enum(
-                VideoQualityMode, data.get("video_quality_mode", 1)
-            )
+            self.video_quality_mode: VideoQualityMode = VideoQualityMode(data.get("video_quality_mode", 1))
             self.last_message_id: int | None = utils._get_as_snowflake(
                 data, "last_message_id"
             )
@@ -3825,9 +3822,7 @@ class VoiceChannelEffectSendEvent:
         channel_id = int(data["channel_id"])
         user_id = int(data["user_id"])
         guild_id = int(data["guild_id"])
-        self.animation_type: VoiceChannelEffectAnimationType = try_enum(
-            VoiceChannelEffectAnimationType, data["animation_type"]
-        )
+        self.animation_type: VoiceChannelEffectAnimationType = VoiceChannelEffectAnimationType(data["animation_type"])
         self.animation_id = int(data["animation_id"])
         self.sound = sound
         self.guild = state._get_guild(guild_id)
@@ -3846,7 +3841,7 @@ class VoiceChannelEffectSendEvent:
 
 
 def _guild_channel_factory(channel_type: int):
-    value = try_enum(ChannelType, channel_type)
+    value = ChannelType(channel_type)
     if value is ChannelType.text:
         return TextChannel, value
     elif value is ChannelType.voice:
