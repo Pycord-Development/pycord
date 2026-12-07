@@ -92,7 +92,7 @@ if TYPE_CHECKING:
     from .types.snowflake import SnowflakeList
     from .types.threads import ThreadArchiveDuration
     from .types.user import User as UserPayload
-    from .ui.view import BaseView, DesignerView
+    from .ui.view import BaseView
     from .user import User
 
     MR = TypeVar("MR", bound="MessageReference")
@@ -2362,13 +2362,13 @@ class Message(Hashable):
         return None
 
     def get_view(
-        self, cls: BaseView | None = None, force: bool = False
-    ) -> DesignerView | BaseView | None:
+        self, cls: type[BaseView] | None = None, force: bool = False
+    ) -> BaseView | None:
         """Retrieve this message's view from the ViewStore. If there is no stored view, a new view will be returned if :attr:`components` is not empty.
 
         Parameters
         ----------
-        cls
+        cls: type[:class:`discord.ui.BaseView`] | :obj:`None`
             The class that will be used to generate the new view.
             By default, this is :class:`discord.ui.DesignerView`. Should a custom
             class be provided, it must inherit from :class:`discord.ui.BaseView`
