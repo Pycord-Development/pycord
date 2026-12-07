@@ -37,7 +37,7 @@ from .enums import (
     ScheduledEventStatus,
     try_enum,
 )
-from .errors import ValidationError
+from .errors import InvalidArgument, ValidationError
 from .iterators import ScheduledEventSubscribersIterator
 from .mixins import Hashable
 from .object import Object
@@ -204,9 +204,9 @@ class ScheduledEvent(Hashable):
         The name of the scheduled event.
     description: :class:`str` | :obj:`None`
         The description of the scheduled event.
-    scheduled_start_time: :class:`datetime.datetime`
+    start_time: :class:`datetime.datetime`
         The time when the event will start
-    scheduled_end_time: :class:`datetime.datetime` | :obj:`None`
+    end_time: :class:`datetime.datetime` | :obj:`None`
         The time when the event is supposed to end.
     status: :class:`ScheduledEventStatus`
         The status of the scheduled event.
@@ -234,8 +234,8 @@ class ScheduledEvent(Hashable):
         "id",
         "name",
         "description",
-        "scheduled_start_time",
-        "scheduled_end_time",
+        "start_time",
+        "end_time",
         "status",
         "creator_id",
         "creator",
@@ -266,10 +266,10 @@ class ScheduledEvent(Hashable):
         self.name: str = data.get("name")
         self.description: str | None = data.get("description", None)
         self._image: str | None = data.get("image", None)
-        self.scheduled_start_time: datetime.datetime = utils.parse_time(
+        self.start_time: datetime.datetime = utils.parse_time(
             data.get("scheduled_start_time")
         )
-        self.scheduled_end_time: datetime.datetime | None = utils.parse_time(
+        self.end_time: datetime.datetime | None = utils.parse_time(
             data.get("scheduled_end_time", None)
         )
         self.status: ScheduledEventStatus = try_enum(
@@ -304,8 +304,8 @@ class ScheduledEvent(Hashable):
             f"<ScheduledEvent id={self.id} "
             f"name={self.name} "
             f"description={self.description} "
-            f"start_time={self.scheduled_start_time} "
-            f"end_time={self.scheduled_end_time} "
+            f"start_time={self.start_time} "
+            f"end_time={self.end_time} "
             f"entity_metadata={self.entity_metadata!r} "
             f"status={self.status.name} "
             f"user_count={self.user_count} "
@@ -335,32 +335,6 @@ class ScheduledEvent(Hashable):
     def created_at(self) -> datetime.datetime:
         """Returns the scheduled event's creation time in UTC."""
         return utils.snowflake_time(self.id)
-
-    @property
-    @typing_extensions.deprecated(
-        "start_time is deprecated since 2.9 and will be removed in 3.0, consider using scheduled_start_time instead",
-    )
-    def start_time(self) -> datetime.datetime:
-        """
-        Returns the scheduled start time of the event.
-
-        .. deprecated:: 2.9
-            Use :attr:`scheduled_start_time` instead.
-        """
-        return self.scheduled_start_time
-
-    @property
-    @typing_extensions.deprecated(
-        "end_time is deprecated since 2.9 and will be removed in 3.0, consider using scheduled_end_time instead",
-    )
-    def end_time(self) -> datetime.datetime | None:
-        """
-        Returns the scheduled end time of the event.
-
-        .. deprecated:: 2.9
-            Use :attr:`scheduled_end_time` instead.
-        """
-        return self.scheduled_end_time
 
     @property
     @typing_extensions.deprecated(
@@ -396,7 +370,7 @@ class ScheduledEvent(Hashable):
         .. deprecated:: 2.7
                 Use the :attr:`image` property instead.
         """
-        warn_deprecated("cover", "image", "2.7")
+        warn_deprecated("cover", "image", "2.7", "3.0")
         return self.image
 
     @property
@@ -420,15 +394,13 @@ class ScheduledEvent(Hashable):
         location: (
             str | int | VoiceChannel | StageChannel | ScheduledEventLocation
         ) = MISSING,
-        scheduled_start_time: datetime.datetime = MISSING,
-        scheduled_end_time: datetime.datetime = MISSING,
+        start_time: datetime.datetime = MISSING,
+        end_time: datetime.datetime = MISSING,
         image: bytes | None = MISSING,
         cover: bytes | None = MISSING,
         privacy_level: ScheduledEventPrivacyLevel = MISSING,
         entity_type: ScheduledEventLocationType = MISSING,
         entity_metadata: ScheduledEventEntityMetadata | None = MISSING,
-        start_time: datetime.datetime = MISSING,
-        end_time: datetime.datetime = MISSING,
     ) -> ScheduledEvent | None:
         """|coro|
 
@@ -458,15 +430,15 @@ class ScheduledEvent(Hashable):
             to use :meth:`.start`, :meth:`.complete`, and
             :meth:`.cancel` to edit statuses instead.
             Valid transitions: SCHEDULED → ACTIVE, ACTIVE → COMPLETED, SCHEDULED → CANCELED.
-        scheduled_start_time: :class:`datetime.datetime`
-            The new starting time for the event (ISO8601 format).
-        scheduled_end_time: :class:`datetime.datetime`
-            The new ending time of the event (ISO8601 format).
+        start_time: :class:`datetime.datetime`
+            The new starting time for the event.
+        end_time: :class:`datetime.datetime`
+            The new ending time of the event.
         privacy_level: :class:`ScheduledEventPrivacyLevel`
             The privacy level of the event. Currently only GUILD_ONLY is supported.
         entity_type: :class:`ScheduledEventLocationType`
             The type of scheduled event. When changing to EXTERNAL, you must also provide
-            ``entity_metadata`` with a location and ``scheduled_end_time``.
+            ``entity_metadata`` with a location and ``end_time``.
         entity_metadata: Optional[:class:`ScheduledEventEntityMetadata`]
             Additional metadata for the scheduled event.
             When set for EXTERNAL events, must contain a location.
@@ -528,18 +500,12 @@ class ScheduledEvent(Hashable):
 
         if cover is not MISSING:
             warn_deprecated("cover", "image", "2.7", "3.0")
-            if image is MISSING:
+            if image is not MISSING:
+                raise InvalidArgument(
+                    "cannot pass both `image` and `cover` to `ScheduledEvent.edit`"
+                )
+            else:
                 image = cover
-
-        if start_time is not MISSING:
-            warn_deprecated("start_time", "scheduled_start_time", "2.9", "3.0")
-            if scheduled_start_time is MISSING:
-                scheduled_start_time = start_time
-
-        if end_time is not MISSING:
-            warn_deprecated("end_time", "scheduled_end_time", "2.9", "3.0")
-            if scheduled_end_time is MISSING:
-                scheduled_end_time = end_time
 
         if entity_type is not MISSING:
             payload["entity_type"] = int(entity_type)
@@ -556,11 +522,11 @@ class ScheduledEvent(Hashable):
             else:
                 payload["image"] = utils._bytes_to_base64_data(image)
 
-        if scheduled_start_time is not MISSING:
-            payload["scheduled_start_time"] = scheduled_start_time.isoformat()
+        if start_time is not MISSING:
+            payload["scheduled_start_time"] = start_time.isoformat()
 
-        if scheduled_end_time is not MISSING:
-            payload["scheduled_end_time"] = scheduled_end_time.isoformat()
+        if end_time is not MISSING:
+            payload["scheduled_end_time"] = end_time.isoformat()
 
         if (
             entity_type is not MISSING
@@ -575,13 +541,8 @@ class ScheduledEvent(Hashable):
                     "entity_metadata.location cannot be empty for external events."
                 )
 
-            has_end_time = (
-                scheduled_end_time is not MISSING or self.scheduled_end_time is not None
-            )
-            if not has_end_time:
-                raise ValidationError(
-                    "scheduled_end_time is required for external events."
-                )
+            if end_time is MISSING and self.end_time is None:
+                raise ValidationError("end_time is required for external events.")
 
             payload["channel_id"] = None
 

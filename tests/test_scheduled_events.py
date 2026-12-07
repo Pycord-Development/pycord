@@ -30,7 +30,7 @@ import pytest
 
 from discord.audit_logs import AuditLogChanges, AuditLogDiff
 from discord.enums import ScheduledEventLocationType, ScheduledEventStatus
-from discord.errors import ValidationError
+from discord.errors import InvalidArgument, ValidationError
 from discord.object import Object
 from discord.scheduled_events import (
     ScheduledEvent,
@@ -86,10 +86,10 @@ def test_parse_external_event() -> None:
     assert event.channel_id is None
     assert event.entity_metadata is not None
     assert event.entity_metadata.location == "Paris"
-    assert event.scheduled_start_time == datetime.datetime(
+    assert event.start_time == datetime.datetime(
         2026, 12, 8, 10, tzinfo=datetime.timezone.utc
     )
-    assert event.scheduled_end_time == datetime.datetime(
+    assert event.end_time == datetime.datetime(
         2026, 12, 8, 12, tzinfo=datetime.timezone.utc
     )
 
@@ -105,25 +105,12 @@ def test_parse_voice_event() -> None:
     assert event.entity_type is ScheduledEventLocationType.voice
     assert event.channel_id == 1100000000000000000
     assert event.entity_metadata is None
-    assert event.scheduled_end_time is None
+    assert event.end_time is None
 
 
 def test_parse_user_count() -> None:
     assert _event().user_count is None
     assert _event(user_count=12).user_count == 12
-
-
-def test_deprecated_time_aliases_warn() -> None:
-    event = _event()
-
-    with pytest.warns(DeprecationWarning, match="start_time"):
-        assert (
-            event.start_time == event.scheduled_start_time
-        )  # pyright: ignore[reportDeprecated]
-    with pytest.warns(DeprecationWarning, match="end_time"):
-        assert (
-            event.end_time == event.scheduled_end_time
-        )  # pyright: ignore[reportDeprecated]
 
 
 def test_deprecated_location_external() -> None:
@@ -148,7 +135,6 @@ def test_deprecated_location_channel() -> None:
     assert isinstance(location, ScheduledEventLocation)
     assert isinstance(location.value, Object)
     assert location.value.id == 1100000000000000000
-
 
 def test_entity_metadata_to_payload() -> None:
     assert ScheduledEventEntityMetadata("Paris").to_payload() == {"location": "Paris"}
@@ -196,7 +182,7 @@ async def test_edit_to_external_requires_end_time() -> None:
         scheduled_end_time=None,
     )
 
-    with pytest.raises(ValidationError, match="scheduled_end_time"):
+    with pytest.raises(ValidationError, match="end_time is required"):
         _ = await event.edit(
             entity_type=ScheduledEventLocationType.external,
             entity_metadata=ScheduledEventEntityMetadata("Paris"),

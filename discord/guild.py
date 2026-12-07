@@ -4591,8 +4591,8 @@ class Guild(Hashable):
         *,
         name: str,
         description: str = MISSING,
-        scheduled_start_time: datetime.datetime,
-        scheduled_end_time: datetime.datetime = MISSING,
+        start_time: datetime.datetime,
+        end_time: datetime.datetime = MISSING,
         entity_type: ScheduledEventLocationType = MISSING,
         entity_metadata: ScheduledEventEntityMetadata | None = MISSING,
         channel: VoiceChannel | StageChannel | Object = MISSING,
@@ -4606,8 +4606,8 @@ class Guild(Hashable):
         *,
         name: str,
         description: str = MISSING,
-        scheduled_start_time: datetime.datetime = MISSING,
-        scheduled_end_time: datetime.datetime = MISSING,
+        start_time: datetime.datetime,
+        end_time: datetime.datetime = MISSING,
         location: (
             str | int | VoiceChannel | StageChannel | ScheduledEventLocation
         ) = MISSING,
@@ -4617,8 +4617,6 @@ class Guild(Hashable):
         privacy_level: ScheduledEventPrivacyLevel = MISSING,
         reason: str | None = None,
         image: bytes = MISSING,
-        start_time: datetime.datetime = MISSING,
-        end_time: datetime.datetime = MISSING,
     ) -> ScheduledEvent | None:
         """|coro|
         Creates a scheduled event.
@@ -4632,9 +4630,9 @@ class Guild(Hashable):
             The name of the scheduled event.
         description: :class:`str` | :obj:`None`
             The description of the scheduled event.
-        scheduled_start_time: :class:`datetime.datetime`
+        start_time: :class:`datetime.datetime`
             A datetime object of when the scheduled event is supposed to start.
-        scheduled_end_time: :class:`datetime.datetime` | :obj:`None`
+        end_time: :class:`datetime.datetime` | :obj:`None`
             A datetime object of when the scheduled event is supposed to end.
             Required for EXTERNAL events.
         entity_type: :class:`ScheduledEventLocationType`
@@ -4668,19 +4666,6 @@ class Guild(Hashable):
         """
         if location is MISSING and entity_type is MISSING:
             raise TypeError("Either location or entity_type must be provided.")
-        if start_time is MISSING and scheduled_start_time is MISSING:
-            raise TypeError(
-                "Either start_time or scheduled_start_time must be provided."
-            )
-        if start_time is not MISSING:
-            warn_deprecated("start_time", "scheduled_start_time", "2.9", "3.0")
-            if scheduled_start_time is MISSING:
-                scheduled_start_time = start_time
-
-        if end_time is not MISSING:
-            warn_deprecated("end_time", "scheduled_end_time", "2.9", "3.0")
-            if scheduled_end_time is MISSING:
-                scheduled_end_time = end_time
 
         if location is not MISSING:
             warn_deprecated("location", "entity_metadata", "2.9", "3.0")
@@ -4712,13 +4697,13 @@ class Guild(Hashable):
 
         payload: dict[str, str | int | None] = {
             "name": name,
-            "scheduled_start_time": scheduled_start_time.isoformat(),
+            "scheduled_start_time": start_time.isoformat(),
             "entity_type": int(entity_type),
             "privacy_level": int(resolved_privacy_level),
         }
 
-        if scheduled_end_time is not MISSING:
-            payload["scheduled_end_time"] = scheduled_end_time.isoformat()
+        if end_time is not MISSING:
+            payload["scheduled_end_time"] = end_time.isoformat()
 
         if description is not MISSING:
             payload["description"] = description
@@ -4735,10 +4720,8 @@ class Guild(Hashable):
                 raise ValidationError(
                     "entity_metadata.location cannot be empty for external events."
                 )
-            if scheduled_end_time is MISSING:
-                raise ValidationError(
-                    "scheduled_end_time is required for external events."
-                )
+            if end_time is MISSING:
+                raise ValidationError("end_time is required for external events.")
 
             payload["channel_id"] = None
             payload["entity_metadata"] = entity_metadata.to_payload()
