@@ -186,7 +186,8 @@ class Container(ViewItem[V]):
         Raises
         ------
         TypeError
-            A :class:`ViewItem` was not passed.
+            A :class:`ViewItem` was not passed,
+            or ``into`` cannot contain other items.
         ValueError
             A searched item could not be found in the container,
             or you specified multiple of before, after, or index.
@@ -202,31 +203,42 @@ class Container(ViewItem[V]):
                 f"{item.__class__!r} cannot be added directly. Use ActionRow instead."
             )
         if into and isinstance(into, (str, int)):
-            parent = self.get_item(into)
-            if not parent:
+            resolved_parent = self.get_item(into)
+            if not resolved_parent:
                 raise ValueError(f"Could not find {into} in container.")
         else:
-            parent = into or self
+            resolved_parent = into or self
+        if not isinstance(resolved_parent, (Container, Section, ActionRow)):
+            raise TypeError(
+                f"cannot add items into {resolved_parent.__class__!r}, expected Section or ActionRow"
+            )
+        parent: Container[V] | Section[V] | ActionRow[V] = resolved_parent
 
         if before or after:
             ref = before or after or 0
-            if isinstance(ref, (int, str)):
-                ref = parent.get_item(ref)
-                if not ref:
+            ref_item: ViewItem[V] | None = (
+                parent.get_item(ref) if isinstance(ref, (int, str)) else ref
+            )
+            if not ref_item:
+                raise ValueError(
+                    f"Could not find {before or after} in parent {parent}."
+                )
+            ref_parent = ref_item.parent
+            if ref_parent is parent:
+                try:
+                    i = parent.items.index(ref_item)
+                except ValueError:
                     raise ValueError(
-                        f"Could not find {before or after} in parent {parent}."
-                    )
-            try:
-                if ref.parent is parent:
-                    i = parent.items.index(ref)
-                    item.parent = parent
-                    if before:
-                        parent.items.insert(i, item)
-                    else:
-                        parent.items.insert(i + 1, item)
+                        f"Could not find {before or after} in container."
+                    ) from None
+                item.parent = parent
+                if before:
+                    parent.items.insert(i, item)
                 else:
-                    ref.parent.add_item(item, before=before, after=after)
-            except (ValueError, AttributeError):
+                    parent.items.insert(i + 1, item)
+            elif isinstance(ref_parent, (Container, Section, ActionRow)):
+                ref_parent.add_item(item, before=before, after=after)
+            else:
                 raise ValueError(f"Could not find {before or after} in container.")
             self._underlying = self._generate_underlying()
             return self
@@ -301,15 +313,20 @@ class Container(ViewItem[V]):
         )
         if not target_item:
             raise ValueError(f"Could not find {original_item} in container.")
-        try:
-            if target_item.parent is self:
+        target_parent = target_item.parent
+        if target_parent is self:
+            try:
                 i = self.items.index(target_item)
-                new_item.parent = self
-                self.items[i] = new_item
-                target_item.parent = None
-            else:
-                target_item.parent.replace_item(target_item, new_item)
-        except ValueError:
+            except ValueError:
+                raise ValueError(
+                    f"Could not find {original_item} in container."
+                ) from None
+            new_item.parent = self
+            self.items[i] = new_item
+            target_item.parent = None
+        elif isinstance(target_parent, (Container, Section, ActionRow)):
+            target_parent.replace_item(target_item, new_item)
+        else:
             raise ValueError(f"Could not find {original_item} in container.")
         return self
 
