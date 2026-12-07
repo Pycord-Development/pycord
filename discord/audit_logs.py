@@ -390,7 +390,7 @@ class AuditLogChanges:
         value: object,
         state: ConnectionState,
     ) -> ScheduledEventLocation | None:
-        """Sets a scheduled event's entity metadata and backwards-compatible legacy location attribute.        """
+        """Sets a scheduled event's entity metadata and backwards-compatible legacy location attribute."""
         from .scheduled_events import (
             ScheduledEventEntityMetadata,
             ScheduledEventLocation,

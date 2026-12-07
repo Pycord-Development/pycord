@@ -136,6 +136,7 @@ def test_deprecated_location_channel() -> None:
     assert isinstance(location.value, Object)
     assert location.value.id == 1100000000000000000
 
+
 def test_entity_metadata_to_payload() -> None:
     assert ScheduledEventEntityMetadata("Paris").to_payload() == {"location": "Paris"}
 
