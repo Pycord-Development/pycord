@@ -279,7 +279,9 @@ class Section(ViewItem[V]):
             The thumbnail's ID.
         """
 
-        thumbnail = Thumbnail(url, description=description, spoiler=spoiler, size=size, id=id)
+        thumbnail = Thumbnail(
+            url, description=description, spoiler=spoiler, size=size, id=id
+        )
 
         return self.set_accessory(thumbnail)
 
