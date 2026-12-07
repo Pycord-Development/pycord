@@ -221,7 +221,8 @@ class _VoiceRegionMeta(Enum.__class__):
         )
 
     def __getattribute__(cls, name: str) -> Any:
-        cls._warn(f"VoiceRegion.{name}")
+        if name != "_warn":
+            cls._warn(f"VoiceRegion.{name}")
         return super().__getattribute__(name)
 
     def __getitem__(cls, name: str) -> Any:
