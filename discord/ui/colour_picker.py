@@ -161,4 +161,5 @@ class ColourPicker(ModalItem):
     ) -> None:
         return self.refresh_state(data)
 
+
 ColorPicker = ColourPicker
