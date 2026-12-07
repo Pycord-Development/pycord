@@ -218,7 +218,7 @@ class ColourPickerComponent(BaseComponent):
     custom_id: str
     default: NotRequired[int]
     required: NotRequired[bool]
-    
+
 
 ColorPickerComponent = ColourPickerComponent
 

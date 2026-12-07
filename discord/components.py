@@ -56,9 +56,9 @@ if TYPE_CHECKING:
         CheckboxGroupComponent as CheckboxGroupComponentPayload,
     )
     from .types.components import CheckboxGroupOption as CheckboxGroupOptionPayload
+    from .types.components import ColourPickerComponent as ColourPickerComponentPayload
     from .types.components import Component as ComponentPayload
     from .types.components import ContainerComponent as ContainerComponentPayload
-    from .types.components import ColourPickerComponent as ColourPickerComponentPayload
     from .types.components import FileComponent as FileComponentPayload
     from .types.components import FileUploadComponent as FileUploadComponentPayload
     from .types.components import InputText as InputTextComponentPayload
@@ -1877,14 +1877,14 @@ class ColourPicker(Component):
     __slots__: tuple[str, ...] = (
         "custom_id",
         "default",
-        "required",        
+        "required",
     )
 
     __repr_info__: ClassVar[tuple[str, ...]] = (
         "type",
         "custom_id",
         "default",
-        "required",       
+        "required",
         "id",
     )
     versions: tuple[int, ...] = (2,)
@@ -1909,6 +1909,7 @@ class ColourPicker(Component):
             payload["default"] = self.default.value
 
         return payload
+
 
 ColorPicker = ColourPicker
 
