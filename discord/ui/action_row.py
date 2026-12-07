@@ -29,12 +29,10 @@ from functools import partial
 from typing import TYPE_CHECKING, Any, ClassVar, Literal, TypeVar, overload
 
 from ..components import ActionRow as ActionRowComponent
-from ..components import SelectDefaultValue, SelectOption, _component_factory
+from ..components import SelectDefaultValue, SelectOption
 from ..enums import ButtonStyle, ChannelType, ComponentType
-from ..utils import find, get
 from .button import Button
 from .core import _item_getter
-from .file import File
 from .item import ItemCallbackType, ViewItem
 from .select import Select
 
