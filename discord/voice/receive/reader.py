@@ -40,7 +40,12 @@ from typing_extensions import TypeVarTuple, Unpack
 
 from discord.utils import log_future_exception
 
-from ..packets.rtp import ReceiverReportPacket, RTCPPacket, decode
+from ..packets.rtp import (
+    ReceiverReportPacket,
+    RTCPPacket,
+    SenderReportPacket,
+    decode,
+)
 from .router import PacketRouter, SinkEventRouter
 
 if TYPE_CHECKING:
@@ -240,7 +245,7 @@ class AudioReader(Generic[Unpack[Ts]]):
                 packet.decrypted_data = self.decryptor.decrypt_rtp(packet)  # type: ignore
             else:
                 packet = rtcp_packet = decode(packet_data)
-                if not isinstance(packet, ReceiverReportPacket):
+                if not isinstance(packet, (ReceiverReportPacket, SenderReportPacket)):
                     _log.info(
                         "Received unexpected rtcp packet type=%s, %s",
                         packet.type,
