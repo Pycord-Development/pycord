@@ -203,16 +203,15 @@ class Container(ViewItem[V]):
                 f"{item.__class__!r} cannot be added directly. Use ActionRow instead."
             )
         if into and isinstance(into, (str, int)):
-            resolved_parent = self.get_item(into)
-            if not resolved_parent:
+            parent = self.get_item(into)
+            if not parent:
                 raise ValueError(f"Could not find {into} in container.")
         else:
-            resolved_parent = into or self
-        if not isinstance(resolved_parent, (Container, Section, ActionRow)):
+            parent = into or self
+        if not isinstance(parent, (Container, Section, ActionRow)):
             raise TypeError(
-                f"cannot add items into {resolved_parent.__class__!r}, expected Section or ActionRow"
+                f"cannot add items into {parent.__class__!r}, expected Section or ActionRow"
             )
-        parent: Container[V] | Section[V] | ActionRow[V] = resolved_parent
 
         if before or after:
             ref = before or after or 0
@@ -223,8 +222,7 @@ class Container(ViewItem[V]):
                 raise ValueError(
                     f"Could not find {before or after} in parent {parent}."
                 )
-            ref_parent = ref_item.parent
-            if ref_parent is parent:
+            if ref_item.parent is parent:
                 try:
                     i = parent.items.index(ref_item)
                 except ValueError:
@@ -236,8 +234,8 @@ class Container(ViewItem[V]):
                     parent.items.insert(i, item)
                 else:
                     parent.items.insert(i + 1, item)
-            elif isinstance(ref_parent, (Container, Section, ActionRow)):
-                ref_parent.add_item(item, before=before, after=after)
+            elif isinstance(ref_item.parent, (Container, Section, ActionRow)):
+                ref_item.parent.add_item(item, before=before, after=after)
             else:
                 raise ValueError(f"Could not find {before or after} in container.")
             self._underlying = self._generate_underlying()
@@ -313,8 +311,7 @@ class Container(ViewItem[V]):
         )
         if not target_item:
             raise ValueError(f"Could not find {original_item} in container.")
-        target_parent = target_item.parent
-        if target_parent is self:
+        if target_item.parent is self:
             try:
                 i = self.items.index(target_item)
             except ValueError:
@@ -324,8 +321,8 @@ class Container(ViewItem[V]):
             new_item.parent = self
             self.items[i] = new_item
             target_item.parent = None
-        elif isinstance(target_parent, (Container, Section, ActionRow)):
-            target_parent.replace_item(target_item, new_item)
+        elif isinstance(target_item.parent, (Container, Section, ActionRow)):
+            target_item.parent.replace_item(target_item, new_item)
         else:
             raise ValueError(f"Could not find {original_item} in container.")
         return self
