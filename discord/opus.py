@@ -367,6 +367,12 @@ class OpusError(DiscordException):
 class OpusNotLoaded(DiscordException):
     """An exception that is thrown for when libopus is not loaded."""
 
+    def __init__(
+        self,
+        message: str = "libopus could not be loaded but it is required to encode or decode voice audio",
+    ) -> None:
+        super().__init__(message)
+
 
 class _OpusStruct:
     SAMPLING_RATE = 48000
