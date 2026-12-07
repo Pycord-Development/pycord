@@ -293,18 +293,21 @@ class Container(ViewItem[V]):
             raise ValueError(
                 "Must pass an valid ViewItem, id, or custom_id as original_item"
             )
-        if isinstance(original_item, (str, int)):
-            original_item = self.get_item(original_item)
-        if not original_item:
+        target_item: ViewItem[V] | None = (
+            self.get_item(original_item)
+            if isinstance(original_item, (str, int))
+            else original_item
+        )
+        if not target_item:
             raise ValueError(f"Could not find {original_item} in container.")
         try:
-            if original_item.parent is self:
-                i = self.items.index(original_item)
+            if target_item.parent is self:
+                i = self.items.index(target_item)
                 new_item.parent = self
                 self.items[i] = new_item
-                original_item.parent = None
+                target_item.parent = None
             else:
-                original_item.parent.replace_item(original_item, new_item)
+                target_item.parent.replace_item(target_item, new_item)
         except ValueError:
             raise ValueError(f"Could not find {original_item} in container.")
         return self
