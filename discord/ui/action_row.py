@@ -101,7 +101,7 @@ class ActionRow(ViewItem[V]):
     ):
         super().__init__()
 
-        self.children: list[ViewItem] = []
+        self.children: list[ViewItem[V]] = []
 
         self._underlying = self._generate_underlying(id=id)
 
@@ -119,11 +119,11 @@ class ActionRow(ViewItem[V]):
         return len(self.children) + 1
 
     @property
-    def items(self) -> list[ViewItem]:
+    def items(self) -> list[ViewItem[V]]:
         return self.children
 
     @items.setter
-    def items(self, value: list[ViewItem]) -> None:
+    def items(self, value: list[ViewItem[V]]) -> None:
         self.children = value
 
     def _add_component_from_item(self, item: ViewItem):
@@ -222,13 +222,14 @@ class ActionRow(ViewItem[V]):
             The item, ``id``, or item ``custom_id`` to remove from the action row.
         """
 
-        if isinstance(item, (str, int)):
-            item = self.get_item(item)
-            if not item:
-                return self
+        target_item: ViewItem[V] | None = (
+            self.get_item(item) if isinstance(item, (str, int)) else item
+        )
+        if not target_item:
+            return self
         try:
-            self.children.remove(item)
-            item.parent = None
+            self.children.remove(target_item)
+            target_item.parent = None
         except ValueError:
             pass
         return self
@@ -278,7 +279,9 @@ class ActionRow(ViewItem[V]):
             raise ValueError(f"Could not find {original_item} in row.")
         return self
 
-    def get_item(self, id: str | int | None = None, **attrs: Any) -> ViewItem | None:
+    def get_item(
+        self, id: str | int | None = None, **attrs: Any
+    ) -> ViewItem[V] | None:
         r"""Get an item from this action row. Roughly equivalent to `utils.get(row.children, ...)`.
         If an :class:`int` is provided the item will be retrieved by ``id``, otherwise by ``custom_id``.
         If ``attrs`` are provided, it will check them by logical AND as done in :func:`~utils.get`.

@@ -119,7 +119,7 @@ class Container(ViewItem[V]):
     ):
         super().__init__()
 
-        self.items: list[ViewItem] = []
+        self.items: list[ViewItem[V]] = []
 
         self._underlying = self._generate_underlying(
             id=id,
@@ -251,16 +251,17 @@ class Container(ViewItem[V]):
             The item, ``id``, or item ``custom_id`` to remove from the container.
         """
 
-        if isinstance(item, (str, int)):
-            item = self.get_item(item)
-            if not item:
-                return self
+        target_item: ViewItem[V] | None = (
+            self.get_item(item) if isinstance(item, (str, int)) else item
+        )
+        if not target_item:
+            return self
         try:
-            if item.parent is self:
-                self.items.remove(item)
-                item.parent = None
+            if target_item.parent is self:
+                self.items.remove(target_item)
+                target_item.parent = None
             else:
-                item.parent.remove_item(item)
+                target_item.parent.remove_item(target_item)
         except ValueError:
             pass
         return self
@@ -312,7 +313,9 @@ class Container(ViewItem[V]):
             raise ValueError(f"Could not find {original_item} in container.")
         return self
 
-    def get_item(self, id: str | int | None = None, **attrs: Any) -> ViewItem | None:
+    def get_item(
+        self, id: str | int | None = None, **attrs: Any
+    ) -> ViewItem[V] | None:
         r"""Get an item from this container. Roughly equivalent to `utils.get(container.items, ...)`.
         If an ``int`` is provided, the item will be retrieved by ``id``, otherwise by ``custom_id``.
         This method will also search for nested items.

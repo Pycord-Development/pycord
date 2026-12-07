@@ -26,9 +26,9 @@ from __future__ import annotations
 
 import asyncio
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from operator import attrgetter
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from ..utils import find, get
 from .item import Item, ItemCallbackType
@@ -40,7 +40,10 @@ if TYPE_CHECKING:
     from typing_extensions import Self
 
 
-def _item_getter(iterable, **attrs) -> Item | None:
+I = TypeVar("I", bound="Item[Any]")
+
+
+def _item_getter(iterable: Iterable[I], **attrs: Any) -> I | None:
     if not attrs:
         return None
 
@@ -57,9 +60,12 @@ def _item_getter(iterable, **attrs) -> Item | None:
                 return item
         except AttributeError:
             pass
-        if hasattr(item, "get_item"):
-            if child := item.get_item(**attrs):
-                return child
+        get_child: Callable[..., Item[Any] | None] | None = getattr(
+            item, "get_item", None
+        )
+        if get_child is not None and (child := get_child(**attrs)):
+            # nested items are always of the same kind as their parent
+            return cast(I, child)
     return None
 
 

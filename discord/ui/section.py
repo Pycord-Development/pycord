@@ -107,8 +107,8 @@ class Section(ViewItem[V]):
     ):
         super().__init__()
 
-        self.items: list[ViewItem] = []
-        self.accessory: ViewItem | None = None
+        self.items: list[ViewItem[V]] = []
+        self.accessory: ViewItem[V] | None = None
 
         self._underlying = self._generate_underlying(
             id=id,
@@ -227,16 +227,17 @@ class Section(ViewItem[V]):
             The item, item ``id``, or item ``custom_id`` to remove from the section.
         """
 
-        if isinstance(item, (str, int)):
-            item = self.get_item(item)
-            if not item:
-                return self
+        target_item: ViewItem[V] | None = (
+            self.get_item(item) if isinstance(item, (str, int)) else item
+        )
+        if not target_item:
+            return self
         try:
-            if item is self.accessory:
+            if target_item is self.accessory:
                 self.accessory = None
             else:
-                self.items.remove(item)
-            item.parent = None
+                self.items.remove(target_item)
+            target_item.parent = None
         except ValueError:
             pass
         return self
@@ -291,7 +292,9 @@ class Section(ViewItem[V]):
             raise ValueError(f"Could not find {original_item} in section.")
         return self
 
-    def get_item(self, id: int | str | None = None, **attrs: Any) -> ViewItem | None:
+    def get_item(
+        self, id: int | str | None = None, **attrs: Any
+    ) -> ViewItem[V] | None:
         r"""Get an item from this section. Alias for `utils.get(section.walk_items(), ...)`.
         If an ``int`` is provided, it will be retrieved by ``id``, otherwise it will check the accessory's ``custom_id``.
         If ``attrs`` are provided, it will check them by logical AND as done in :func:`~utils.get`.
@@ -309,7 +312,7 @@ class Section(ViewItem[V]):
         :class:`ViewItem` | :obj:`None`
             The item with the matching ``id`` if it exists.
         """
-        iterr = self.items[:]
+        iterr: list[ViewItem[V]] = self.items[:]
         if self.accessory:
             iterr.append(self.accessory)
         if id:

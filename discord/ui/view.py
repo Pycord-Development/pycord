@@ -41,7 +41,7 @@ from typing import (
     TypeVar,
 )
 
-from typing_extensions import Self
+from typing_extensions import Self, override
 
 from ..components import ActionRow as ActionRowComponent
 from ..components import Button as ButtonComponent
@@ -65,7 +65,7 @@ from ..embeds import Embed
 from ..enums import ChannelType, SeparatorSpacingSize
 from ..errors import Forbidden, InvalidArgument, NotFound
 from ..utils import find
-from .core import ItemInterface
+from .core import ItemInterface, _item_getter
 from .item import Item, ItemCallbackType, ModalItem, ViewItem
 
 __all__ = (
@@ -887,6 +887,15 @@ class DesignerView(BaseView):
     @items.setter
     def items(self, value: list[ViewItem[V]]) -> None:
         self.children = value
+
+    @override
+    def get_item(
+        self, custom_id: str | int | None = None, **attrs: Any
+    ) -> ViewItem[V] | None:
+        if custom_id:
+            attr = "id" if isinstance(custom_id, int) else "custom_id"
+            attrs[attr] = custom_id
+        return _item_getter(self.items, **attrs)
 
     @classmethod
     def from_message(
