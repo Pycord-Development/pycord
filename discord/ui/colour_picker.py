@@ -41,7 +41,7 @@ if TYPE_CHECKING:
 
 
 class ColourPicker(ModalItem):
-    """Represents a UI Colour Picker component.
+    """Represents a UI Colour Picker component. Also aliased to ``ColorPicker``.
 
     .. versionadded:: 2.9
 
