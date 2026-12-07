@@ -73,16 +73,16 @@ class Thumbnail(ViewItem[V]):
         self,
         url: str,
         *,
-        description: str = None,
+        description: str | None = None,
         spoiler: bool = False,
         size: ThumbnailSize = ThumbnailSize.large_responsive,
-        id: int = None,
+        id: int | None = None,
     ):
         super().__init__()
 
         media = UnfurledMediaItem(url)
 
-        self._underlying = self._generate_underlying(
+        self._underlying: ThumbnailComponent = self._generate_underlying(
             id=id,
             media=media,
             description=description,
