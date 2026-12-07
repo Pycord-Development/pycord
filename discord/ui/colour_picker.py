@@ -144,7 +144,7 @@ class ColourPicker(ModalItem):
         self.underlying.default = value
 
     @property
-    def value(self) -> bool | None:
+    def value(self) -> Colour | None:
         """The colour submitted by the user. This will be ``None`` if the colour picker has not been submitted via a modal yet."""
         return self._value
 
