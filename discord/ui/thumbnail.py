@@ -152,6 +152,8 @@ class Thumbnail(ViewItem[V]):
 
     @size.setter
     def size(self, value: ThumbnailSize) -> None:
+        if not isinstance(value, ThumbnailSize):
+            raise ValueError("size must be of type ThumbnailSize, not {value.__class__!r}")
         self.underlying.size = value
 
     def to_component_dict(self) -> ThumbnailComponentPayload:
