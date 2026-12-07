@@ -278,7 +278,7 @@ class AuditLogChanges:
         "format_type": (None, _enum_transformer(enums.StickerFormatType)),
         "type": (None, _transform_type),
         "status": (None, _enum_transformer(enums.ScheduledEventStatus)),
-        "entity_type": (None, _enum_transformer(enums.ScheduledEventEntityType)),
+        "entity_type": (None, _enum_transformer(enums.ScheduledEventLocationType)),
         "command_id": ("command_id", _transform_snowflake),
         "image_hash": ("image", _transform_scheduled_event_image),
         "trigger_type": (None, _enum_transformer(enums.AutoModTriggerType)),

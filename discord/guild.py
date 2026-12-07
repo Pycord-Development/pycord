@@ -62,7 +62,7 @@ from .enums import (
     NSFWLevel,
     OnboardingMode,
     RoleType,
-    ScheduledEventEntityType,
+    ScheduledEventLocationType,
     ScheduledEventPrivacyLevel,
     SortOrder,
     VerificationLevel,
@@ -4593,7 +4593,7 @@ class Guild(Hashable):
         description: str = MISSING,
         scheduled_start_time: datetime.datetime,
         scheduled_end_time: datetime.datetime = MISSING,
-        entity_type: ScheduledEventEntityType = MISSING,
+        entity_type: ScheduledEventLocationType = MISSING,
         entity_metadata: ScheduledEventEntityMetadata | None = MISSING,
         channel: VoiceChannel | StageChannel | Object = MISSING,
         privacy_level: ScheduledEventPrivacyLevel = MISSING,
@@ -4611,7 +4611,7 @@ class Guild(Hashable):
         location: (
             str | int | VoiceChannel | StageChannel | ScheduledEventLocation
         ) = MISSING,
-        entity_type: ScheduledEventEntityType = MISSING,
+        entity_type: ScheduledEventLocationType = MISSING,
         entity_metadata: ScheduledEventEntityMetadata | None = MISSING,
         channel: VoiceChannel | StageChannel | Object = MISSING,
         privacy_level: ScheduledEventPrivacyLevel = MISSING,
@@ -4637,7 +4637,7 @@ class Guild(Hashable):
         scheduled_end_time: :class:`datetime.datetime` | :obj:`None`
             A datetime object of when the scheduled event is supposed to end.
             Required for EXTERNAL events.
-        entity_type: :class:`ScheduledEventEntityType`
+        entity_type: :class:`ScheduledEventLocationType`
             The type of scheduled event (STAGE_INSTANCE, VOICE, or EXTERNAL).
         entity_metadata: :class:`ScheduledEventEntityMetadata` | :obj:`None`
             The entity metadata (required for EXTERNAL events with a location).
@@ -4693,7 +4693,7 @@ class Guild(Hashable):
                     )
                 if entity_type is MISSING:
                     entity_type = location.type
-                if location.type == ScheduledEventEntityType.external:
+                if location.type == ScheduledEventLocationType.external:
                     entity_metadata = ScheduledEventEntityMetadata(str(location))
                 else:
                     channel = location.value
@@ -4726,7 +4726,7 @@ class Guild(Hashable):
         if image is not MISSING:
             payload["image"] = utils._bytes_to_base64_data(image)
 
-        if entity_type == ScheduledEventEntityType.external:
+        if entity_type == ScheduledEventLocationType.external:
             if entity_metadata is MISSING or entity_metadata is None:
                 raise ValidationError(
                     "entity_metadata with a location is required for external events."

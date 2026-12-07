@@ -76,7 +76,6 @@ __all__ = (
     "EmbeddedActivity",
     "ScheduledEventStatus",
     "ScheduledEventPrivacyLevel",
-    "ScheduledEventEntityType",
     "ScheduledEventLocationType",
     "InputTextStyle",
     "SlashCommandOptionType",
@@ -1020,8 +1019,8 @@ class ScheduledEventPrivacyLevel(Enum):
         return self.value
 
 
-class ScheduledEventEntityType(Enum):
-    """Scheduled event entity type"""
+class ScheduledEventLocationType(Enum):
+    """Scheduled event location type"""
 
     stage_instance = 1
     voice = 2
@@ -1029,10 +1028,6 @@ class ScheduledEventEntityType(Enum):
 
     def __int__(self):
         return self.value
-
-
-# TODO(Paillat-dev): Add @deprecated notice using warnings.deprecated or in some other way
-ScheduledEventLocationType = ScheduledEventEntityType
 
 
 class AutoModTriggerType(Enum):

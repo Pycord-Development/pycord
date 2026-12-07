@@ -29,11 +29,7 @@ from typing import TYPE_CHECKING, cast
 import pytest
 
 from discord.audit_logs import AuditLogChanges
-from discord.enums import (
-    ScheduledEventEntityType,
-    ScheduledEventLocationType,
-    ScheduledEventStatus,
-)
+from discord.enums import ScheduledEventLocationType, ScheduledEventStatus
 from discord.errors import ValidationError
 from discord.object import Object
 from discord.scheduled_events import (
@@ -82,14 +78,10 @@ def _audit_changes(changes: list[dict[str, object]]) -> AuditLogChanges:
     )
 
 
-def test_location_type_is_alias_of_entity_type() -> None:
-    assert ScheduledEventLocationType is ScheduledEventEntityType
-
-
 def test_parse_external_event() -> None:
     event = _event()
 
-    assert event.entity_type is ScheduledEventEntityType.external
+    assert event.entity_type is ScheduledEventLocationType.external
     assert event.status is ScheduledEventStatus.scheduled
     assert event.channel_id is None
     assert event.entity_metadata is not None
@@ -110,7 +102,7 @@ def test_parse_voice_event() -> None:
         scheduled_end_time=None,
     )
 
-    assert event.entity_type is ScheduledEventEntityType.voice
+    assert event.entity_type is ScheduledEventLocationType.voice
     assert event.channel_id == 1100000000000000000
     assert event.entity_metadata is None
     assert event.scheduled_end_time is None
@@ -142,7 +134,7 @@ def test_deprecated_location_external() -> None:
 
     assert location is not None
     assert location.value == "Paris"
-    assert location.type is ScheduledEventEntityType.external
+    assert location.type is ScheduledEventLocationType.external
 
 
 def test_deprecated_location_channel() -> None:
@@ -172,7 +164,7 @@ def test_scheduled_event_location_suppressed_warning() -> None:
         warnings.simplefilter("error")
         location = ScheduledEventLocation(value="Paris", _suppress_deprecation=True)
 
-    assert location.type is ScheduledEventEntityType.external
+    assert location.type is ScheduledEventLocationType.external
 
 
 async def test_edit_to_external_requires_entity_metadata() -> None:
@@ -181,7 +173,7 @@ async def test_edit_to_external_requires_entity_metadata() -> None:
     )
 
     with pytest.raises(ValidationError, match="entity_metadata with a location"):
-        _ = await event.edit(entity_type=ScheduledEventEntityType.external)
+        _ = await event.edit(entity_type=ScheduledEventLocationType.external)
 
 
 async def test_edit_to_external_requires_location() -> None:
@@ -191,7 +183,7 @@ async def test_edit_to_external_requires_location() -> None:
 
     with pytest.raises(ValidationError, match="cannot be empty"):
         _ = await event.edit(
-            entity_type=ScheduledEventEntityType.external,
+            entity_type=ScheduledEventLocationType.external,
             entity_metadata=ScheduledEventEntityMetadata(),
         )
 
@@ -206,7 +198,7 @@ async def test_edit_to_external_requires_end_time() -> None:
 
     with pytest.raises(ValidationError, match="scheduled_end_time"):
         _ = await event.edit(
-            entity_type=ScheduledEventEntityType.external,
+            entity_type=ScheduledEventLocationType.external,
             entity_metadata=ScheduledEventEntityMetadata("Paris"),
         )
 
@@ -219,12 +211,12 @@ def test_audit_log_external_event_created() -> None:
         ]
     )
 
-    assert changes.after.entity_type is ScheduledEventEntityType.external
-    assert changes.after.location_type is ScheduledEventEntityType.external
+    assert changes.after.entity_type is ScheduledEventLocationType.external
+    assert changes.after.location_type is ScheduledEventLocationType.external
     assert changes.after.entity_metadata.location == "Paris"
     assert isinstance(changes.after.location, ScheduledEventLocation)
     assert changes.after.location.value == "Paris"
-    assert changes.after.location.type is ScheduledEventEntityType.external
+    assert changes.after.location.type is ScheduledEventLocationType.external
     assert changes.before.location is None
     assert changes.before.entity_metadata is None
 
@@ -248,8 +240,8 @@ def test_audit_log_external_to_channel() -> None:
         ]
     )
 
-    assert changes.before.location_type is ScheduledEventEntityType.external
-    assert changes.after.location_type is ScheduledEventEntityType.voice
+    assert changes.before.location_type is ScheduledEventLocationType.external
+    assert changes.after.location_type is ScheduledEventLocationType.voice
     assert changes.before.entity_metadata.location == "Paris"
     assert changes.after.entity_metadata is None
     assert changes.after.location is None

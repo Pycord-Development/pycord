@@ -32,7 +32,7 @@ import typing_extensions
 from . import utils
 from .asset import Asset
 from .enums import (
-    ScheduledEventEntityType,
+    ScheduledEventLocationType,
     ScheduledEventPrivacyLevel,
     ScheduledEventStatus,
     try_enum,
@@ -83,7 +83,7 @@ class ScheduledEventLocation:
     ----------
     value: :class:`str` | :class:`StageChannel` | :class:`VoiceChannel` | :class:`Object`
         The actual location of the scheduled event.
-    type: :class:`ScheduledEventEntityType`
+    type: :class:`ScheduledEventLocationType`
         The type of location.
     """
 
@@ -123,15 +123,15 @@ class ScheduledEventLocation:
         return str(self.value) if self.value else ""
 
     @property
-    def type(self) -> ScheduledEventEntityType:
+    def type(self) -> ScheduledEventLocationType:
         """The type of location."""
         if isinstance(self.value, str):
-            return ScheduledEventEntityType.external
+            return ScheduledEventLocationType.external
         elif self.value.__class__.__name__ == "StageChannel":
-            return ScheduledEventEntityType.stage_instance
+            return ScheduledEventLocationType.stage_instance
         elif self.value.__class__.__name__ == "VoiceChannel":
-            return ScheduledEventEntityType.voice
-        return ScheduledEventEntityType.voice
+            return ScheduledEventLocationType.voice
+        return ScheduledEventLocationType.voice
 
 
 class ScheduledEventEntityMetadata:
@@ -222,7 +222,7 @@ class ScheduledEvent(Hashable):
         The privacy level of the event. Currently, the only possible value
         is :attr:`ScheduledEventPrivacyLevel.guild_only`, which is default,
         so there is no need to use this attribute.
-    entity_type: :class:`ScheduledEventEntityType`
+    entity_type: :class:`ScheduledEventLocationType`
         The type of scheduled event (STAGE_INSTANCE, VOICE, or EXTERNAL).
     entity_id: Optional[:class:`int`]
         The ID of an entity associated with the scheduled event.
@@ -275,8 +275,8 @@ class ScheduledEvent(Hashable):
         self.status: ScheduledEventStatus = try_enum(
             ScheduledEventStatus, data.get("status")
         )
-        self.entity_type: ScheduledEventEntityType = try_enum(
-            ScheduledEventEntityType, data.get("entity_type")
+        self.entity_type: ScheduledEventLocationType = try_enum(
+            ScheduledEventLocationType, data.get("entity_type")
         )
         self.privacy_level: ScheduledEventPrivacyLevel = try_enum(
             ScheduledEventPrivacyLevel, data.get("privacy_level")
@@ -425,7 +425,7 @@ class ScheduledEvent(Hashable):
         image: bytes | None = MISSING,
         cover: bytes | None = MISSING,
         privacy_level: ScheduledEventPrivacyLevel = MISSING,
-        entity_type: ScheduledEventEntityType = MISSING,
+        entity_type: ScheduledEventLocationType = MISSING,
         entity_metadata: ScheduledEventEntityMetadata | None = MISSING,
         start_time: datetime.datetime = MISSING,
         end_time: datetime.datetime = MISSING,
@@ -464,7 +464,7 @@ class ScheduledEvent(Hashable):
             The new ending time of the event (ISO8601 format).
         privacy_level: :class:`ScheduledEventPrivacyLevel`
             The privacy level of the event. Currently only GUILD_ONLY is supported.
-        entity_type: :class:`ScheduledEventEntityType`
+        entity_type: :class:`ScheduledEventLocationType`
             The type of scheduled event. When changing to EXTERNAL, you must also provide
             ``entity_metadata`` with a location and ``scheduled_end_time``.
         entity_metadata: Optional[:class:`ScheduledEventEntityMetadata`]
@@ -520,7 +520,7 @@ class ScheduledEvent(Hashable):
                     )
                 if entity_type is MISSING:
                     entity_type = location.type
-                if location.type == ScheduledEventEntityType.external:
+                if location.type == ScheduledEventLocationType.external:
                     entity_metadata = ScheduledEventEntityMetadata(str(location))
                 else:
                     payload["channel_id"] = location.value.id
@@ -564,7 +564,7 @@ class ScheduledEvent(Hashable):
 
         if (
             entity_type is not MISSING
-            and entity_type == ScheduledEventEntityType.external
+            and entity_type == ScheduledEventLocationType.external
         ):
             if entity_metadata is MISSING or entity_metadata is None:
                 raise ValidationError(
