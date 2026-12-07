@@ -447,6 +447,11 @@ class VoiceWebSocket(DiscordWebSocket):
             self.state.guild_id,
         )
         self.secret_key = self.state.secret_key = data["secret_key"]
+
+        reader = self.state.client._reader
+        if reader:
+            reader.update_secret_key(bytes(data["secret_key"]))
+
         await self.speak(SpeakingState.none)
 
     async def poll_event(self) -> None:
