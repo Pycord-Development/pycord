@@ -1918,7 +1918,7 @@ COMPONENT_MAPPINGS = {
     21: RadioGroup,
     22: CheckboxGroup,
     23: Checkbox,
-    24: Collapsible,
+    24: Collapsible,  # pylint: disable=redefined-slots-in-subclass
 }
 
 STATE_COMPONENTS = (
