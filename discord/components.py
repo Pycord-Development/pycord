@@ -1046,9 +1046,7 @@ class Thumbnail(Component):
         ) and UnfurledMediaItem.from_dict(umi, state=state)
         self.description: str | None = data.get("description")
         self.spoiler: bool | None = data.get("spoiler")
-        self.size: ThumbnailSize = try_enum(
-            ThumbnailSize, data.get("size", 0)
-        )
+        self.size: ThumbnailSize = try_enum(ThumbnailSize, data.get("size", 0))
 
     @property
     def url(self) -> str:
