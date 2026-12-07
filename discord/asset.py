@@ -80,7 +80,7 @@ class AssetMixin:
 
     async def save(
         self,
-        fp: str | bytes | os.PathLike | io.BufferedIOBase,
+        fp: str | bytes | os.PathLike[str] | os.PathLike[bytes] | io.BufferedIOBase,
         *,
         seek_begin: bool = True,
     ) -> int:

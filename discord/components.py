@@ -999,9 +999,10 @@ class UnfurledMediaItem(AssetMixin):
             parsed = urlparse(self.url)
             return path.basename(parsed.path)
 
+    @override
     async def save(
         self,
-        fp: io.BufferedIOBase | PathLike,
+        fp: str | bytes | PathLike[str] | PathLike[bytes] | io.BufferedIOBase,
         *,
         seek_begin: bool = True,
     ) -> int:
@@ -1033,16 +1034,7 @@ class UnfurledMediaItem(AssetMixin):
         ValueError
             You attempted to download from a local ``attachment://`` URL.
         """
-        data = await self.read()
-
-        if isinstance(fp, io.BufferedIOBase):
-            written = fp.write(data)
-            if seek_begin:
-                fp.seek(0)
-            return written
-        else:
-            with open(fp, "wb") as f:
-                return f.write(data)
+        return await super().save(fp, seek_begin=seek_begin)
 
     async def read(self) -> bytes:
         """|coro|
