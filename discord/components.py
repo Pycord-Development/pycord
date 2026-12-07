@@ -1028,7 +1028,6 @@ class Thumbnail(Component):
         The size and scaling behavior of the thumbnail. Defaults to :attr:`~discord.ThumbnailSize.large_responsive`.
 
         .. versionadded:: 2.9
-
     """
 
     __slots__: tuple[str, ...] = (
