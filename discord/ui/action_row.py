@@ -28,6 +28,8 @@ from collections.abc import Iterator, Sequence
 from functools import partial
 from typing import TYPE_CHECKING, Any, ClassVar, Literal, TypeVar, overload
 
+from typing_extensions import override
+
 from ..components import ActionRow as ActionRowComponent
 from ..components import SelectDefaultValue, SelectOption
 from ..enums import ButtonStyle, ChannelType, ComponentType
@@ -113,6 +115,7 @@ class ActionRow(ViewItem[V]):
         for i in items:
             self.add_item(i)
 
+    @override
     def __len__(self) -> int:
         return len(self.children) + 1
 

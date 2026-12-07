@@ -1209,6 +1209,7 @@ class MediaGalleryItem:
         self.description: str | None = description
         self.spoiler: bool = spoiler
 
+    @override
     def __repr__(self) -> str:
         return f"<MediaGalleryItem url={self.url!r} spoiler={self.spoiler!r}>"
 
