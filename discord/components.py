@@ -1898,6 +1898,7 @@ class ColourPicker(Component):
         self.required: bool = data.get("required", True)
         self.default: Colour | None = data.get("default", None)
 
+    @override
     def to_dict(self) -> ColourPickerComponentPayload:
         payload: ColourPickerComponentPayload = {
             "type": 28,
