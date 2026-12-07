@@ -39,6 +39,7 @@ ComponentType = Literal[
 ButtonStyle = Literal[1, 2, 3, 4, 5, 6]
 InputTextStyle = Literal[1, 2]
 SeparatorSpacingSize = Literal[1, 2]
+ThumbnailSize = Literal[0, 1, 2, 3, 4]
 SelectDefaultValueType = Literal["channel", "role", "user"]
 
 
@@ -127,6 +128,7 @@ class ThumbnailComponent(BaseComponent):
     media: UnfurledMediaItem
     description: NotRequired[str]
     spoiler: NotRequired[bool]
+    size: NotRequired[ThumbnailSize]
 
 
 class MediaGalleryItem(TypedDict):
