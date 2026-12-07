@@ -100,6 +100,8 @@ __all__ = (
     "CheckboxGroup",
     "CheckboxGroupOption",
     "Checkbox",
+    "ColourPicker",
+    "ColorPicker",
 )
 
 C = TypeVar("C", bound="Component")
