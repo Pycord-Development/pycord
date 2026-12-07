@@ -25,8 +25,8 @@ DEALINGS IN THE SOFTWARE.
 from __future__ import annotations
 
 import os
-from typing import TYPE_CHECKING
 from types import NoneType
+from typing import TYPE_CHECKING
 
 from ..colour import Colour
 from ..components import ColourPicker as ColourPickerComponent
@@ -138,7 +138,9 @@ class ColourPicker(ModalItem):
     @default.setter
     def default(self, value: Colour | None):
         if not isinstance(value, (Colour, NoneType)):
-            raise TypeError(f"default must be Colour or NoneType, not {value.__class__.__name__}")
+            raise TypeError(
+                f"default must be Colour or NoneType, not {value.__class__.__name__}"
+            )
         self.underlying.default = value
 
     @property
@@ -153,7 +155,6 @@ class ColourPicker(ModalItem):
         self._value = data.get("value", None)
         if self._value is not None:
             self._value = Colour(self._value)
-        
 
     def refresh_from_modal(
         self, interaction: Interaction, data: ColourPickerComponentPayload
