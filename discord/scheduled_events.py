@@ -266,12 +266,12 @@ class ScheduledEvent(Hashable):
         self.name: str = data.get("name")
         self.description: str | None = data.get("description", None)
         self._image: str | None = data.get("image", None)
-        self.scheduled_start_time: datetime.datetime = datetime.datetime.fromisoformat(
+        self.scheduled_start_time: datetime.datetime = utils.parse_time(
             data.get("scheduled_start_time")
         )
-        if scheduled_end_time := data.get("scheduled_end_time", None):
-            scheduled_end_time = datetime.datetime.fromisoformat(scheduled_end_time)
-        self.scheduled_end_time: datetime.datetime | None = scheduled_end_time
+        self.scheduled_end_time: datetime.datetime | None = utils.parse_time(
+            data.get("scheduled_end_time", None)
+        )
         self.status: ScheduledEventStatus = try_enum(
             ScheduledEventStatus, data.get("status")
         )
