@@ -27,6 +27,7 @@ from __future__ import annotations
 from collections.abc import Iterator, Sequence
 from typing import TYPE_CHECKING, Literal, TypeVar, overload
 
+from ..colour import Colour
 from ..components import (
     CheckboxGroupOption,
 )
@@ -35,7 +36,6 @@ from ..components import RadioGroupOption, SelectDefaultValue, SelectOption
 from ..enums import ChannelType, ComponentType, FileType, InputTextStyle
 from .checkbox import Checkbox
 from .checkbox_group import CheckboxGroup
-from ..colour import Colour
 from .colour_picker import ColourPicker
 from .file_upload import FileUpload
 from .input_text import InputText
@@ -542,7 +542,7 @@ class Label(ModalItem[M]):
         )
 
         return self.set_item(picker)
-    
+
     set_color_picker = set_colour_picker
 
     @property
