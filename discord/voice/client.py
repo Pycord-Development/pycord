@@ -135,9 +135,7 @@ class VoiceClient(VoiceProtocol["Client"]):
         if not future.done():
             future.set_result(result)
 
-    supported_modes: tuple[SupportedModes, ...] = (
-        "aead_xchacha20_poly1305_rtpsize",
-    )
+    supported_modes: tuple[SupportedModes, ...] = ("aead_xchacha20_poly1305_rtpsize",)
 
     @property
     def guild(self) -> Guild:
