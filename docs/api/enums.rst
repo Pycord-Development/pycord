@@ -2714,3 +2714,30 @@ of :class:`enum.Enum`.
     .. attribute:: audio
 
         Allow audio files. This includes ``.mp3``, ``.m4a``, ``.wav``, ``.ogg``, ``.opus``, and ``.flac`` file extensions.
+
+
+.. class:: ThumbnailSize
+
+    Represents the size and scaling of a thumbnail component.
+
+    .. versionadded:: 2.9
+
+    .. attribute:: large_responsive
+
+        A large thumbnail that reduces its size if necessary.
+
+    .. attribute:: large
+
+        A large thumbnail.
+
+    .. attribute:: medium_responsive
+
+        A medium thumbnail that increases its size if possible.
+
+    .. attribute:: medium
+
+        A medium thumbnail.
+
+    .. attribute:: small
+
+        A small thumbnail.

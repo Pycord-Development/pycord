@@ -30,7 +30,7 @@ from typing import TYPE_CHECKING, ClassVar, TypeVar
 
 from ..components import Section as SectionComponent
 from ..components import _component_factory
-from ..enums import ComponentType
+from ..enums import ComponentType, ThumbnailSize
 from ..utils import find, get
 from .button import Button
 from .item import ItemCallbackType, ViewItem
@@ -262,6 +262,7 @@ class Section(ViewItem[V]):
         *,
         description: str | None = None,
         spoiler: bool = False,
+        size: ThumbnailSize = ThumbnailSize.large_responsive,
         id: int | None = None,
     ) -> Self:
         """Sets a :class:`Thumbnail` with the provided URL as the section's :attr:`accessory`.
@@ -278,7 +279,7 @@ class Section(ViewItem[V]):
             The thumbnail's ID.
         """
 
-        thumbnail = Thumbnail(url, description=description, spoiler=spoiler, id=id)
+        thumbnail = Thumbnail(url, description=description, spoiler=spoiler, size=size, id=id)
 
         return self.set_accessory(thumbnail)
 

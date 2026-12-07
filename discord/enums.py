@@ -104,6 +104,7 @@ __all__ = (
     "InviteTargetUsersJobStatusCode",
     "FileType",
     "SharedClientThemeBaseType",
+    "ThumbnailSize",
 )
 
 
@@ -1291,6 +1292,18 @@ class FileType(Enum):
     def __str__(self):
         return self.value
 
+    
+class ThumbnailSize(Enum):
+    """A thumbnail component's size and text-wrapping."""
+    
+    large_responsive = 0
+    large = 1
+    medium_responsive = 2
+    medium = 3
+    small = 4
+
+    def __int__(self):
+        return self.value
 
 T = TypeVar("T")
 
