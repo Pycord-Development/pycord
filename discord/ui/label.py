@@ -35,6 +35,8 @@ from ..components import RadioGroupOption, SelectDefaultValue, SelectOption
 from ..enums import ChannelType, ComponentType, FileType, InputTextStyle
 from .checkbox import Checkbox
 from .checkbox_group import CheckboxGroup
+from ..colour import Colour
+from .colour_picker import ColourPicker
 from .file_upload import FileUpload
 from .input_text import InputText
 from .item import ModalItem
@@ -66,6 +68,7 @@ class Label(ModalItem[M]):
     - :class:`discord.ui.RadioGroup`
     - :class:`discord.ui.CheckboxGroup`
     - :class:`discord.ui.Checkbox`
+    - :class:`discord.ui.ColourPicker`
 
     .. versionadded:: 2.7
 
@@ -505,6 +508,42 @@ class Label(ModalItem[M]):
         )
 
         return self.set_item(checkbox)
+
+    def set_colour_picker(
+        self,
+        *,
+        custom_id: str | None = None,
+        default: Colour | None = None,
+        required: bool | None = True,
+        id: int | None = None,
+    ) -> Self:
+        """Set this label's item to a colour picker.
+
+        To set a pre-existing :class:`ColourPicker`, use the
+        :meth:`set_item` method, instead.
+
+        Parameters
+        ----------
+        custom_id: :class:`str` | :obj:`None`
+            The custom ID of the colour picker that gets received during an interaction.
+        default: :class:`Colour` | :obj:`None`
+            The default colour to display, if applicable.
+        required: :class:`bool`
+            Whether the colour picker requires a selection or not. Defaults to ``True``.
+        id: :class:`int` | :obj:`None`
+            The colour picker's ID.
+        """
+
+        picker = ColourPicker(
+            custom_id=custom_id,
+            default=default,
+            required=required,
+            id=id,
+        )
+
+        return self.set_item(picker)
+    
+    set_color_picker = set_colour_picker
 
     @property
     def label(self) -> str:
