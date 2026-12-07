@@ -54,7 +54,6 @@ if TYPE_CHECKING:
     DecryptRTP = Callable[[RTPPacket], bytes]
     DecryptRTCP = Callable[[bytes], bytes]
     SpeakingEvent = Literal["member_speaking_start", "member_speaking_stop"]
-    EncryptionBox = nacl.secret.SecretBox | nacl.secret.Aead
 
 Ts = TypeVarTuple("Ts")
 
@@ -310,9 +309,6 @@ class AudioReader(Generic[Unpack[Ts]]):
 class PacketDecryptor:
     supported_modes: list[SupportedModes] = [
         "aead_xchacha20_poly1305_rtpsize",
-        "xsalsa20_poly1305",
-        "xsalsa20_poly1305_lite",
-        "xsalsa20_poly1305_suffix",
     ]
 
     def __init__(
@@ -327,13 +323,10 @@ class PacketDecryptor:
         except AttributeError as exc:
             raise NotImplementedError(mode) from exc
 
-        self.box: EncryptionBox = self._make_box(secret_key)
+        self.box: nacl.secret.Aead = self._make_box(secret_key)
 
-    def _make_box(self, secret_key: bytes) -> EncryptionBox:
-        if self.mode.startswith("aead"):
-            return nacl.secret.Aead(secret_key)
-        else:
-            return nacl.secret.SecretBox(secret_key)
+    def _make_box(self, secret_key: bytes) -> nacl.secret.Aead:
+        return nacl.secret.Aead(secret_key)
 
     def decrypt_rtp(self, packet: RTPPacket) -> bytes:
         state = self.client._connection
@@ -396,62 +389,6 @@ class PacketDecryptor:
     def update_secret_key(self, secret_key: bytes) -> None:
         self.box = self._make_box(secret_key)
 
-    def _decrypt_rtp_xsalsa20_poly1305(self, packet: RTPPacket) -> bytes:
-        nonce = bytearray(24)
-        nonce[:12] = packet.header
-        result = self.box.decrypt(bytes(packet.data), bytes(nonce))
-
-        if packet.extended:
-            offset = packet.update_extended_header(result)
-            result = result[offset:]
-
-        return packet.strip_padding(result)
-
-    def _decrypt_rtcp_xsalsa20_poly1305(self, data: bytes) -> bytes:
-        nonce = bytearray(24)
-        nonce[:8] = data[:8]
-        result = self.box.decrypt(data[8:], bytes(nonce))
-
-        return data[:8] + result
-
-    def _decrypt_rtp_xsalsa20_poly1305_suffix(self, packet: RTPPacket) -> bytes:
-        nonce = packet.data[-24:]
-        voice_data = packet.data[:-24]
-        result = self.box.decrypt(bytes(voice_data), bytes(nonce))
-
-        if packet.extended:
-            offset = packet.update_extended_header(result)
-            result = result[offset:]
-
-        return packet.strip_padding(result)
-
-    def _decrypt_rtcp_xsalsa20_poly1305_suffix(self, data: bytes) -> bytes:
-        nonce = data[-24:]
-        header = data[:8]
-        result = self.box.decrypt(data[8:-24], nonce)
-
-        return header + result
-
-    def _decrypt_rtp_xsalsa20_poly1305_lite(self, packet: RTPPacket) -> bytes:
-        nonce = bytearray(24)
-        nonce[:4] = packet.data[-4:]
-        voice_data = packet.data[:-4]
-        result = self.box.decrypt(bytes(voice_data), bytes(nonce))
-
-        if packet.extended:
-            offset = packet.update_extended_header(result)
-            result = result[offset:]
-
-        return packet.strip_padding(result)
-
-    def _decrypt_rtcp_xsalsa20_poly1305_lite(self, data: bytes) -> bytes:
-        nonce = bytearray(24)
-        nonce[:4] = data[-4:]
-        header = data[:8]
-        result = self.box.decrypt(data[8:-4], bytes(nonce))
-
-        return header + result
-
     def _decrypt_rtp_aead_xchacha20_poly1305_rtpsize(self, packet: RTPPacket) -> bytes:
         _log.debug(
             "Decrypting RTP AEAD XChaCha20 Poly1305 RTPSize, has decrypted data?: %s",
@@ -459,8 +396,6 @@ class PacketDecryptor:
         )
         packet.adjust_rtpsize()
         nonce = packet.nonce + b"\x00" * 20
-
-        assert isinstance(self.box, nacl.secret.Aead)
 
         try:
             result = self.box.decrypt(
@@ -484,7 +419,6 @@ class PacketDecryptor:
         nonce[:4] = data[-4:]
         header = data[:8]
 
-        assert isinstance(self.box, nacl.secret.Aead)
         result = self.box.decrypt(data[8:-4], bytes(header), bytes(nonce))
 
         return header + result

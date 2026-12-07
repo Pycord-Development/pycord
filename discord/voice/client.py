@@ -34,7 +34,6 @@ from collections.abc import Callable, Coroutine
 from typing import TYPE_CHECKING, Any, Literal, cast, overload
 
 import nacl.secret
-import nacl.utils
 from typing_extensions import Unpack
 
 from discord import opus
@@ -138,9 +137,6 @@ class VoiceClient(VoiceProtocol["Client"]):
 
     supported_modes: tuple[SupportedModes, ...] = (
         "aead_xchacha20_poly1305_rtpsize",
-        "xsalsa20_poly1305_lite",
-        "xsalsa20_poly1305_suffix",
-        "xsalsa20_poly1305",
     )
 
     @property
@@ -433,28 +429,6 @@ class VoiceClient(VoiceProtocol["Client"]):
     # encryption methods
     # nacl is guaranteed to be available: discord.voice raises
     # MissingVoiceDependenciesError on import if it's missing
-
-    def _encrypt_xsalsa20_poly1305(self, header: bytes, data: Any) -> bytes:
-        # deprecated
-        box = nacl.secret.SecretBox(bytes(self.secret_key))
-        nonce = bytearray(24)
-        nonce[:12] = header
-        return header + box.encrypt(bytes(data), bytes(nonce)).ciphertext
-
-    def _encrypt_xsalsa20_poly1305_suffix(self, header: bytes, data: Any) -> bytes:
-        # deprecated
-        box = nacl.secret.SecretBox(bytes(self.secret_key))
-        nonce = nacl.utils.random(nacl.secret.SecretBox.NONCE_SIZE)
-        return header + box.encrypt(bytes(data), nonce).ciphertext + nonce
-
-    def _encrypt_xsalsa20_poly1305_lite(self, header: bytes, data: Any) -> bytes:
-        # deprecated
-        box = nacl.secret.SecretBox(bytes(self.secret_key))
-        nonce = bytearray(24)
-        nonce[:4] = struct.pack(">I", self._incr_nonce)
-        self.checked_add("_incr_nonce", 1, 4294967295)
-
-        return header + box.encrypt(bytes(data), bytes(nonce)).ciphertext + nonce[:4]
 
     def _encrypt_aead_xchacha20_poly1305_rtpsize(
         self, header: bytes, data: Any
