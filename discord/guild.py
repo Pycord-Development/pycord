@@ -4595,7 +4595,7 @@ class Guild(Hashable):
         scheduled_end_time: datetime.datetime = MISSING,
         entity_type: ScheduledEventEntityType = MISSING,
         entity_metadata: ScheduledEventEntityMetadata | None = MISSING,
-        channel_id: int | VoiceChannel | StageChannel = MISSING,
+        channel: VoiceChannel | StageChannel | Object = MISSING,
         privacy_level: ScheduledEventPrivacyLevel = MISSING,
         reason: str | None = None,
         image: bytes = MISSING,
@@ -4613,7 +4613,7 @@ class Guild(Hashable):
         ) = MISSING,
         entity_type: ScheduledEventEntityType = MISSING,
         entity_metadata: ScheduledEventEntityMetadata | None = MISSING,
-        channel_id: int | VoiceChannel | StageChannel = MISSING,
+        channel: VoiceChannel | StageChannel | Object = MISSING,
         privacy_level: ScheduledEventPrivacyLevel = MISSING,
         reason: str | None = None,
         image: bytes = MISSING,
@@ -4624,7 +4624,7 @@ class Guild(Hashable):
         Creates a scheduled event.
 
         For EXTERNAL events, ``entity_metadata`` with a location and ``end_time`` are required.
-        For STAGE_INSTANCE or VOICE events, ``channel_id`` is required.
+        For STAGE_INSTANCE or VOICE events, ``channel`` is required.
 
         Parameters
         ----------
@@ -4639,11 +4639,11 @@ class Guild(Hashable):
             Required for EXTERNAL events.
         entity_type: :class:`ScheduledEventEntityType`
             The type of scheduled event (STAGE_INSTANCE, VOICE, or EXTERNAL).
-        entity_metadata: Optional[:class:`ScheduledEventEntityMetadata`]
+        entity_metadata: :class:`ScheduledEventEntityMetadata` | :obj:`None`
             The entity metadata (required for EXTERNAL events with a location).
-        channel_id: Optional[Union[:class:`int`, :class:`VoiceChannel`, :class:`StageChannel`]]
-            The channel ID for STAGE_INSTANCE or VOICE events.
-            Can be a channel object or a snowflake ID.
+        channel: :class:`VoiceChannel` | :class:`StageChannel` | :class:`Object`
+            The channel to host STAGE_INSTANCE or VOICE events in.
+            Use :class:`Object` if you only have the channel's ID.
         privacy_level: :class:`ScheduledEventPrivacyLevel`
             The privacy level of the event. Currently, the only possible value
             is :attr:`ScheduledEventPrivacyLevel.guild_only`, which is default.
@@ -4696,7 +4696,7 @@ class Guild(Hashable):
                 if location.type == ScheduledEventEntityType.external:
                     entity_metadata = ScheduledEventEntityMetadata(str(location))
                 else:
-                    channel_id = location.value.id
+                    channel = location.value
 
         if entity_type is MISSING:
             raise TypeError(
@@ -4709,9 +4709,6 @@ class Guild(Hashable):
             resolved_privacy_level = privacy_level
         else:
             resolved_privacy_level = ScheduledEventPrivacyLevel.guild_only
-
-        if channel_id is not MISSING and not isinstance(channel_id, int):
-            channel_id = channel_id.id
 
         payload: dict[str, str | int | None] = {
             "name": name,
@@ -4746,12 +4743,12 @@ class Guild(Hashable):
             payload["channel_id"] = None
             payload["entity_metadata"] = entity_metadata.to_payload()
         else:
-            if channel_id is MISSING:
+            if channel is MISSING:
                 raise ValidationError(
-                    "channel_id is required for stage_instance and voice events."
+                    "channel is required for stage_instance and voice events."
                 )
 
-            payload["channel_id"] = channel_id
+            payload["channel_id"] = channel.id
 
         data = await self._state.http.create_scheduled_event(
             guild_id=self.id, reason=reason, **payload
