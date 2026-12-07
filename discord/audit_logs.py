@@ -52,7 +52,7 @@ if TYPE_CHECKING:
     from .guild import Guild
     from .member import Member
     from .role import Role
-    from .scheduled_events import ScheduledEvent
+    from .scheduled_events import ScheduledEvent, ScheduledEventLocation
     from .stage_instance import StageInstance
     from .state import ConnectionState
     from .sticker import GuildSticker
@@ -364,28 +364,8 @@ class AuditLogChanges:
                     after = transformer(entry, after)
 
             if attr == "location":
-                from .scheduled_events import (
-                    ScheduledEventEntityMetadata,
-                    ScheduledEventLocation,
-                )
-
-                self.before.entity_metadata = None
-                self.after.entity_metadata = None
-                # backwards compat for .location
-                if isinstance(before, str):
-                    self.before.entity_metadata = ScheduledEventEntityMetadata(
-                        location=before
-                    )
-                    before = ScheduledEventLocation(
-                        state=state, value=before, _suppress_deprecation=True
-                    )
-                if isinstance(after, str):
-                    self.after.entity_metadata = ScheduledEventEntityMetadata(
-                        location=after
-                    )
-                    after = ScheduledEventLocation(
-                        state=state, value=after, _suppress_deprecation=True
-                    )
+                before = self._handle_location(self.before, before, state)
+                after = self._handle_location(self.after, after, state)
 
             setattr(self.before, attr, before)
             setattr(self.after, attr, after)
@@ -403,6 +383,38 @@ class AuditLogChanges:
 
     def __repr__(self) -> str:
         return f"<AuditLogChanges before={self.before!r} after={self.after!r}>"
+
+    def _handle_location(
+        self,
+        diff: AuditLogDiff,
+        value: object,
+        state: ConnectionState,
+    ) -> ScheduledEventLocation | None:
+        """Sets a scheduled event's entity metadata and backwards-compatible legacy location attribute.        """
+        from .scheduled_events import (
+            ScheduledEventEntityMetadata,
+            ScheduledEventLocation,
+        )
+
+        if isinstance(value, str):
+            diff.entity_metadata = ScheduledEventEntityMetadata(location=value)
+            return ScheduledEventLocation(
+                state=state, value=value, _suppress_deprecation=True
+            )
+
+        diff.entity_metadata = None
+        channel: abc.GuildChannel | Object | None = getattr(diff, "channel", None)
+        entity_type: enums.ScheduledEventLocationType | None = getattr(
+            diff, "entity_type", None
+        )
+        if channel is None or entity_type in (
+            None,
+            enums.ScheduledEventLocationType.external,
+        ):
+            return None
+        return ScheduledEventLocation(
+            state=state, value=channel.id, _suppress_deprecation=True
+        )
 
     def _handle_role(
         self,

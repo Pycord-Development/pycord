@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
-from discord.audit_logs import AuditLogChanges
+from discord.audit_logs import AuditLogChanges, AuditLogDiff
 from discord.enums import ScheduledEventLocationType, ScheduledEventStatus
 from discord.errors import ValidationError
 from discord.object import Object
@@ -245,6 +245,59 @@ def test_audit_log_external_to_channel() -> None:
     assert changes.before.entity_metadata.location == "Paris"
     assert changes.after.entity_metadata is None
     assert changes.after.location is None
+
+
+def _diff(
+    entity_type: ScheduledEventLocationType | None, channel: Object | None
+) -> AuditLogDiff:
+    diff = AuditLogDiff()
+    diff.entity_type = entity_type
+    diff.channel = channel
+    return diff
+
+
+@pytest.mark.parametrize(
+    "entity_type",
+    [ScheduledEventLocationType.voice, ScheduledEventLocationType.stage_instance],
+)
+def test_audit_log_location_falls_back_to_channel(
+    entity_type: ScheduledEventLocationType,
+) -> None:
+    diff = _diff(entity_type, Object(id=1100000000000000000))
+
+    location = _audit_changes([])._handle_location(
+        diff,
+        None,
+        None,
+    )
+
+    assert location is not None
+    assert isinstance(location.value, Object)
+    assert location.value.id == 1100000000000000000
+    assert diff.entity_metadata is None
+
+
+@pytest.mark.parametrize(
+    ("entity_type", "channel"),
+    [
+        (ScheduledEventLocationType.external, Object(id=1100000000000000000)),
+        (None, Object(id=1100000000000000000)),
+        (ScheduledEventLocationType.voice, None),
+    ],
+)
+def test_audit_log_location_without_fallback(
+    entity_type: ScheduledEventLocationType | None, channel: Object | None
+) -> None:
+    diff = _diff(entity_type, channel)
+
+    location = _audit_changes([])._handle_location(
+        diff,
+        None,
+        None,
+    )
+
+    assert location is None
+    assert diff.entity_metadata is None
 
 
 def test_audit_log_parsing_does_not_warn() -> None:
