@@ -2717,6 +2717,7 @@ of :class:`enum.Enum`.
 
 
 .. class:: ThumbnailSize
+    :canonical: discord.enums.ThumbnailSize
 
     Represents the size and scaling of a thumbnail component.
 
