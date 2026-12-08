@@ -442,29 +442,31 @@ class CollapsibleItem:
         self._add_component_from_item(item)
         return self
 
-    def remove_item(self, item: CollapsibleItemComponents | str | int) -> Self:
-        """Removes an item from the item. If an int or str is passed, it will remove by Item :attr:`id` or ``custom_id`` respectively.
+    def remove_item(self, item: ViewItem | str | int) -> Self:
+        """Removes a component from the item. If an int or str is passed, it will remove by Item :attr:`id` or ``custom_id`` respectively.
 
         Parameters
         ----------
-        group: :class:`discord.ui.MenuActionItem` | :class:`int` | :class:`str`
-            The item, ``id``, or item ``custom_id`` to remove from the overflow.
+        item: :class:`ViewItem` | :class:`int` | :class:`str`
+            The item, ``id``, or item ``custom_id`` to remove from the item.
         """
 
         if isinstance(item, (str, int)):
-            if (i := self.get_item(item)) is not None:
-                item = i
-            else:
-                return self
+            item = self.get_item(item)
         try:
-            self.components.remove(item)
+            if item.parent is self:
+                self.items.remove(item)
+                item.parent = None
+            else:
+                item.parent.remove_item(item)
         except ValueError:
             pass
         return self
 
-    def get_item(self, id: str | int) -> CollapsibleItemAllChildren | None:
-        """Get an item from this item. Roughly equivalent to `utils.get(group.components, ...)`.
+    def get_item(self, id: str | int) -> ViewItem | None:
+        """Get an item from this item. Roughly equivalent to `utils.get(item.components, ...)`.
         If an ``int`` is provided, the item will be retrieved by ``id``, otherwise by ``custom_id``.
+        This method will also search for nested items.
 
         Parameters
         ----------
@@ -473,15 +475,18 @@ class CollapsibleItem:
 
         Returns
         -------
-        :class:`discord.ui.MenuActionItem` | :obj:`None`
+        :class:`ViewItem` | :obj:`None`
             The item with the matching ``id`` or ``custom_id`` if it exists.
         """
         if not id:
             return None
-        return find(
-            lambda i: (i.id if isinstance(id, int) else i.custom_id) == id,
-            self.components,
-        )
+        attr = "id" if isinstance(id, int) else "custom_id"
+        child = find(lambda i: getattr(i, attr, None) == id, self.components)
+        if not child:
+            for i in self.components:
+                if hasattr(i, "get_item") and (child := i.get_item(id)):
+                    return child
+        return child
 
     def add_row(
         self,
