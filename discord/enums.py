@@ -234,7 +234,7 @@ VOICE_MEMBERS = (
 )
 
 
-class _VoiceRegionMeta(Enum.__class__):
+class _VoiceRegionMeta(_DiscordEnumMeta):
     # TODO: idfk???
     def _warn(self, label: str) -> None:
         warn_deprecated(
