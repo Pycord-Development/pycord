@@ -137,7 +137,7 @@ class StrEnum(str, DiscordEnum):
     """StrEnum implemenation of DiscordEnum"""
 
     @classmethod
-    def _missing_(cls, value):
+    def _missing_(cls, value) -> Self:
         unknown_value = str.__new__(cls, value)
         unknown_value._name_ = f"unknown_{value}"
         unknown_value._value_ = value
