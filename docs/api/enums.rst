@@ -2725,7 +2725,7 @@ of :class:`enum.Enum`.
 
     .. attribute:: large_responsive
 
-        A large thumbnail that reduces to :attr:`medium` or :attr:`small` if necessary.
+        A large thumbnail that reduces to :attr:`medium` if necessary.
 
     .. attribute:: large
 
