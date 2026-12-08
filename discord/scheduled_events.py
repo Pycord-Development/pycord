@@ -27,7 +27,7 @@ from __future__ import annotations
 import datetime
 from typing import TYPE_CHECKING, Any
 
-import typing_extensions
+from typing_extensions import deprecated
 
 from . import utils
 from .asset import Asset
@@ -144,7 +144,7 @@ class ScheduledEventEntityMetadata:
 
     Attributes
     ----------
-    location: Optional[:class:`str`]
+    location: :class:`str` | :obj:`None`
         The location of the event (1-100 characters). Only present for EXTERNAL events.
     """
 
@@ -224,9 +224,9 @@ class ScheduledEvent(Hashable):
         so there is no need to use this attribute.
     entity_type: :class:`ScheduledEventLocationType`
         The type of scheduled event (STAGE_INSTANCE, VOICE, or EXTERNAL).
-    entity_id: Optional[:class:`int`]
+    entity_id: :class:`int` | :obj:`None`
         The ID of an entity associated with the scheduled event.
-    entity_metadata: Optional[:class:`ScheduledEventEntityMetadata`]
+    entity_metadata: :class:`ScheduledEventEntityMetadata` | :obj:`None`
         Additional metadata for the scheduled event (e.g., location for EXTERNAL events).
     """
 
@@ -314,7 +314,7 @@ class ScheduledEvent(Hashable):
         )
 
     @property
-    @typing_extensions.deprecated(
+    @deprecated(
         "location is deprecated since 2.9 and will be removed in 3.0, consider using entity_metadata instead",
     )
     def location(self) -> ScheduledEventLocation | None:
@@ -337,7 +337,7 @@ class ScheduledEvent(Hashable):
         return utils.snowflake_time(self.id)
 
     @property
-    @typing_extensions.deprecated(
+    @deprecated(
         "subscriber_count is deprecated since 2.9 and will be removed in 3.0, consider using user_count instead",
     )
     def subscriber_count(self) -> int | None:
@@ -350,7 +350,7 @@ class ScheduledEvent(Hashable):
         return self.user_count
 
     @property
-    @typing_extensions.deprecated(
+    @deprecated(
         "interested is deprecated since 2.9 and will be removed in 3.0, consider using user_count instead",
     )
     def interested(self) -> int | None:
@@ -439,7 +439,7 @@ class ScheduledEvent(Hashable):
         entity_type: :class:`ScheduledEventLocationType`
             The type of scheduled event. When changing to EXTERNAL, you must also provide
             ``entity_metadata`` with a location and ``end_time``.
-        entity_metadata: Optional[:class:`ScheduledEventEntityMetadata`]
+        entity_metadata: :class:`ScheduledEventEntityMetadata` | :obj:`None`
             Additional metadata for the scheduled event.
             When set for EXTERNAL events, must contain a location.
             Will be silently discarded by Discord for non-EXTERNAL events.
@@ -687,7 +687,7 @@ class ScheduledEvent(Hashable):
             Retrieves users after this date or object. If a datetime is provided,
             it is recommended to use a UTC aware datetime. If the datetime is naive,
             it is assumed to be local time.
-        use_cache: Optional[:class:`bool`]
+        use_cache: :class:`bool`
             If ``True``, only use cached subscribers and skip API calls.
             This is useful when calling from an event handler where the
             event may have been deleted. Defaults to ``False``.
