@@ -592,7 +592,7 @@ class Guild(Hashable):
 
         self.name: str = guild.get("name")
         self.verification_level: VerificationLevel = (v := guild.get("verification_level")) and VerificationLevel(
-            v
+            guild.get("verification_level")
         )
         self.default_notifications: NotificationLevel = NotificationLevel(
             guild.get("default_message_notifications")

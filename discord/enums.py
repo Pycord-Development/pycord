@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import types
 from collections.abc import Callable
-from enum import Enum
+from enum import Enum, EnumMeta
 from typing import TYPE_CHECKING, Any, TypeVar, Union
 
 from .utils import warn_deprecated
@@ -106,7 +106,14 @@ __all__ = (
 )
 
 
-class DiscordEnum(Enum):
+class _DiscordEnumMeta(EnumMeta):
+    
+    def __call__(cls, *args: Any, **kwargs: Any) -> Any:
+        if args[0] is None:
+            return None
+        return super().__call__(*args, **kwargs)
+
+class DiscordEnum(Enum, metaclass=_DiscordEnumMeta):
     """Base Enum class for Discord Enums. If an unknown value is passed, an ``unknown_`` member will be created automatically."""
 
     @classmethod
