@@ -118,7 +118,7 @@ class DiscordEnum(Enum, metaclass=_DiscordEnumMeta):
     """Base Enum class for Discord Enums. If an unknown value is passed, an ``unknown_`` member will be created automatically."""
 
     @classmethod
-    def _missing_(cls, value):
+    def _missing_(cls, value) -> Self:
         unknown_value = object.__new__(cls)
         unknown_value._name_ = f"unknown_{value}"
         unknown_value._value_ = value
