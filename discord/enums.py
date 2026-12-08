@@ -209,6 +209,23 @@ class MessageType(IntEnum):
     poll_result = 46
 
 
+VOICE_MEMBERS = (
+    "brazil",
+    "hongkong",
+    "india",
+    "japan",
+    "rotterdam",
+    "singapore",
+    "south_korea",
+    "north_korea",
+    "southafrica",
+    "sydney",
+    "us_central",
+    "us_east",
+    "us_south",
+    "us_west",
+)
+
 class _VoiceRegionMeta(Enum.__class__):
     # TODO: idfk???
     def _warn(self, label: str) -> None:
@@ -221,7 +238,7 @@ class _VoiceRegionMeta(Enum.__class__):
         )
 
     def __getattribute__(cls, name: str) -> Any:
-        if name != "_warn":
+        if name in VOICE_MEMBERS:
             cls._warn(f"VoiceRegion.{name}")
         return super().__getattribute__(name)
 
