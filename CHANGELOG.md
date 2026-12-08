@@ -42,6 +42,9 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3284](https://github.com/Pycord-Development/pycord/pull/3284))
 - Added `Collapsible` and `CollapsibleItem`, as well as their `ui` counterparts and related methods.
   ([#3500](https://github.com/Pycord-Development/pycord/pull/3500))
+- Added support for Discord DAVE (Audio & Video E2EE) for voice-receive related features and
+  refactored the voice-reception system.
+  ([#3159](https://github.com/Pycord-Development/pycord/pull/3159))
 
 ### Changed
 
