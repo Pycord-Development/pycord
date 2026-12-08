@@ -107,11 +107,12 @@ __all__ = (
 
 
 class _DiscordEnumMeta(EnumMeta):
-    
+
     def __call__(cls, *args: Any, **kwargs: Any) -> Any:
         if args[0] is None:
             return None
         return super().__call__(*args, **kwargs)
+
 
 class DiscordEnum(Enum, metaclass=_DiscordEnumMeta):
     """Base Enum class for Discord Enums. If an unknown value is passed, an ``unknown_`` member will be created automatically."""
