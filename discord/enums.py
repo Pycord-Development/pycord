@@ -33,7 +33,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, Union
 from .utils import warn_deprecated
 
 if TYPE_CHECKING:
-    from typing_extensions import deprecated
+    from typing_extensions import deprecated, Self
 else:
 
     def deprecated(message: str) -> Callable[[T], T]:
