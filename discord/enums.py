@@ -148,7 +148,7 @@ class IntEnum(int, DiscordEnum):
     """IntEnum implemenation of DiscordEnum"""
 
     @classmethod
-    def _missing_(cls, value):
+    def _missing_(cls, value) -> Self:
         unknown_value = int.__new__(cls, value)
         unknown_value._name_ = f"unknown_{value}"
         unknown_value._value_ = value
