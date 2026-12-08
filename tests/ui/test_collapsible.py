@@ -30,9 +30,7 @@ from typing import ClassVar
 import pytest
 
 import discord
-from discord.types.components import (
-    CollapsibleComponent as CollapsibleComponentPayload,
-)
+from discord.types.components import CollapsibleComponent as CollapsibleComponentPayload
 from discord.ui import (
     ActionRow,
     Button,
@@ -45,20 +43,33 @@ from discord.ui import (
 )
 
 
-def make_text_displays(n: int = 0, start: int = 0) -> list[TextDisplay[DesignerView, DesignerModal]]:
+def make_text_displays(
+    n: int = 0, start: int = 0
+) -> list[TextDisplay[DesignerView, DesignerModal]]:
     return [TextDisplay(str(start + i)) for i in range(n)]
 
-def make_item(n: int = 1, label: str | None = None, description: str | None = None, expanded: bool = False, start: int = 0) -> CollapsibleItem:
+
+def make_item(
+    n: int = 1,
+    label: str | None = None,
+    description: str | None = None,
+    expanded: bool = False,
+    start: int = 0,
+) -> CollapsibleItem:
     return CollapsibleItem(
-        *make_text_displays(n, start=start), label=label, description=description, expanded=expanded,
+        *make_text_displays(n, start=start),
+        label=label,
+        description=description,
+        expanded=expanded,
     )
+
 
 class TestCollapsibleItem:
     def test_basic_construction(self):
         item = CollapsibleItem(
             *make_text_displays(3),
-            label="Hello", 
-            description="World!", 
+            label="Hello",
+            description="World!",
             expanded=True,
         )
         assert item.label == "Hello"
@@ -67,9 +78,7 @@ class TestCollapsibleItem:
         assert len(item.components) == 3
 
     def test_default_collapsed(self):
-        item = CollapsibleItem(
-            label="Hello", description="World!"
-        )
+        item = CollapsibleItem(label="Hello", description="World!")
         assert item.expanded is False
 
     def test_no_description(self):
@@ -170,7 +179,9 @@ class TestCollapsible:
                 label="Item 2",
             ),
         )
-        assert not any((hasattr(i, "disabled") and i.disabled) for i in collapsible.walk_items())
+        assert not any(
+            (hasattr(i, "disabled") and i.disabled) for i in collapsible.walk_items()
+        )
         collapsible.disable_all_items()
         assert all(
             (hasattr(i, "disabled") and i.disabled) for i in collapsible.walk_items()
@@ -199,7 +210,7 @@ class TestCollapsible:
                 label="Item 2",
             ),
         )
-        item: Button = collapsible.get_item("item_1") # type: ignore
+        item: Button = collapsible.get_item("item_1")  # type: ignore
         assert item is not None
         assert not any(
             (hasattr(i, "disabled") and i.disabled) for i in collapsible.walk_items()
@@ -231,7 +242,9 @@ class TestCollapsible:
         assert payload["type"] == discord.ComponentType.collapsible.value
         assert len(payload["items"]) == 2
         assert (
-            payload["items"][0]["label"]  # pyright: ignore[reportTypedDictNotRequiredAccess]
+            payload["items"][0][
+                "label"
+            ]  # pyright: ignore[reportTypedDictNotRequiredAccess]
             == "A"
         )
 
@@ -252,9 +265,9 @@ class TestDesignerViewIntegration:
                     CollapsibleItem(
                         Section(
                             *make_text_displays(3),
-                            accessory=Button(custom_id="press_me")
+                            accessory=Button(custom_id="press_me"),
                         ),
-                        label="Open Me!"
+                        label="Open Me!",
                     )
                 )
             )
