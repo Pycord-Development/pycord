@@ -28,7 +28,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import TYPE_CHECKING, Any, ClassVar, TypeVar, overload
 
-from typing_extensions import override
+from typing_extensions import deprecated, override
 
 from .asset import AssetMixin
 from .colour import Colour
@@ -44,7 +44,7 @@ from .enums import (
 )
 from .flags import AttachmentFlags
 from .partial_emoji import PartialEmoji, _EmojiTag
-from .utils import MISSING, find, get_slots
+from .utils import MISSING, find, get_slots, warn_deprecated
 
 if TYPE_CHECKING:
     from . import abc
@@ -847,15 +847,29 @@ class Section(Component):
 
     .. versionadded:: 2.7
 
+    .. versionchanged:: 2.9
+
+        :attr:`Section.accessory` has been deprecated in favor of :attr:`Section.leading_accessory`.
+
     Attributes
     ----------
     components: List[:class:`Component`]
         The components contained in this section. Currently supports :class:`TextDisplay`.
-    accessory: :class:`Component` | :obj:`None`
-        The accessory attached to this Section. Currently supports :class:`Button` and :class:`Thumbnail`.
+    leading_accessory: :class:`Component` | :obj:`None`
+        The leading accessory attached to this Section. Currently supports :class:`Thumbnail`.
+
+        .. versionadded:: 2.9
+    trailing_accessory: :class:`Component` | :obj:`None`
+        The trailing accessory attached to this Section. Currently supports :class:`Thumbnail` and :class:`Button`.
+
+        .. versionadded:: 2.9
     """
 
-    __slots__: tuple[str, ...] = ("components", "accessory")
+    __slots__: tuple[str, ...] = (
+        "components",
+        "leading_accessory",
+        "trailing_accessory",
+    )
 
     __repr_info__: ClassVar[tuple[str, ...]] = ("components", "accessory")
     versions: tuple[int, ...] = (2,)
@@ -866,24 +880,54 @@ class Section(Component):
         self.components: list[Component] = [
             _component_factory(d, state=state) for d in data.get("components", [])
         ]
-        self.accessory: Component | None = None
-        if _accessory := data.get("accessory"):
-            self.accessory = _component_factory(_accessory, state=state)
+        self.leading_accessory: Component | None = None
+        self.trailing_accessory: Component | None = None
+        if leading_accessory := data.get("leading_accessory"):
+            self.leading_accessory = _component_factory(leading_accessory, state=state)
+        if trailing_accessory := data.get("trailing_accessory"):
+            self.trailing_accessory = _component_factory(
+                trailing_accessory, state=state
+            )
+        if not (self.leading_accessory or self.trailing_accessory) and (
+            accessory := data.get("accessory")
+        ):
+            # fallback in case something is broken
+            self.trailing_accessory = _component_factory(accessory, state=state)
+
+    @property
+    @deprecated(
+        "Section.accessory is deprecated since version 2.9 and will be removed in version 3.0. Consider using Section.trailing_accessory instead."
+    )
+    def accessory(self) -> Component | None:
+        warn_deprecated("accessory", "trailing_accessory", "2.9", "3.0")
+        return self.trailing_accessory
+
+    @accessory.setter
+    @deprecated(
+        "Section.accessory is deprecated since version 2.9 and will be removed in version 3.0. Consider using Section.trailing_accessory instead."
+    )
+    def accessory(self, value: Component | None) -> None:
+        warn_deprecated("accessory", "trailing_accessory", "2.9", "3.0")
+        self.trailing_accessory = value
 
     def to_dict(self) -> SectionComponentPayload:
         payload = {
-            "type": int(self.type),
+            "type": self.type.value,
             "id": self.id,
             "components": [c.to_dict() for c in self.components],
         }
-        if self.accessory:
-            payload["accessory"] = self.accessory.to_dict()
+        if self.leading_accessory:
+            payload["leading_accessory"] = self.leading_accessory.to_dict()
+        if self.trailing_accessory:
+            payload["trailing_accessory"] = self.trailing_accessory.to_dict()
         return payload
 
     def walk_components(self) -> Iterator[Component]:
         yield from self.components
-        if self.accessory:
-            yield self.accessory
+        if self.leading_accessory:
+            yield self.leading_accessory
+        if self.trailing_accessory:
+            yield self.trailing_accessory
 
     def get_component(self, id: str | int) -> Component | None:
         """Get a component from this section. Roughly equivalent to `utils.get(section.walk_components(), ...)`.
@@ -902,8 +946,12 @@ class Section(Component):
         if not id:
             return None
         attr = "id" if isinstance(id, int) else "custom_id"
-        if self.accessory and id == getattr(self.accessory, attr, None):
-            return self.accessory
+        if self.leading_accessory and id == getattr(self.leading_accessory, attr, None):
+            return self.leading_accessory
+        if self.trailing_accessory and id == getattr(
+            self.trailing_accessory, attr, None
+        ):
+            return self.trailing_accessory
         component = find(lambda i: getattr(i, attr, None) == id, self.components)
         return component
 

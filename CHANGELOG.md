@@ -43,6 +43,8 @@ These changes are available on the `master` branch, but have not yet been releas
 - Added support for Discord DAVE (Audio & Video E2EE) for voice-receive related features and
   refactored the voice-reception system.
   ([#3159](https://github.com/Pycord-Development/pycord/pull/3159))
+- Added `Section.leading_accessory` and `Section.trailing_accessory`, as well as respective UI
+  methods/attributes. ([#3514](https://github.com/Pycord-Development/pycord/pull/3514))
 
 ### Changed
 
@@ -102,6 +104,8 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3313](https://github.com/Pycord-Development/pycord/pull/3313))
 - Deprecated the `VoiceRegion` enum in favor of `Guild.fetch_voice_regions()`.
   ([#3347](https://github.com/Pycord-Development/pycord/pull/3347))
+- Deprecated `Section.accessory` and related UI methods/attributes in favor of `trailing_accessory`.
+  ([#3514](https://github.com/Pycord-Development/pycord/pull/3514))
 
 ### Removed
 
