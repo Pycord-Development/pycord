@@ -52,7 +52,7 @@ if TYPE_CHECKING:
     from .guild import Guild
     from .member import Member
     from .role import Role
-    from .scheduled_events import ScheduledEvent
+    from .scheduled_events import ScheduledEvent, ScheduledEventLocation
     from .stage_instance import StageInstance
     from .state import ConnectionState
     from .sticker import GuildSticker
@@ -278,10 +278,7 @@ class AuditLogChanges:
         "format_type": (None, _enum_transformer(enums.StickerFormatType)),
         "type": (None, _transform_type),
         "status": (None, _enum_transformer(enums.ScheduledEventStatus)),
-        "entity_type": (
-            "location_type",
-            _enum_transformer(enums.ScheduledEventLocationType),
-        ),
+        "entity_type": (None, _enum_transformer(enums.ScheduledEventLocationType)),
         "command_id": ("command_id", _transform_snowflake),
         "image_hash": ("image", _transform_scheduled_event_image),
         "trigger_type": (None, _enum_transformer(enums.AutoModTriggerType)),
@@ -319,7 +316,11 @@ class AuditLogChanges:
                 "$add_allow_list",
             ]:
                 self._handle_trigger_metadata(
-                    self.before, self.after, entry, elem["new_value"], attr  # type: ignore
+                    self.before,
+                    self.after,
+                    entry,
+                    elem["new_value"],
+                    attr,  # type: ignore
                 )
                 continue
             if attr in [
@@ -328,7 +329,11 @@ class AuditLogChanges:
                 "$remove_allow_list",
             ]:
                 self._handle_trigger_metadata(
-                    self.after, self.before, entry, elem["new_value"], attr  # type: ignore
+                    self.after,
+                    self.before,
+                    entry,
+                    elem["new_value"],
+                    attr,  # type: ignore
                 )
                 continue
 
@@ -350,21 +355,6 @@ class AuditLogChanges:
                 if transformer:
                     before = transformer(entry, before)
 
-            if attr == "location" and hasattr(self.before, "location_type"):
-                from .scheduled_events import ScheduledEventLocation
-
-                if (
-                    self.before.location_type
-                    is enums.ScheduledEventLocationType.external
-                ):
-                    before = ScheduledEventLocation(state=state, value=before)
-                elif hasattr(self.before, "channel"):
-                    before = ScheduledEventLocation(
-                        state=state, value=self.before.channel
-                    )
-
-            setattr(self.before, attr, before)
-
             try:
                 after = elem["new_value"]
             except KeyError:
@@ -373,22 +363,17 @@ class AuditLogChanges:
                 if transformer:
                     after = transformer(entry, after)
 
-            if attr == "location" and hasattr(self.after, "location_type"):
-                from .scheduled_events import ScheduledEventLocation
+            if attr == "location":
+                before = self._handle_location(self.before, before, state)
+                after = self._handle_location(self.after, after, state)
 
-                if (
-                    self.after.location_type
-                    is enums.ScheduledEventLocationType.external
-                ):
-                    after = ScheduledEventLocation(state=state, value=after)
-                elif hasattr(self.after, "channel"):
-                    after = ScheduledEventLocation(
-                        state=state, value=self.after.channel
-                    )
-
+            setattr(self.before, attr, before)
             setattr(self.after, attr, after)
 
         # add an alias
+        if hasattr(self.after, "entity_type"):
+            self.after.location_type = self.after.entity_type
+            self.before.location_type = self.before.entity_type
         if hasattr(self.after, "colour"):
             self.after.color = self.after.colour
             self.before.color = self.before.colour
@@ -398,6 +383,38 @@ class AuditLogChanges:
 
     def __repr__(self) -> str:
         return f"<AuditLogChanges before={self.before!r} after={self.after!r}>"
+
+    def _handle_location(
+        self,
+        diff: AuditLogDiff,
+        value: object,
+        state: ConnectionState,
+    ) -> ScheduledEventLocation | None:
+        """Sets a scheduled event's entity metadata and backwards-compatible legacy location attribute."""
+        from .scheduled_events import (
+            ScheduledEventEntityMetadata,
+            ScheduledEventLocation,
+        )
+
+        if isinstance(value, str):
+            diff.entity_metadata = ScheduledEventEntityMetadata(location=value)
+            return ScheduledEventLocation(
+                state=state, value=value, _suppress_deprecation=True
+            )
+
+        diff.entity_metadata = None
+        channel: abc.GuildChannel | Object | None = getattr(diff, "channel", None)
+        entity_type: enums.ScheduledEventLocationType | None = getattr(
+            diff, "entity_type", None
+        )
+        if channel is None or entity_type in (
+            None,
+            enums.ScheduledEventLocationType.external,
+        ):
+            return None
+        return ScheduledEventLocation(
+            state=state, value=channel.id, _suppress_deprecation=True
+        )
 
     def _handle_role(
         self,
@@ -692,7 +709,12 @@ class AuditLogEntry(Hashable):
             "uses": changeset.uses,
         }
 
-        obj = Invite(state=self._state, data=fake_payload, guild=self.guild, channel=changeset.channel)  # type: ignore
+        obj = Invite(
+            state=self._state,
+            data=fake_payload,
+            guild=self.guild,
+            channel=changeset.channel,
+        )  # type: ignore
         try:
             obj.inviter = changeset.inviter
         except AttributeError:

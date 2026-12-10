@@ -27,6 +27,8 @@ from __future__ import annotations
 import datetime
 from typing import TYPE_CHECKING, Any
 
+from typing_extensions import deprecated
+
 from . import utils
 from .asset import Asset
 from .enums import (
@@ -44,16 +46,17 @@ from .utils import warn_deprecated
 __all__ = (
     "ScheduledEvent",
     "ScheduledEventLocation",
+    "ScheduledEventEntityMetadata",
 )
 
 if TYPE_CHECKING:
     from .abc import Snowflake
+    from .channel import StageChannel, VoiceChannel
     from .guild import Guild
-    from .iterators import AsyncIterator
     from .member import Member
     from .state import ConnectionState
-    from .types.channel import StageChannel, VoiceChannel
     from .types.scheduled_events import ScheduledEvent as ScheduledEventPayload
+
 
 MISSING = utils.MISSING
 
@@ -70,6 +73,9 @@ class ScheduledEventLocation:
     | :class:`VoiceChannel`  | :attr:`ScheduledEventLocationType.voice`          |
     | :class:`str`           | :attr:`ScheduledEventLocationType.external`       |
     +------------------------+---------------------------------------------------+
+
+    .. deprecated:: 2.9
+        Use :class:`ScheduledEventEntityMetadata` instead.
 
     .. versionadded:: 2.0
 
@@ -89,13 +95,24 @@ class ScheduledEventLocation:
     def __init__(
         self,
         *,
-        state: ConnectionState,
-        value: str | int | StageChannel | VoiceChannel,
-    ):
-        self._state = state
-        self.value: str | StageChannel | VoiceChannel | Object
-        if isinstance(value, int):
-            self.value = self._state.get_channel(id=int(value)) or Object(id=int(value))
+        state: ConnectionState | None = None,
+        value: str | int | StageChannel | VoiceChannel | None = None,
+        _suppress_deprecation: bool = False,
+    ) -> None:
+        if not _suppress_deprecation:
+            warn_deprecated(
+                "ScheduledEventLocation", "ScheduledEventEntityMetadata", "2.9"
+            )
+        self._state: ConnectionState | None = state
+        self.value: str | StageChannel | VoiceChannel | Object | None
+        if value is None:
+            self.value = None
+        elif isinstance(value, int):
+            self.value = (
+                self._state.get_channel(id=int(value)) or Object(id=int(value))
+                if self._state
+                else Object(id=int(value))
+            )
         else:
             self.value = value
 
@@ -103,16 +120,57 @@ class ScheduledEventLocation:
         return f"<ScheduledEventLocation value={self.value!r} type={self.type}>"
 
     def __str__(self) -> str:
-        return str(self.value)
+        return str(self.value) if self.value else ""
 
     @property
     def type(self) -> ScheduledEventLocationType:
+        """The type of location."""
         if isinstance(self.value, str):
             return ScheduledEventLocationType.external
         elif self.value.__class__.__name__ == "StageChannel":
             return ScheduledEventLocationType.stage_instance
         elif self.value.__class__.__name__ == "VoiceChannel":
             return ScheduledEventLocationType.voice
+        return ScheduledEventLocationType.voice
+
+
+class ScheduledEventEntityMetadata:
+    """Represents a scheduled event's entity metadata.
+
+    This contains additional metadata for the scheduled event, particularly
+    for external events which require a location string.
+
+    .. versionadded:: 2.9
+
+    Attributes
+    ----------
+    location: :class:`str` | :obj:`None`
+        The location of the event (1-100 characters). Only present for EXTERNAL events.
+    """
+
+    __slots__ = ("location",)
+
+    def __init__(
+        self,
+        location: str | None = None,
+    ) -> None:
+        self.location: str | None = location
+
+    def __repr__(self) -> str:
+        return f"<ScheduledEventEntityMetadata location={self.location!r}>"
+
+    def __str__(self) -> str:
+        return self.location or ""
+
+    def to_payload(self) -> dict[str, str | None]:
+        """Converts the entity metadata to a Discord API payload.
+
+        Returns
+        -------
+        dict[str, str | None]
+            A dictionary with the entity metadata fields for the API.
+        """
+        return {"location": self.location}
 
 
 class ScheduledEvent(Hashable):
@@ -152,10 +210,7 @@ class ScheduledEvent(Hashable):
         The time when the event is supposed to end.
     status: :class:`ScheduledEventStatus`
         The status of the scheduled event.
-    location: :class:`ScheduledEventLocation`
-        The location of the event.
-        See :class:`ScheduledEventLocation` for more information.
-    subscriber_count: :class:`int` | :obj:`None`
+    user_count: :class:`int` | :obj:`None`
         The number of users that have marked themselves as interested in the event.
     creator_id: :class:`int` | :obj:`None`
         The ID of the user who created the event.
@@ -167,6 +222,12 @@ class ScheduledEvent(Hashable):
         The privacy level of the event. Currently, the only possible value
         is :attr:`ScheduledEventPrivacyLevel.guild_only`, which is default,
         so there is no need to use this attribute.
+    entity_type: :class:`ScheduledEventLocationType`
+        The type of scheduled event (STAGE_INSTANCE, VOICE, or EXTERNAL).
+    entity_id: :class:`int` | :obj:`None`
+        The ID of an entity associated with the scheduled event.
+    entity_metadata: :class:`ScheduledEventEntityMetadata` | :obj:`None`
+        Additional metadata for the scheduled event (e.g., location for EXTERNAL events).
     """
 
     __slots__ = (
@@ -178,11 +239,16 @@ class ScheduledEvent(Hashable):
         "status",
         "creator_id",
         "creator",
-        "location",
         "guild",
         "_state",
         "_image",
-        "subscriber_count",
+        "user_count",
+        "_cached_subscribers",
+        "entity_type",
+        "privacy_level",
+        "channel_id",
+        "entity_id",
+        "entity_metadata",
     )
 
     def __init__(
@@ -203,24 +269,32 @@ class ScheduledEvent(Hashable):
         self.start_time: datetime.datetime = utils.parse_time(
             data.get("scheduled_start_time")
         )
-        if end_time := data.get("scheduled_end_time", None):
-            end_time = utils.parse_time(end_time)
-        self.end_time: datetime.datetime | None = end_time
+        self.end_time: datetime.datetime | None = utils.parse_time(
+            data.get("scheduled_end_time", None)
+        )
         self.status: ScheduledEventStatus = try_enum(
             ScheduledEventStatus, data.get("status")
         )
-        self.subscriber_count: int | None = data.get("user_count", None)
+        self.entity_type: ScheduledEventLocationType = try_enum(
+            ScheduledEventLocationType, data.get("entity_type")
+        )
+        self.privacy_level: ScheduledEventPrivacyLevel = try_enum(
+            ScheduledEventPrivacyLevel, data.get("privacy_level")
+        )
+        self.channel_id: int | None = utils._get_as_snowflake(data, "channel_id")
+        self.entity_id: int | None = utils._get_as_snowflake(data, "entity_id")
+
+        entity_metadata_data = data.get("entity_metadata")
+        self.entity_metadata: ScheduledEventEntityMetadata | None = (
+            ScheduledEventEntityMetadata(location=entity_metadata_data.get("location"))
+            if entity_metadata_data
+            else None
+        )
+
+        self._cached_subscribers: set[int] = set()
+        self.user_count: int | None = data.get("user_count")
         self.creator_id: int | None = utils._get_as_snowflake(data, "creator_id")
         self.creator: Member | None = creator
-
-        entity_metadata = data.get("entity_metadata")
-        channel_id = data.get("channel_id", None)
-        if channel_id is None:
-            self.location = ScheduledEventLocation(
-                state=state, value=entity_metadata["location"]
-            )
-        else:
-            self.location = ScheduledEventLocation(state=state, value=int(channel_id))
 
     def __str__(self) -> str:
         return self.name
@@ -232,10 +306,29 @@ class ScheduledEvent(Hashable):
             f"description={self.description} "
             f"start_time={self.start_time} "
             f"end_time={self.end_time} "
-            f"location={self.location!r} "
+            f"entity_metadata={self.entity_metadata!r} "
             f"status={self.status.name} "
-            f"subscriber_count={self.subscriber_count} "
-            f"creator_id={self.creator_id}>"
+            f"user_count={self.user_count} "
+            f"creator_id={self.creator_id} "
+            f"channel_id={self.channel_id}>"
+        )
+
+    @property
+    @deprecated(
+        "location is deprecated since 2.9 and will be removed in 3.0, consider using entity_metadata instead",
+    )
+    def location(self) -> ScheduledEventLocation | None:
+        """Returns the location of the event."""
+        if self.channel_id is None:
+            if self.entity_metadata is None:
+                return None
+            return ScheduledEventLocation(
+                state=self._state,
+                value=self.entity_metadata.location,
+                _suppress_deprecation=True,
+            )
+        return ScheduledEventLocation(
+            state=self._state, value=self.channel_id, _suppress_deprecation=True
         )
 
     @property
@@ -244,9 +337,25 @@ class ScheduledEvent(Hashable):
         return utils.snowflake_time(self.id)
 
     @property
+    @deprecated(
+        "subscriber_count is deprecated since 2.9 and will be removed in 3.0, consider using user_count instead",
+    )
+    def subscriber_count(self) -> int | None:
+        """
+        Returns the number of users subscribed to the event.
+
+        .. deprecated:: 2.9
+            Use :attr:`user_count` instead.
+        """
+        return self.user_count
+
+    @property
+    @deprecated(
+        "interested is deprecated since 2.9 and will be removed in 3.0, consider using user_count instead",
+    )
     def interested(self) -> int | None:
-        """An alias to :attr:`.subscriber_count`"""
-        return self.subscriber_count
+        """An alias to :attr:`.user_count`"""
+        return self.user_count
 
     @property
     def url(self) -> str:
@@ -261,7 +370,7 @@ class ScheduledEvent(Hashable):
         .. deprecated:: 2.7
                 Use the :attr:`image` property instead.
         """
-        warn_deprecated("cover", "image", "2.7")
+        warn_deprecated("cover", "image", "2.7", "3.0")
         return self.image
 
     @property
@@ -281,55 +390,67 @@ class ScheduledEvent(Hashable):
         reason: str | None = None,
         name: str = MISSING,
         description: str = MISSING,
-        status: int | ScheduledEventStatus = MISSING,
+        status: ScheduledEventStatus = MISSING,
         location: (
             str | int | VoiceChannel | StageChannel | ScheduledEventLocation
         ) = MISSING,
         start_time: datetime.datetime = MISSING,
         end_time: datetime.datetime = MISSING,
-        cover: bytes | None = MISSING,
         image: bytes | None = MISSING,
-        privacy_level: ScheduledEventPrivacyLevel = ScheduledEventPrivacyLevel.guild_only,
+        cover: bytes | None = MISSING,
+        privacy_level: ScheduledEventPrivacyLevel = MISSING,
+        entity_type: ScheduledEventLocationType = MISSING,
+        entity_metadata: ScheduledEventEntityMetadata | None = MISSING,
     ) -> ScheduledEvent | None:
         """|coro|
 
-        Edits the Scheduled Event's data
+        Edits the Scheduled Event's data.
 
-        All parameters are optional unless ``location.type`` is
-        :attr:`ScheduledEventLocationType.external`, then ``end_time``
-        is required.
+        All parameters are optional.
+
+        .. note::
+
+            When changing entity_type to EXTERNAL via entity_metadata, Discord will
+            automatically set ``channel_id`` to null.
+
+        .. note::
+
+            The Discord API silently discards ``entity_metadata`` for non-EXTERNAL events.
 
         Will return a new :class:`.ScheduledEvent` object if applicable.
 
         Parameters
         ----------
         name: :class:`str`
-            The new name of the event.
+            The new name of the event (1-100 characters).
         description: :class:`str`
-            The new description of the event.
-        location: :class:`.ScheduledEventLocation`
-            The location of the event.
+            The new description of the event (1-1000 characters).
         status: :class:`ScheduledEventStatus`
             The status of the event. It is recommended, however,
             to use :meth:`.start`, :meth:`.complete`, and
-            :meth:`cancel` to edit statuses instead.
+            :meth:`.cancel` to edit statuses instead.
+            Valid transitions: SCHEDULED → ACTIVE, ACTIVE → COMPLETED, SCHEDULED → CANCELED.
         start_time: :class:`datetime.datetime`
             The new starting time for the event.
         end_time: :class:`datetime.datetime`
             The new ending time of the event.
         privacy_level: :class:`ScheduledEventPrivacyLevel`
-            The privacy level of the event. Currently, the only possible value
-            is :attr:`ScheduledEventPrivacyLevel.guild_only`, which is default,
-            so there is no need to change this parameter.
+            The privacy level of the event. Currently only GUILD_ONLY is supported.
+        entity_type: :class:`ScheduledEventLocationType`
+            The type of scheduled event. When changing to EXTERNAL, you must also provide
+            ``entity_metadata`` with a location and ``end_time``.
+        entity_metadata: :class:`ScheduledEventEntityMetadata` | :obj:`None`
+            Additional metadata for the scheduled event.
+            When set for EXTERNAL events, must contain a location.
+            Will be silently discarded by Discord for non-EXTERNAL events.
         reason: :class:`str` | :obj:`None`
             The reason to show in the audit log.
         image: :class:`bytes` | :obj:`None`
             The cover image of the scheduled event.
         cover: :class:`bytes` | :obj:`None`
             The cover image of the scheduled event.
-
             .. deprecated:: 2.7
-                Use the `image` argument instead.
+                Use the ``image`` parameter instead.
 
         Returns
         -------
@@ -343,6 +464,8 @@ class ScheduledEvent(Hashable):
             You do not have the Manage Events permission.
         HTTPException
             The operation failed.
+        ValidationError
+            Invalid parameters for the event type.
         """
         payload: dict[str, Any] = {}
 
@@ -358,8 +481,25 @@ class ScheduledEvent(Hashable):
         if privacy_level is not MISSING:
             payload["privacy_level"] = int(privacy_level)
 
+        if location is not MISSING:
+            warn_deprecated("location", "entity_metadata", "2.9", "3.0")
+            if entity_metadata is MISSING:
+                if not isinstance(location, ScheduledEventLocation):
+                    location = ScheduledEventLocation(
+                        state=self._state,
+                        value=location,
+                        _suppress_deprecation=True,
+                    )
+                if entity_type is MISSING:
+                    entity_type = location.type
+                if location.type == ScheduledEventLocationType.external:
+                    entity_metadata = ScheduledEventEntityMetadata(str(location))
+                else:
+                    payload["channel_id"] = location.value.id
+                    payload["entity_metadata"] = None
+
         if cover is not MISSING:
-            warn_deprecated("cover", "image", "2.7")
+            warn_deprecated("cover", "image", "2.7", "3.0")
             if image is not MISSING:
                 raise InvalidArgument(
                     "cannot pass both `image` and `cover` to `ScheduledEvent.edit`"
@@ -367,40 +507,44 @@ class ScheduledEvent(Hashable):
             else:
                 image = cover
 
+        if entity_type is not MISSING:
+            payload["entity_type"] = int(entity_type)
+
+        if entity_metadata is not MISSING:
+            if entity_metadata is None:
+                payload["entity_metadata"] = None
+            else:
+                payload["entity_metadata"] = entity_metadata.to_payload()
+
         if image is not MISSING:
             if image is None:
                 payload["image"] = None
             else:
                 payload["image"] = utils._bytes_to_base64_data(image)
 
-        if location is not MISSING:
-            if not isinstance(
-                location, (ScheduledEventLocation, utils._MissingSentinel)
-            ):
-                location = ScheduledEventLocation(state=self._state, value=location)
-
-            if location.type is ScheduledEventLocationType.external:
-                payload["channel_id"] = None
-                payload["entity_metadata"] = {"location": str(location.value)}
-            else:
-                payload["channel_id"] = location.value.id
-                payload["entity_metadata"] = None
-
-            payload["entity_type"] = location.type.value
-
-        location = location if location is not MISSING else self.location
-        if end_time is MISSING and location.type is ScheduledEventLocationType.external:
-            end_time = self.end_time
-            if end_time is None:
-                raise ValidationError(
-                    "end_time needs to be passed if location type is external."
-                )
-
         if start_time is not MISSING:
             payload["scheduled_start_time"] = start_time.isoformat()
 
         if end_time is not MISSING:
             payload["scheduled_end_time"] = end_time.isoformat()
+
+        if (
+            entity_type is not MISSING
+            and entity_type == ScheduledEventLocationType.external
+        ):
+            if entity_metadata is MISSING or entity_metadata is None:
+                raise ValidationError(
+                    "entity_metadata with a location is required when entity_type is external."
+                )
+            if not entity_metadata.location:
+                raise ValidationError(
+                    "entity_metadata.location cannot be empty for external events."
+                )
+
+            if end_time is MISSING and self.end_time is None:
+                raise ValidationError("end_time is required for external events.")
+
+            payload["channel_id"] = None
 
         if payload:
             data = await self._state.http.edit_scheduled_event(
@@ -515,6 +659,7 @@ class ScheduledEvent(Hashable):
         as_member: bool = False,
         before: Snowflake | datetime.datetime | None = None,
         after: Snowflake | datetime.datetime | None = None,
+        use_cache: bool = False,
     ) -> ScheduledEventSubscribersIterator:
         """Returns an :class:`AsyncIterator` representing the users or members subscribed to the event.
 
@@ -542,6 +687,12 @@ class ScheduledEvent(Hashable):
             Retrieves users after this date or object. If a datetime is provided,
             it is recommended to use a UTC aware datetime. If the datetime is naive,
             it is assumed to be local time.
+        use_cache: :class:`bool`
+            If ``True``, only use cached subscribers and skip API calls.
+            This is useful when calling from an event handler where the
+            event may have been deleted. Defaults to ``False``.
+            Only members currently cached in the guild are yielded, and
+            ``as_member=False`` is ignored with a warning.
 
         Yields
         ------
@@ -572,7 +723,17 @@ class ScheduledEvent(Hashable):
 
             async for member in event.subscribers(limit=100, as_member=True):
                 print(member.display_name)
+
+        Using only cached subscribers (e.g., in a delete event handler): ::
+
+            async for member in event.subscribers(limit=100, as_member=True, use_cache=True):
+                print(member.display_name)
         """
         return ScheduledEventSubscribersIterator(
-            event=self, limit=limit, with_member=as_member, before=before, after=after
+            event=self,
+            limit=limit,
+            with_member=as_member,
+            before=before,
+            after=after,
+            use_cache=use_cache,
         )
