@@ -23,11 +23,11 @@ DEALINGS IN THE SOFTWARE.
 """
 
 from __future__ import annotations
-from warnings import deprecated
 
 from collections.abc import Iterator
 from functools import partial
 from typing import TYPE_CHECKING, ClassVar, TypeVar
+from warnings import deprecated
 
 from ..components import Section as SectionComponent
 from ..enums import ComponentType
@@ -54,7 +54,6 @@ class Section(ViewItem[V_co]):
     """Represents a UI section. Sections must have 1-3 (inclusive) items and an accessory set.
 
     .. versionadded:: 2.7
-
 
     .. versionchanged:: 2.9
 
@@ -474,9 +473,9 @@ class Section(ViewItem[V_co]):
             or isinstance(self.trailing_accessory, Button)
         ):
             return True
-        return bool(self.leading_accessory and self.leading_accessory.is_persistent()) or bool(
-            self.trailing_accessory and self.trailing_accessory.is_persistent()
-        )
+        return bool(
+            self.leading_accessory and self.leading_accessory.is_persistent()
+        ) or bool(self.trailing_accessory and self.trailing_accessory.is_persistent())
 
     def refresh_component(self, component: SectionComponent) -> None:
         self.underlying = component
