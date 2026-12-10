@@ -27,9 +27,8 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from typing import TYPE_CHECKING, Any, ClassVar, TypeVar, overload
-from typing_extensions import deprecated
 
-from typing_extensions import override
+from typing_extensions import deprecated, override
 
 from .asset import AssetMixin
 from .colour import Colour
