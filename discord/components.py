@@ -24,10 +24,10 @@ DEALINGS IN THE SOFTWARE.
 """
 
 from __future__ import annotations
-from warnings import deprecated
 
 from collections.abc import Iterator
 from typing import TYPE_CHECKING, Any, ClassVar, TypeVar, overload
+from warnings import deprecated
 
 from typing_extensions import override
 
@@ -866,7 +866,11 @@ class Section(Component):
         .. versionadded:: 2.9
     """
 
-    __slots__: tuple[str, ...] = ("components", "leading_accessory", "trailing_accessory")
+    __slots__: tuple[str, ...] = (
+        "components",
+        "leading_accessory",
+        "trailing_accessory",
+    )
 
     __repr_info__: ClassVar[tuple[str, ...]] = ("components", "accessory")
     versions: tuple[int, ...] = (2,)
@@ -882,8 +886,12 @@ class Section(Component):
         if leading_accessory := data.get("leading_accessory"):
             self.leading_accessory = _component_factory(leading_accessory, state=state)
         if trailing_accessory := data.get("trailing_accessory"):
-            self.trailing_accessory = _component_factory(trailing_accessory, state=state)
-        if not (self.leading_accessory or self.trailing_accessory) and (accessory := data.get("accessory")):
+            self.trailing_accessory = _component_factory(
+                trailing_accessory, state=state
+            )
+        if not (self.leading_accessory or self.trailing_accessory) and (
+            accessory := data.get("accessory")
+        ):
             # fallback in case something is broken
             self.trailing_accessory = _component_factory(accessory, state=state)
 
@@ -922,7 +930,6 @@ class Section(Component):
         if self.trailing_accessory:
             yield self.trailing_accessory
 
-
     def get_component(self, id: str | int) -> Component | None:
         """Get a component from this section. Roughly equivalent to `utils.get(section.walk_components(), ...)`.
         If an ``int`` is provided, the component will be retrieved by ``id``, otherwise by ``custom_id``.
@@ -942,7 +949,9 @@ class Section(Component):
         attr = "id" if isinstance(id, int) else "custom_id"
         if self.leading_accessory and id == getattr(self.leading_accessory, attr, None):
             return self.leading_accessory
-        if self.trailing_accessory and id == getattr(self.trailing_accessory, attr, None):
+        if self.trailing_accessory and id == getattr(
+            self.trailing_accessory, attr, None
+        ):
             return self.trailing_accessory
         component = find(lambda i: getattr(i, attr, None) == id, self.components)
         return component
