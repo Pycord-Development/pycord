@@ -23,15 +23,15 @@ DEALINGS IN THE SOFTWARE.
 """
 
 from __future__ import annotations
+from warnings import deprecated
 
 from collections.abc import Iterator
 from functools import partial
 from typing import TYPE_CHECKING, ClassVar, TypeVar
 
 from ..components import Section as SectionComponent
-from ..components import _component_factory
 from ..enums import ComponentType
-from ..utils import find, get
+from ..utils import find, warn_deprecated
 from .button import Button
 from .item import ItemCallbackType, ViewItem
 from .text_display import TextDisplay
@@ -47,13 +47,18 @@ if TYPE_CHECKING:
 
 
 S = TypeVar("S", bound="Section")
-V = TypeVar("V", bound="DesignerView", covariant=True)
+V_co = TypeVar("V_co", bound="DesignerView", covariant=True)
 
 
-class Section(ViewItem[V]):
+class Section(ViewItem[V_co]):
     """Represents a UI section. Sections must have 1-3 (inclusive) items and an accessory set.
 
     .. versionadded:: 2.7
+
+
+    .. versionchanged:: 2.9
+
+        :attr:`Section.accessory` has been deprecated in favor of :attr:`Section.leading_accessory`.
 
     Parameters
     ----------
@@ -61,10 +66,18 @@ class Section(ViewItem[V]):
         The initial items contained in this section, up to 3.
         Currently only supports :class:`~discord.ui.TextDisplay`.
         Sections must have at least 1 item before being sent.
-    accessory: :class:`ViewItem` | :obj:`None`
-        The section's accessory. This is displayed in the top right of the section.
+    leading_accessory: :class:`Thumbnail` | :obj:`None`
+        The section's leading accessory. This is displayed in the top left of the section.
+        Currently only supports :class:`~discord.ui.Thumbnail`.
+        Sections must have either ``leading_accessory`` or ``trailing_accessory`` attached before being sent.
+
+        .. versionadded:: 2.9
+    trailing_accessory: :class:`ViewItem` | :obj:`None`
+        The section's trailing accessory. This is displayed in the top right of the section.
         Currently only supports :class:`~discord.ui.Button` and :class:`~discord.ui.Thumbnail`.
-        Sections must have an accessory attached before being sent.
+        Sections must have either ``leading_accessory`` or ``trailing_accessory`` attached before being sent.
+
+        .. versionadded:: 2.9
     id: :class:`int` | :obj:`None`
         The section's ID.
 
@@ -72,13 +85,20 @@ class Section(ViewItem[V]):
     ----------
     items: List[:class:`ViewItem`]
         The list of items in this section.
-    accessory: :class:`ViewItem`
-        The section's accessory, displayed in the top right of the section.
+    leading_accessory: :class:`ViewItem`
+        The section's leading accessory, displayed in the top left of the section.
+
+        .. versionadded:: 2.9
+    trailing_accessory: :class:`ViewItem`
+        The section's trailing accessory, displayed in the top right of the section.
+
+        .. versionadded:: 2.9
     """
 
     __item_repr_attributes__: tuple[str, ...] = (
         "items",
-        "accessory",
+        "leading_accessory",
+        "trailing_accessory",
         "id",
     )
 
@@ -93,13 +113,26 @@ class Section(ViewItem[V]):
 
         cls.__section_accessory_item__ = accessory
 
+    underlying: SectionComponent
+
     def __init__(
-        self, *items: ViewItem, accessory: ViewItem = None, id: int | None = None
+        self,
+        *items: ViewItem,
+        accessory: ViewItem | None = None,
+        leading_accessory: Thumbnail | None = None,
+        trailing_accessory: ViewItem | None = None,
+        id: int | None = None,
     ):
+        if accessory and (leading_accessory or trailing_accessory):
+            raise ValueError(
+                "cannot pass accessory with leading_accessory or trailing_accessory"
+            )
+
         super().__init__()
 
         self.items: list[ViewItem] = []
-        self.accessory: ViewItem | None = None
+        self.leading_accessory: ViewItem | None = None
+        self.trailing_accessory: ViewItem | None = None
 
         self._underlying = self._generate_underlying(
             id=id,
@@ -109,12 +142,38 @@ class Section(ViewItem[V]):
                 **func.__discord_ui_model_kwargs__
             )
             item.callback = partial(func, self, item)
-            self.set_accessory(item)
+            self.set_trailing_accessory(item)
             setattr(self, func.__name__, item)
         if accessory:
-            self.set_accessory(accessory)
+            warn_deprecated("accessory", "trailing_accessory", "2.9", "3.0")
+            self.set_trailing_accessory(accessory)
+        if leading_accessory:
+            self.set_leading_accessory(leading_accessory)
+        if trailing_accessory:
+            self.set_trailing_accessory(trailing_accessory)
         for i in items:
             self.add_item(i)
+
+    @property
+    @deprecated(
+        "Section.accessory is deprecated since version 2.9 and will be removed in version 3.0. Consider using Section.trailing_accessory instead."
+    )
+    def accessory(self) -> ViewItem | None:
+        """
+        The section's trailing accessory, displayed in the top right of the section.
+
+        .. deprecated:: 2.9
+
+            :attr:`accessory` has been deprecated by Discord. Use :attr:`trailing_accessory` instead.
+        """
+        return self.trailing_accessory
+
+    @accessory.setter
+    @deprecated(
+        "Section.accessory is deprecated since version 2.9 and will be removed in version 3.0. Consider using Section.trailing_accessory instead."
+    )
+    def accessory(self, value: ViewItem | None) -> None:
+        self.trailing_accessory = value
 
     def _add_component_from_item(self, item: ViewItem):
         self.underlying.components.append(item.underlying)
@@ -134,8 +193,10 @@ class Section(ViewItem[V]):
         )
         for i in self.items:
             section.components.append(i._generate_underlying())
-        if self.accessory:
-            section.accessory = self.accessory._generate_underlying()
+        if self.leading_accessory:
+            section.leading_accessory = self.leading_accessory._generate_underlying()
+        if self.trailing_accessory:
+            section.trailing_accessory = self.trailing_accessory._generate_underlying()
         return section
 
     def add_item(self, item: ViewItem) -> Self:
@@ -178,8 +239,10 @@ class Section(ViewItem[V]):
         if isinstance(item, (str, int)):
             item = self.get_item(item)
         try:
-            if item is self.accessory:
-                self.accessory = None
+            if item is self.leading_accessory:
+                self.leading_accessory = None
+            elif item is self.trailing_accessory:
+                self.trailing_accessory = None
             else:
                 self.items.remove(item)
             item.parent = None
@@ -189,7 +252,7 @@ class Section(ViewItem[V]):
 
     def get_item(self, id: int | str) -> ViewItem | None:
         """Get an item from this section. Alias for `utils.get(section.walk_items(), ...)`.
-        If an ``int`` is provided, it will be retrieved by ``id``, otherwise it will check the accessory's ``custom_id``.
+        If an ``int`` is provided, it will be retrieved by ``id``, otherwise it will check the accessories' ``custom_id``s.
 
         Parameters
         ----------
@@ -204,8 +267,12 @@ class Section(ViewItem[V]):
         if not id:
             return None
         attr = "id" if isinstance(id, int) else "custom_id"
-        if self.accessory and id == getattr(self.accessory, attr, None):
-            return self.accessory
+        if self.leading_accessory and id == getattr(self.leading_accessory, attr, None):
+            return self.leading_accessory
+        if self.trailing_accessory and id == getattr(
+            self.trailing_accessory, attr, None
+        ):
+            return self.trailing_accessory
         child = find(lambda i: getattr(i, attr, None) == id, self.items)
         return child
 
@@ -232,14 +299,16 @@ class Section(ViewItem[V]):
 
         return self.add_item(text)
 
-    def set_accessory(self, item: ViewItem) -> Self:
-        """Set an item as the section's :attr:`accessory`.
+    def set_leading_accessory(self, item: ViewItem) -> Self:
+        """Set an item as the section's :attr:`leading_accessory`.
+
+        .. versionadded:: 2.9
 
         Parameters
         ----------
         item: :class:`ViewItem`
             The item to set as accessory.
-            Currently only supports :class:`~discord.ui.Button` and :class:`~discord.ui.Thumbnail`.
+            Currently only supports :class:`~discord.ui.Thumbnail`.
 
         Raises
         ------
@@ -252,11 +321,60 @@ class Section(ViewItem[V]):
 
         item.parent = self
 
-        self.accessory = item
-        self.underlying.accessory = item._generate_underlying()
+        self.leading_accessory = item
+        self.underlying.leading_accessory = item._generate_underlying()
         return self
 
-    def set_thumbnail(
+    def set_trailing_accessory(self, item: ViewItem) -> Self:
+        """Set an item as the section's :attr:`trailing_accessory`.
+
+        .. versionadded:: 2.9
+
+        Parameters
+        ----------
+        item: :class:`ViewItem`
+            The item to set as accessory.
+            Currently only supports :class:`~discord.ui.Thumbnail` and :class:`~discord.ui.Button`.
+
+        Raises
+        ------
+        TypeError
+            An :class:`ViewItem` was not passed.
+        """
+
+        if not isinstance(item, ViewItem):
+            raise TypeError(f"expected ViewItem not {item.__class__!r}")
+
+        item.parent = self
+
+        self.trailing_accessory = item
+        self.underlying.trailing_accessory = item._generate_underlying()
+        return self
+
+    @deprecated(
+        "Section.set_accessory is deprecated since version 2.9 and will be removed in version 3.0. Consider using Section.set_trailing_accessory instead."
+    )
+    def set_accessory(self, item: ViewItem) -> Self:
+        """Set an item as the section's :attr:`accessory`.
+
+        .. deprecated:: 2.9
+
+            :attr:`accessory` has been deprecated by Discord. Use :attr:`trailing_accessory` instead.
+
+        Parameters
+        ----------
+        item: :class:`ViewItem`
+            The item to set as accessory.
+            Currently only supports :class:`~discord.ui.Button` and :class:`~discord.ui.Thumbnail`.
+
+        Raises
+        ------
+        TypeError
+            An :class:`ViewItem` was not passed.
+        """
+        return self.set_trailing_accessory(item)
+
+    def set_leading_thumbnail(
         self,
         url: str,
         *,
@@ -264,7 +382,9 @@ class Section(ViewItem[V]):
         spoiler: bool = False,
         id: int | None = None,
     ) -> Self:
-        """Sets a :class:`Thumbnail` with the provided URL as the section's :attr:`accessory`.
+        """Sets a :class:`Thumbnail` with the provided URL as the section's :attr:`leading_accessory`.
+
+        .. versionadded:: 2.9
 
         Parameters
         ----------
@@ -278,9 +398,64 @@ class Section(ViewItem[V]):
             The thumbnail's ID.
         """
 
-        thumbnail = Thumbnail(url, description=description, spoiler=spoiler, id=id)
+        return self.set_leading_accessory(
+            Thumbnail(url, description=description, spoiler=spoiler, id=id)
+        )
 
-        return self.set_accessory(thumbnail)
+    def set_trailing_thumbnail(
+        self,
+        url: str,
+        *,
+        description: str | None = None,
+        spoiler: bool = False,
+        id: int | None = None,
+    ) -> Self:
+        """Sets a :class:`Thumbnail` with the provided URL as the section's :attr:`trailing_accessory`.
+
+        .. versionadded:: 2.9
+
+        Parameters
+        ----------
+        url: :class:`str`
+            The url of the thumbnail.
+        description: :class:`str` | :obj:`None`
+            The thumbnail's description, up to 1024 characters.
+        spoiler: :class:`bool` | :obj:`None`
+            Whether the thumbnail has the spoiler overlay. Defaults to ``False``.
+        id: :class:`int` | :obj:`None`
+            The thumbnail's ID.
+        """
+        return self.set_trailing_accessory(
+            Thumbnail(url, description=description, spoiler=spoiler, id=id)
+        )
+
+    @deprecated(
+        "Section.set_thumbnail is deprecated since version 2.9 and will be removed in version 3.0. Consider using Section.set_trailing_thumbnail instead."
+    )
+    def set_thumbnail(
+        self,
+        url: str,
+        *,
+        description: str | None = None,
+        spoiler: bool = False,
+        id: int | None = None,
+    ) -> Self:
+        """Sets a :class:`Thumbnail` with the provided URL as the section's :attr:`trailing_accessory`.
+
+        Parameters
+        ----------
+        url: :class:`str`
+            The url of the thumbnail.
+        description: :class:`str` | :obj:`None`
+            The thumbnail's description, up to 1024 characters.
+        spoiler: :class:`bool` | :obj:`None`
+            Whether the thumbnail has the spoiler overlay. Defaults to ``False``.
+        id: :class:`int` | :obj:`None`
+            The thumbnail's ID.
+        """
+        return self.set_trailing_thumbnail(
+            url, description=description, spoiler=spoiler, id=id
+        )
 
     def copy_text(self) -> str:
         """Returns the text of all :class:`~discord.ui.TextDisplay` items in this section.
@@ -289,19 +464,28 @@ class Section(ViewItem[V]):
         return "\n".join(t for i in self.items if (t := i.copy_text()))
 
     def is_dispatchable(self) -> bool:
-        return self.accessory and self.accessory.is_dispatchable()
+        return (
+            self.leading_accessory and self.leading_accessory.is_dispatchable()
+        ) or (self.trailing_accessory and self.trailing_accessory.is_dispatchable())
 
     def is_persistent(self) -> bool:
-        if not isinstance(self.accessory, Button):
+        if not (
+            isinstance(self.leading_accessory, Button)
+            or isinstance(self.trailing_accessory, Button)
+        ):
             return True
-        return self.accessory.is_persistent()
+        return bool(self.leading_accessory and self.leading_accessory.is_persistent()) or bool(
+            self.trailing_accessory and self.trailing_accessory.is_persistent()
+        )
 
     def refresh_component(self, component: SectionComponent) -> None:
         self.underlying = component
         for x, y in zip(self.items, component.components):
             x.refresh_component(y)
-        if self.accessory and component.accessory:
-            self.accessory.refresh_component(component.accessory)
+        if self.leading_accessory and component.leading_accessory:
+            self.leading_accessory.refresh_component(component.leading_accessory)
+        if self.trailing_accessory and component.trailing_accessory:
+            self.trailing_accessory.refresh_component(component.trailing_accessory)
 
     def disable_all_items(self, *, exclusions: list[ViewItem] | None = None) -> Self:
         """
@@ -339,10 +523,11 @@ class Section(ViewItem[V]):
 
     def walk_items(self) -> Iterator[ViewItem]:
         r = self.items
-        if self.accessory:
-            yield from r + [self.accessory]
-        else:
-            yield from r
+        yield from r + [
+            a
+            for a in (self.leading_accessory, self.trailing_accessory)
+            if a is not None
+        ]
 
     def to_component_dict(self) -> SectionComponentPayload:
         self._underlying = self._generate_underlying()
@@ -353,7 +538,13 @@ class Section(ViewItem[V]):
         from .view import _component_to_item
 
         items = [_component_to_item(c) for c in component.components]
-        accessory = _component_to_item(component.accessory)
-        return cls(*items, accessory=accessory, id=component.id)
+        leading_accessory = _component_to_item(component.leading_accessory)
+        trailing_accessory = _component_to_item(component.trailing_accessory)
+        return cls(
+            *items,
+            leading_accessory=leading_accessory,
+            trailing_accessory=trailing_accessory,
+            id=component.id,
+        )
 
     callback = None

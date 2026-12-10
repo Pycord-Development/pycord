@@ -109,7 +109,9 @@ class TextDisplayComponent(BaseComponent):
 class SectionComponent(BaseComponent):
     type: Literal[9]
     components: list[AllowedSectionComponents]
-    accessory: NotRequired[AllowedSectionAccessories]
+    accessory: NotRequired[AllowedSectionTrailingAccessories]  # deprecated
+    leading_accessory: NotRequired[AllowedSectionLeadingAccessories]
+    trailing_accessory: NotRequired[AllowedSectionTrailingAccessories]
 
 
 class UnfurledMediaItem(TypedDict):
@@ -234,7 +236,9 @@ Component = (
 
 AllowedActionRowComponents = ButtonComponent | InputText | SelectMenu
 
-AllowedSectionAccessories = ThumbnailComponent | ButtonComponent
+AllowedSectionLeadingAccessories = ThumbnailComponent
+
+AllowedSectionTrailingAccessories = ThumbnailComponent | ButtonComponent
 
 AllowedSectionComponents = TextDisplayComponent
 
