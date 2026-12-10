@@ -30,7 +30,7 @@ from typing import TYPE_CHECKING, Any, overload
 
 from .asset import Asset
 from .colour import Colour
-from .enums import ActivityType, try_enum
+from .enums import ActivityType
 from .partial_emoji import PartialEmoji
 from .utils import _get_as_snowflake
 
@@ -240,7 +240,7 @@ class Activity(BaseActivity):
         self.type: ActivityType = (
             activity_type
             if isinstance(activity_type, ActivityType)
-            else try_enum(ActivityType, activity_type)
+            else ActivityType(activity_type)
         )
         self.name: str | None = kwargs.pop(
             "name", "Custom Status" if self.type == ActivityType.custom else None
@@ -855,7 +855,7 @@ def create_activity(data: ActivityPayload | None) -> ActivityTypes | None:
     if not data:
         return None
 
-    game_type = try_enum(ActivityType, data.get("type", -1))
+    game_type = ActivityType(data.get("type", -1))
     if game_type is ActivityType.playing:
         if "application_id" in data or "session_id" in data:
             return Activity(**data)

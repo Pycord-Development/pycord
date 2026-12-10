@@ -48,7 +48,7 @@ from .automod import AutoModRule
 from .channel import *
 from .channel import _channel_factory
 from .emoji import AppEmoji, GuildEmoji
-from .enums import ChannelType, InteractionType, ScheduledEventStatus, Status, try_enum
+from .enums import ChannelType, InteractionType, ScheduledEventStatus, Status
 from .flags import ApplicationFlags, GatewayCapabilities, Intents, MemberCacheFlags
 from .guild import Guild
 from .integrations import _integration_factory
@@ -1130,7 +1130,7 @@ class ConnectionState:
                 self.dispatch("guild_channel_delete", channel)
 
     def parse_channel_update(self, data) -> None:
-        channel_type = try_enum(ChannelType, data.get("type"))
+        channel_type = ChannelType(data.get("type"))
         channel_id = int(data["id"])
         if channel_type is ChannelType.group:
             channel = self._get_private_channel(channel_id)

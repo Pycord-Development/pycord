@@ -27,7 +27,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from .enums import EntitlementType, SKUType, SubscriptionStatus, try_enum
+from .enums import EntitlementType, SKUType, SubscriptionStatus
 from .flags import SKUFlags
 from .iterators import SubscriptionIterator
 from .mixins import Hashable
@@ -84,7 +84,7 @@ class SKU(Hashable):
     def __init__(self, *, state: ConnectionState, data: SKUPayload) -> None:
         self._state: ConnectionState = state
         self.id: int = int(data["id"])
-        self.type: SKUType = try_enum(SKUType, data["type"])
+        self.type: SKUType = SKUType(data["type"])
         self.application_id: int = int(data["application_id"])
         self.name: str = data["name"]
         self.slug: str = data["slug"]
@@ -227,7 +227,7 @@ class Entitlement(Hashable):
         self.sku_id: int = int(data["sku_id"])
         self.application_id: int = int(data["application_id"])
         self.user_id: int | MISSING = _get_as_snowflake(data, "user_id") or MISSING
-        self.type: EntitlementType = try_enum(EntitlementType, data["type"])
+        self.type: EntitlementType = EntitlementType(data["type"])
         self.deleted: bool = data["deleted"]
         self.starts_at: datetime | MISSING = (
             parse_time(data.get("starts_at")) or MISSING
@@ -330,7 +330,7 @@ class Subscription(Hashable):
         self.renewal_sku_ids: list[int] = list(map(int, data["renewal_sku_ids"] or []))
         self.current_period_start: datetime = parse_time(data["current_period_start"])
         self.current_period_end: datetime = parse_time(data["current_period_end"])
-        self.status: SubscriptionStatus = try_enum(SubscriptionStatus, data["status"])
+        self.status: SubscriptionStatus = SubscriptionStatus(data["status"])
         self.canceled_at: datetime | None = parse_time(data.get("canceled_at"))
         self.country: str | None = data.get(
             "country"

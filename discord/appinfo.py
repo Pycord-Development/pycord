@@ -29,7 +29,7 @@ from typing import TYPE_CHECKING, Any
 
 from . import utils
 from .asset import Asset
-from .enums import ApplicationEventWebhookStatus, try_enum
+from .enums import ApplicationEventWebhookStatus
 from .flags import ApplicationFlags
 from .permissions import Permissions
 
@@ -274,7 +274,7 @@ class AppInfo:
         )
         self.event_webhooks_url: str | None = data.get("event_webhooks_url")
         self.event_webhooks_status: ApplicationEventWebhookStatus | None = (
-            try_enum(ApplicationEventWebhookStatus, status)
+            ApplicationEventWebhookStatus(status)
             if (status := data.get("event_webhooks_status")) is not None
             else None
         )

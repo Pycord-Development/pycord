@@ -178,7 +178,7 @@ T = TypeVar("T", bound=enums.Enum)
 
 def _enum_transformer(enum: type[T]) -> Callable[[AuditLogEntry, int], T]:
     def _transform(entry: AuditLogEntry, data: int) -> T:
-        return enums.try_enum(enum, data)
+        return enums.enum(data)
 
     return _transform
 
@@ -187,9 +187,9 @@ def _transform_type(
     entry: AuditLogEntry, data: int
 ) -> enums.ChannelType | enums.StickerType:
     if entry.action.name.startswith("sticker_"):
-        return enums.try_enum(enums.StickerType, data)
+        return enums.StickerType(data)
     else:
-        return enums.try_enum(enums.ChannelType, data)
+        return enums.ChannelType(data)
 
 
 def _transform_actions(
@@ -517,7 +517,7 @@ class AuditLogEntry(Hashable):
         self._from_data(data)
 
     def _from_data(self, data: AuditLogEntryPayload) -> None:
-        self.action = enums.try_enum(enums.AuditLogAction, data["action_type"])
+        self.action = enums.AuditLogAction(data["action_type"])
         self.id = int(data["id"])
 
         # this key is technically not usually present

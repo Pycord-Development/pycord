@@ -27,7 +27,7 @@ from __future__ import annotations
 from functools import cached_property
 from typing import TYPE_CHECKING, Any
 
-from .enums import OnboardingMode, PromptType, try_enum
+from .enums import OnboardingMode, PromptType
 from .partial_emoji import PartialEmoji
 from .utils import MISSING, generate_snowflake, get
 
@@ -172,7 +172,7 @@ class OnboardingPrompt:
 
         self.type: PromptType = type
         if isinstance(self.type, int):
-            self.type = try_enum(PromptType, self.type)
+            self.type = PromptType(self.type)
         self.options: list[PromptOption] = options
         self.title: str = title
         self.single_select: bool = single_select
@@ -200,7 +200,7 @@ class OnboardingPrompt:
         cls, data: OnboardingPromptPayload, guild: Guild
     ) -> OnboardingPrompt:
         id = data.get("id", 0)
-        type = try_enum(PromptType, data.get("type"))
+        type = PromptType(data.get("type"))
         title = data.get("title")
         single_select = data.get("single_select")
         required = data.get("required")
@@ -245,7 +245,7 @@ class Onboarding:
             int(c) for c in data["default_channel_ids"]
         ]
         self.enabled: bool = data["enabled"]
-        self.mode: OnboardingMode = try_enum(OnboardingMode, data.get("mode"))
+        self.mode: OnboardingMode = OnboardingMode(data.get("mode"))
 
     @cached_property
     def default_channels(

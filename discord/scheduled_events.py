@@ -33,7 +33,6 @@ from .enums import (
     ScheduledEventLocationType,
     ScheduledEventPrivacyLevel,
     ScheduledEventStatus,
-    try_enum,
 )
 from .errors import InvalidArgument, ValidationError
 from .iterators import ScheduledEventSubscribersIterator
@@ -206,9 +205,7 @@ class ScheduledEvent(Hashable):
         if end_time := data.get("scheduled_end_time", None):
             end_time = utils.parse_time(end_time)
         self.end_time: datetime.datetime | None = end_time
-        self.status: ScheduledEventStatus = try_enum(
-            ScheduledEventStatus, data.get("status")
-        )
+        self.status: ScheduledEventStatus = ScheduledEventStatus(data.get("status"))
         self.subscriber_count: int | None = data.get("user_count", None)
         self.creator_id: int | None = utils._get_as_snowflake(data, "creator_id")
         self.creator: Member | None = creator

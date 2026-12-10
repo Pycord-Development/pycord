@@ -39,7 +39,7 @@ import aiohttp
 from .. import utils
 from ..asset import Asset
 from ..channel import ForumChannel, PartialMessageable
-from ..enums import WebhookType, try_enum
+from ..enums import WebhookType
 from ..errors import (
     DiscordServerError,
     Forbidden,
@@ -1076,7 +1076,7 @@ class BaseWebhook(Hashable):
 
     def _update(self, data: WebhookPayload | FollowerWebhookPayload):
         self.id = int(data["id"])
-        self.type = try_enum(WebhookType, int(data["type"]))
+        self.type = WebhookType(int(data["type"]))
         self.channel_id = utils._get_as_snowflake(data, "channel_id")
         self.guild_id = utils._get_as_snowflake(data, "guild_id")
         self.name = data.get("name")

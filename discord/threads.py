@@ -33,7 +33,6 @@ from .enums import (
     ChannelType,
 )
 from .enums import ThreadArchiveDuration as ThreadArchiveDurationEnum
-from .enums import try_enum
 from .errors import ClientException
 from .flags import ChannelFlags
 from .mixins import Hashable
@@ -189,7 +188,7 @@ class Thread(Messageable, Hashable):
         self.id = int(data["id"])
         self.parent_id = int(data["parent_id"])
         self.name = data["name"]
-        self._type = try_enum(ChannelType, data["type"])
+        self._type = ChannelType(data["type"])
 
         # This data may be missing depending on how this object is being created
         self.owner_id = (
