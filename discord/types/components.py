@@ -213,6 +213,18 @@ class CheckboxComponent(BaseComponent):
     default: NotRequired[bool]
 
 
+class CollapsibleItem(TypedDict):
+    label: str
+    description: NotRequired[str]
+    expanded: NotRequired[bool]
+    components: list[AllowedCollapsibleComponents]
+
+
+class CollapsibleComponent(BaseComponent):
+    type: Literal[24]
+    items: list[CollapsibleItem]
+
+
 Component = (
     ActionRow
     | ButtonComponent
@@ -254,4 +266,14 @@ AllowedLabelComponents = (
     | RadioGroupComponent
     | CheckboxComponent
     | CheckboxGroupComponent
+)
+
+
+AllowedCollapsibleComponents = (
+    ActionRow
+    | SectionComponent
+    | TextDisplayComponent
+    | MediaGalleryComponent
+    | FileComponent
+    | SeparatorComponent
 )
