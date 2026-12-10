@@ -27,7 +27,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from functools import partial
 from typing import TYPE_CHECKING, ClassVar, TypeVar
-from warnings import deprecated
+from typing_extensions import deprecated
 
 from ..components import Section as SectionComponent
 from ..enums import ComponentType
