@@ -27,7 +27,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from typing import TYPE_CHECKING, Any, ClassVar, TypeVar, overload
-from warnings import deprecated
+from typing_extensions import deprecated
 
 from typing_extensions import override
 
