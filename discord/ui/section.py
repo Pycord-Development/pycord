@@ -358,7 +358,7 @@ class Section(ViewItem[V_co]):
 
         .. deprecated:: 2.9
 
-            :attr:`accessory` has been deprecated by Discord. Use :attr:`trailing_accessory` instead.
+            Use :meth:`set_trailing_accessory` instead.
 
         Parameters
         ----------
@@ -440,6 +440,10 @@ class Section(ViewItem[V_co]):
         id: int | None = None,
     ) -> Self:
         """Sets a :class:`Thumbnail` with the provided URL as the section's :attr:`trailing_accessory`.
+
+        .. deprecated:: 2.9
+
+            Use :meth:`set_trailing_thumbnail` instead.
 
         Parameters
         ----------
