@@ -2,6 +2,7 @@
 requires = [
     "hatchling>=1.27",
     "hatch-vcs>=0.5",
+    "hatch-fancy-pypi-readme~=25.1.0"
 ]
 build-backend = "hatchling.build"
 
@@ -11,7 +12,6 @@ authors = [
     { name = "Pycord Development" }
 ]
 description = "A Python wrapper for the Discord API"
-readme = { content-type = "text/x-rst", file = "README.rst" }
 requires-python = ">=3.10, <3.15"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -31,7 +31,7 @@ classifiers = [
     "Topic :: Utilities",
     "Typing :: Typed",
 ]
-dynamic = ["version"]
+dynamic = ["version", "readme"]
 dependencies = [
     "aiohttp>=3.13.2,<4.0",
     "typing_extensions>=4.14.0,<5",
@@ -58,6 +58,33 @@ Source = "https://github.com/Pycord-Development/pycord"
 Documentation = "https://docs.pycord.dev"
 Tracker = "https://github.com/Pycord-Development/pycord/issues"
 Funding = "https://patreon.com/pycord"
+
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+start-after = "<!-- start-logo -->"
+end-before = "<!-- end-logo -->"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+start-after = "<!-- start-main -->"
+end-before = "<!-- start-installing -->"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+start-after = "<!-- continue-main -->"
+
+# Expand relative urls to full urls
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\[(.+?)\]\(((?!https?://)\S+?)\)'
+replacement = '[\1](https://github.com/Pycord-Development/pycord/tree/master/\g<2>)'
+
+# Replace GitHub callouts with standard Markdiwn (not supported on pypi :()
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]'
+replacement = '**\1**:'
 
 [dependency-groups]
 dev = [
@@ -127,7 +154,7 @@ packages = ["discord"]
 include = [
     "/discord",
     "/LICENSE",
-    "/README.rst",
+    "/README.md",
 ]
 
 [tool.black]
