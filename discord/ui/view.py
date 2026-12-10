@@ -47,6 +47,7 @@ from ..components import ActionRow as ActionRowComponent
 from ..components import Button as ButtonComponent
 from ..components import Checkbox as CheckboxComponent
 from ..components import CheckboxGroup as CheckboxGroupComponent
+from ..components import ColourPicker as ColourPickerComponent
 from ..components import Component
 from ..components import Container as ContainerComponent
 from ..components import FileComponent
@@ -173,6 +174,10 @@ def _component_to_item(component: Component) -> ViewItem[V] | ModalItem | Item:
         from .checkbox import Checkbox
 
         return Checkbox.from_component(component)
+    if isinstance(component, ColourPickerComponent):
+        from .colour_picker import ColourPicker
+
+        return ColourPicker.from_component(component)
     return Item.from_component(component)
 
 

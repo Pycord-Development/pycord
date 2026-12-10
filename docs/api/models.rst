@@ -512,6 +512,12 @@ UI Components
     :members:
     :inherited-members:
 
+.. attributetable:: ColourPicker
+
+.. autoclass:: ColourPicker()
+    :members:
+    :inherited-members:
+
 Emoji
 -----
 
