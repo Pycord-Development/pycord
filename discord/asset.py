@@ -37,12 +37,12 @@ from .errors import DiscordException, InvalidArgument
 __all__ = ("Asset",)
 
 if TYPE_CHECKING:
-    ValidStaticFormatTypes = Literal["webp", "jpeg", "jpg", "png"]
-    ValidAssetFormatTypes = Literal["webp", "jpeg", "jpg", "png", "gif"]
+    ValidStaticFormatTypes = Literal["avif", "webp", "jpeg", "jpg", "png"]
+    ValidAssetFormatTypes = Literal["avif", "webp", "jpeg", "jpg", "png", "gif"]
     from .state import ConnectionState
 
 
-VALID_STATIC_FORMATS = frozenset({"jpeg", "jpg", "webp", "png"})
+VALID_STATIC_FORMATS = frozenset({"avif", "jpeg", "jpg", "webp", "png"})
 VALID_ASSET_FORMATS = VALID_STATIC_FORMATS | {"gif"}
 
 
@@ -399,7 +399,7 @@ class Asset(AssetMixin):
             'webp', 'jpeg', 'jpg', 'png', or 'gif' if it's animated.
         static_format: :class:`str`
             The new format to change it to if the asset isn't animated.
-            Must be either 'webp', 'jpeg', 'jpg', or 'png'.
+            Must be either 'avif', 'webp', 'jpeg', 'jpg', or 'png'.
 
         Returns
         -------
