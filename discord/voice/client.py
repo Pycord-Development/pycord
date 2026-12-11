@@ -31,7 +31,7 @@ import logging
 import struct
 import warnings
 from collections.abc import Callable, Coroutine
-from typing import TYPE_CHECKING, Any, Literal, Unpack, cast, overload
+from typing import TYPE_CHECKING, Any, Literal, cast, overload
 
 import nacl.secret
 

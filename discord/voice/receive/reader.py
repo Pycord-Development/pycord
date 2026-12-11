@@ -38,7 +38,6 @@ from typing import (
     Literal,
     Protocol,
     TypeVarTuple,
-    Unpack,
     cast,
     overload,
 )
@@ -145,7 +144,7 @@ class AudioReader(Generic[*Ts]):
         if after is not None:
             self._after = (
                 after,
-                args if args is not None else cast("tuple[Unpack[Ts]]", ()),
+                args if args is not None else cast("tuple[*Ts]", ()),
             )
 
         self.sink.init(client)
