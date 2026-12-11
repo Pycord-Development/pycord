@@ -71,10 +71,10 @@ class Label(ModalItem[M]):
 
     Parameters
     ----------
-    item: :class:`ModalItem`
-        The initial item attached to this label.
     label: :class:`str`
         The label text. Must be 45 characters or fewer.
+    item: :class:`ModalItem` | :obj:`None`
+        The initial item attached to this label.
     description: :class:`str` | :obj:`None`
         The description for this label. Must be 100 characters or fewer.
     id: :class:`int` | :obj:`None`

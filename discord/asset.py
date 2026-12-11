@@ -28,6 +28,7 @@ from __future__ import annotations
 import io
 import os
 from typing import TYPE_CHECKING, Any, Literal
+from urllib.parse import urlparse
 
 import yarl
 
@@ -79,7 +80,7 @@ class AssetMixin:
 
     async def save(
         self,
-        fp: str | bytes | os.PathLike | io.BufferedIOBase,
+        fp: str | bytes | os.PathLike[str] | os.PathLike[bytes] | io.BufferedIOBase,
         *,
         seek_begin: bool = True,
     ) -> int:
@@ -121,6 +122,12 @@ class AssetMixin:
         else:
             with open(fp, "wb") as f:
                 return f.write(data)
+
+    @property
+    def cdn_name(self) -> str | None:
+        """Attempts to return the filename within this asset's URL, if present."""
+        parsed = urlparse(self.url)
+        return os.path.basename(parsed.path)
 
 
 class Asset(AssetMixin):

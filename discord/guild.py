@@ -2402,7 +2402,7 @@ class Guild(Hashable):
             Whether the guild should be discoverable in the discover tab.
         disable_raid_alerts: :class:`bool`
             Whether activity alerts for the guild should be disabled.
-        enable_activity_feed: class:`bool`
+        enable_activity_feed: :class:`bool`
             Whether the guild's user activity feed should be enabled.
         reason: :class:`str` | :obj:`None`
             The reason for editing this guild. Shows up on the audit log.
