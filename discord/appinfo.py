@@ -610,7 +610,7 @@ class IntegrationTypesConfig:
     def _decode_ctx(value: dict[str, Any] | None) -> AppInstallParams | None:
         if value is None:
             return None
-        params = value.get("oauth2_install_params")
+        params: AppInstallParamsPayload | None = value.get("oauth2_install_params")
         if not params:
             return None
         return AppInstallParams(params)
@@ -621,8 +621,14 @@ class IntegrationTypesConfig:
     ) -> IntegrationTypesConfig | None:
         if data is None:
             return None
-        guild_ctx = cls._decode_ctx(cls._get_ctx(data, 0))
-        user_ctx = cls._decode_ctx(cls._get_ctx(data, 1))
+
+        guild_ctx = utils.MISSING
+        user_ctx = utils.MISSING
+        if "0" in data:
+            guild_ctx = cls._decode_ctx(cls._get_ctx(data, 0))
+        if "1" in data:
+            user_ctx = cls._decode_ctx(cls._get_ctx(data, 1))
+
         return cls(guild=guild_ctx, user=user_ctx)
 
     def _encode_install_params(
