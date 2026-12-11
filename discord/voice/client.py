@@ -64,7 +64,7 @@ if TYPE_CHECKING:
         RawVoiceStateUpdateEvent,
     )
     from discord.state import ConnectionState
-    from discord.types.voice import SupportedModes
+    from discord.types.voice import TransportEncryptionMode
     from discord.user import ClientUser, User
 
     from .gateway import VoiceWebSocket
@@ -135,7 +135,9 @@ class VoiceClient(VoiceProtocol["Client"]):
         if not future.done():
             future.set_result(result)
 
-    supported_modes: tuple[SupportedModes, ...] = ("aead_xchacha20_poly1305_rtpsize",)
+    supported_modes: tuple[TransportEncryptionMode, ...] = (
+        "aead_xchacha20_poly1305_rtpsize",
+    )
 
     @property
     def guild(self) -> Guild:
@@ -169,7 +171,7 @@ class VoiceClient(VoiceProtocol["Client"]):
         return self._connection.ssrc
 
     @property
-    def mode(self) -> SupportedModes:
+    def mode(self) -> TransportEncryptionMode:
         """The encryption / decryption mode the voice client is currently using."""
         return self._connection.mode
 
