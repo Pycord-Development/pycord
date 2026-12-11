@@ -31,12 +31,21 @@ import threading
 import time
 from collections.abc import Callable, Coroutine
 from operator import itemgetter
-from typing import TYPE_CHECKING, Any, Generic, Literal, Protocol, cast, overload
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Generic,
+    Literal,
+    Protocol,
+    TypeVarTuple,
+    Unpack,
+    cast,
+    overload,
+)
 
 import davey
 import nacl.secret
 from nacl.exceptions import CryptoError
-from typing_extensions import TypeVarTuple, Unpack
 
 from discord.utils import log_future_exception
 

@@ -1111,7 +1111,7 @@ class Member(discord.abc.Messageable, _UserTag):
         """|coro|
 
         Applies a timeout to a member in the guild for a set duration. A shortcut method for :meth:`~.timeout`, and
-        equivalent to ``timeout(until=datetime.utcnow() + duration, reason=reason)``.
+        equivalent to ``timeout(until=datetime.datetime.now(datetime.UTC) + duration, reason=reason)``.
 
         You must have the :attr:`~Permissions.moderate_members` permission to
         timeout a member.

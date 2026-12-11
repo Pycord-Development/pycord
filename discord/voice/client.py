@@ -31,10 +31,9 @@ import logging
 import struct
 import warnings
 from collections.abc import Callable, Coroutine
-from typing import TYPE_CHECKING, Any, Literal, cast, overload
+from typing import TYPE_CHECKING, Any, Literal, Unpack, cast, overload
 
 import nacl.secret
-from typing_extensions import Unpack
 
 from discord import opus
 from discord.enums import SpeakingState, try_enum
@@ -50,9 +49,7 @@ from .receive import AudioReader
 from .state import VoiceConnectionState
 
 if TYPE_CHECKING:
-    from typing import ParamSpec, TypeVar
-
-    from typing_extensions import TypeVarTuple
+    from typing import ParamSpec, TypeVar, TypeVarTuple
 
     from discord import abc
     from discord.client import Client
