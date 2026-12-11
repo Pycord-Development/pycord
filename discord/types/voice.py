@@ -60,7 +60,6 @@ GuildVoiceState = VoiceState
 class VoiceRegion(TypedDict):
     id: str
     name: str
-    vip: bool
     optimal: bool
     deprecated: bool
     custom: bool

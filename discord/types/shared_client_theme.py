@@ -22,19 +22,15 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 """
 
-try:
-    import davey
-except ImportError:
-    HAS_DAVEY = False
-    DAVE_PROTOCOL_VERSION = 0
-else:
-    HAS_DAVEY = True
-    DAVE_PROTOCOL_VERSION = davey.DAVE_PROTOCOL_VERSION
+from typing import Literal, TypedDict
 
-try:
-    import nacl.secret
-    import nacl.utils
-except ImportError:
-    HAS_NACL = False
-else:
-    HAS_NACL = True
+from typing_extensions import NotRequired
+
+SharedClientThemeBaseType = Literal[0, 1, 2, 3, 4]
+
+
+class SharedClientTheme(TypedDict):
+    colors: list[str]
+    gradient_angle: int
+    base_mix: int
+    base_theme: NotRequired[SharedClientThemeBaseType]

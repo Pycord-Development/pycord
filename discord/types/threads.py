@@ -27,7 +27,6 @@ from __future__ import annotations
 
 from typing import Literal, NotRequired, TypedDict
 
-from ..flags import ChannelFlags
 from .snowflake import Snowflake
 
 ThreadType = Literal[10, 11, 12]
@@ -64,7 +63,7 @@ class Thread(TypedDict):
     message_count: int
     rate_limit_per_user: int
     thread_metadata: ThreadMetadata
-    flags: ChannelFlags
+    flags: int
     total_message_sent: int
 
 

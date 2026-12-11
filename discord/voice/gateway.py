@@ -35,11 +35,7 @@ from collections.abc import Callable, Coroutine
 from typing import TYPE_CHECKING, Any
 
 import aiohttp
-
-from .utils.dependencies import HAS_DAVEY
-
-if HAS_DAVEY:
-    import davey
+import davey
 
 from discord import utils
 from discord.enums import SpeakingState
@@ -61,7 +57,7 @@ _log = logging.getLogger(__name__)
 
 class KeepAliveHandler(KeepAliveHandlerBase):
     if TYPE_CHECKING:
-        ws: VoiceWebSocket
+        ws: VoiceWebSocket  # pyright: ignore[reportIncompatibleVariableOverride]
 
     def __init__(
         self,
@@ -130,24 +126,34 @@ class VoiceWebSocket(DiscordWebSocket):
             self._hook = hook or state.ws_hook  # type: ignore
 
     @property
-    def token(self) -> str | None:
+    def token(
+        self,
+    ) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         return self.state.token
 
     @token.setter
-    def token(self, value: str | None) -> None:
+    def token(
+        self, value: str | None
+    ) -> None:  # pyright: ignore[reportIncompatibleVariableOverride]
         self.state.token = value
 
     @property
-    def session_id(self) -> str | None:
+    def session_id(
+        self,
+    ) -> str | None:  # pyright: ignore[reportIncompatibleVariableOverride]
         return self.state.session_id
 
     @session_id.setter
-    def session_id(self, value: str | None) -> None:
+    def session_id(
+        self, value: str | None
+    ) -> None:  # pyright: ignore[reportIncompatibleVariableOverride]
         self.state.session_id = value
 
     @property
     def self_id(self) -> int:
-        return self._connection.self_id
+        self_id = self._connection.self_id
+        assert self_id is not None
+        return self_id
 
     async def _hook(self, *args: Any) -> Any:
         pass
@@ -179,7 +185,7 @@ class VoiceWebSocket(DiscordWebSocket):
         }
         await self.send_as_json(payload)
 
-    async def received_message(self, msg: Any, /):
+    async def received_message(self, msg: Any, /) -> None:
         _log.debug("Voice websocket frame received: %s", msg)
         op = msg["op"]
         data = msg.get("d", {})  # this key should ALWAYS be given, but guard anyways
@@ -197,8 +203,9 @@ class VoiceWebSocket(DiscordWebSocket):
             self._keep_alive.ack()
         elif op == OpCodes.resumed:
             _log.info(
-                f"Voice connection on channel ID {self.state.channel_id} (guild {self.state.guild_id}) was "
-                "successfully RESUMED.",
+                "Voice connection on channel ID %s (guild %s) was successfully RESUMED.",
+                self.state.channel_id,
+                self.state.guild_id,
             )
         elif op == OpCodes.session_description:
             state.mode = data["mode"]
@@ -207,9 +214,11 @@ class VoiceWebSocket(DiscordWebSocket):
             await state.reinit_dave_session()
         elif op == OpCodes.hello:
             interval = data["heartbeat_interval"] / 1000.0
-            self._keep_alive = KeepAliveHandler(
-                ws=self,
-                interval=min(interval, 5),
+            self._keep_alive = (
+                KeepAliveHandler(  # pyright: ignore[reportIncompatibleVariableOverride]
+                    ws=self,
+                    interval=min(interval, 5),
+                )
             )
             self._keep_alive.start()
         elif state.dave_session:
@@ -228,7 +237,7 @@ class VoiceWebSocket(DiscordWebSocket):
                     await state.execute_dave_transition(data["transition_id"])
                 else:
                     if data["protocol_version"] == 0 and state.dave_session:
-                        state.dave_session.set_passthrough_mode(True, 10)
+                        state.dave_session.set_passthrough_mode(True, 120)
                     await self.send_dave_transition_ready(transition_id)
             elif op == OpCodes.dave_execute_transition:
                 _log.info(
@@ -347,7 +356,9 @@ class VoiceWebSocket(DiscordWebSocket):
         state.endpoint_ip = data["ip"]
 
         _log.debug(
-            f"Connecting to {state.endpoint_ip} (port {state.voice_port}).",
+            "Connecting to %s (port %s).",
+            state.endpoint_ip,
+            state.voice_port,
         )
 
         await self.loop.sock_connect(
@@ -392,7 +403,9 @@ class VoiceWebSocket(DiscordWebSocket):
         struct.pack_into(">I", packet, 4, state.ssrc)
 
         _log.debug(
-            f"Sending IP discovery packet for voice in channel {state.channel_id} (guild {state.guild_id})"
+            "Sending IP discovery packet for voice in channel %s (guild %s)",
+            state.channel_id,
+            state.guild_id,
         )
         await self.loop.sock_sendall(state.socket, packet)
 
@@ -430,9 +443,16 @@ class VoiceWebSocket(DiscordWebSocket):
 
     async def load_secret_key(self, data: dict[str, Any]) -> None:
         _log.debug(
-            f"Received secret key for voice connection in channel {self.state.channel_id} (guild {self.state.guild_id})"
+            "Received secret key for voice connection in channel %s (guild %s)",
+            self.state.channel_id,
+            self.state.guild_id,
         )
         self.secret_key = self.state.secret_key = data["secret_key"]
+
+        reader = self.state.client._reader
+        if reader:
+            reader.update_secret_key(bytes(data["secret_key"]))
+
         await self.speak(SpeakingState.none)
 
     async def poll_event(self) -> None:

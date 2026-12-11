@@ -25,7 +25,7 @@ DEALINGS IN THE SOFTWARE.
 
 from __future__ import annotations
 
-from typing import Literal, NotRequired, TypedDict, Union
+from typing import Literal, NotRequired, TypedDict
 
 from .snowflake import Snowflake
 from .user import User
@@ -60,7 +60,7 @@ class GuildSticker(BaseSticker):
     guild_id: Snowflake
 
 
-Sticker = Union[BaseSticker, StandardSticker, GuildSticker]
+Sticker = BaseSticker | StandardSticker | GuildSticker
 
 
 class StickerPack(TypedDict):
