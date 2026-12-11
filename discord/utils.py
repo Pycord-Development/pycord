@@ -63,6 +63,7 @@ from typing import (
     ForwardRef,
     Generic,
     Literal,
+    LiteralString,
     ParamSpec,
     Protocol,
     TypeVar,
@@ -70,7 +71,6 @@ from typing import (
     overload,
 )
 
-from typing_extensions import LiteralString
 from typing_extensions import deprecated as ext_deprecated
 
 if TYPE_CHECKING:

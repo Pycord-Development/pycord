@@ -28,7 +28,8 @@ from __future__ import annotations
 import types
 from collections import namedtuple
 from collections.abc import Callable
-from enum import Enum as _Enum, IntEnum
+from enum import Enum as _Enum
+from enum import IntEnum
 from typing import TYPE_CHECKING, Any, ClassVar, TypeVar, Union
 
 from .utils import warn_deprecated
