@@ -71,7 +71,7 @@ dev = [
     "mdformat==1.0",
     "mdformat-gfm==1.0",
     "mdformat-gfm-alerts==2.1",
-    "black==26.10.1",
+    "black==26.12.0",
     "basedpyright~=1.40.2",
     { include-group = "test" },
     { include-group = "tox" },
@@ -93,7 +93,7 @@ docs = [
     "sphinxext-opengraph==0.13.0",
     "sphinx-copybutton==0.5.2",
     "furo==2025.12.19",
-    "sphinx-autodoc-typehints==3.17.5",
+    "sphinx-autodoc-typehints==3.17.8",
     "sphinx-intl==2.4.0",
     "typing_extensions==4.16.0",
     # used by scripts/docs_json_exporter.py to parse the built HTML
