@@ -180,7 +180,7 @@ class BaseModal(ItemInterface):
 
         Parameters
         ----------
-        item: Union[:class:`ModalItem`]
+        item: :class:`ModalItem`
             The item to add to the modal
         """
 
@@ -270,18 +270,18 @@ class Modal(BaseModal):
 
     Parameters
     ----------
-    children: Union[:class:`InputText`]
+    children: :class:`InputText`
         The initial items that are displayed in the modal. Only supports :class:`discord.ui.InputText`; for newer modal features, see :class:`DesignerModal`.
     title: :class:`str`
         The title of the modal.
         Must be 45 characters or fewer.
-    custom_id: Optional[:class:`str`]
+    custom_id: :class:`str` | :obj:`None`
         The ID of the modal that gets received during an interaction.
         Must be 100 characters or fewer.
-    timeout: Optional[:class:`float`]
+    timeout: :class:`float` | :obj:`None`
         Timeout in seconds from last interaction with the UI before no longer accepting input.
         If ``None`` then there is no timeout.
-    store: Optional[:class:`bool`]
+    store: :class:`bool` | :obj:`None`
         Whether this modal should be stored for callback listening. Setting it to ``False`` will ignore its callback and prevent item values from being refreshed. Defaults to ``True``.
     """
 
@@ -354,13 +354,13 @@ class Modal(BaseModal):
 
         Parameters
         ----------
-        item: Union[class:`InputText`]
+        item: :class:`InputText`
             The item to remove from the modal.
         """
 
         super().remove_item(item)
         try:
-            self.__weights.remove_item(item)
+            self._weights.remove_item(item)
         except ValueError:
             pass
         return self
@@ -387,32 +387,20 @@ class DesignerModal(BaseModal):
 
     Parameters
     ----------
-    children: Union[:class:`ModalItem`]
+    children: :class:`ModalItem`
         The initial items that are displayed in the modal..
     title: :class:`str`
         The title of the modal.
         Must be 45 characters or fewer.
-    custom_id: Optional[:class:`str`]
+    custom_id: :class:`str` | :obj:`None`
         The ID of the modal that gets received during an interaction.
         Must be 100 characters or fewer.
-    timeout: Optional[:class:`float`]
+    timeout: :class:`float` | :obj:`None`
         Timeout in seconds from last interaction with the UI before no longer accepting input.
         If ``None`` then there is no timeout.
-    store: Optional[:class:`bool`]
+    store: :class:`bool` | :obj:`None`
         Whether this modal should be stored for callback listening. Setting it to ``False`` will ignore its callback and prevent item values from being refreshed. Defaults to ``True``.
     """
-
-    def __init__(
-        self,
-        *children: ModalItem,
-        title: str,
-        custom_id: str | None = None,
-        timeout: float | None = None,
-        store: bool = True,
-    ) -> None:
-        super().__init__(
-            *children, title=title, custom_id=custom_id, timeout=timeout, store=store
-        )
 
     @property
     def children(self) -> list[ModalItem]:
@@ -428,7 +416,7 @@ class DesignerModal(BaseModal):
                 )
             if isinstance(item, (InputText,)):
                 raise TypeError(
-                    f"DesignerModal does not accept InputText directly. Use Label instead."
+                    "DesignerModal does not accept InputText directly. Use Label instead."
                 )
         self._children = value
 
@@ -437,13 +425,13 @@ class DesignerModal(BaseModal):
 
         Parameters
         ----------
-        item: Union[:class:`ModalItem`]
+        item: :class:`ModalItem`
             The item to add to the modal
         """
 
         if isinstance(item, (InputText,)):
             raise TypeError(
-                f"DesignerModal does not accept InputText directly. Use Label instead."
+                "DesignerModal does not accept InputText directly. Use Label instead."
             )
 
         super().add_item(item)
@@ -460,7 +448,9 @@ class _ModalWeights:
     def __init__(self, children: list[InputText]):
         self.weights: list[int] = [0, 0, 0, 0, 0]
 
-        key = lambda i: sys.maxsize if i.row is None else i.row
+        def key(i):
+            return sys.maxsize if i.row is None else i.row
+
         children = sorted(children, key=key)
         for row, group in groupby(children, key=key):
             for item in group:
