@@ -123,7 +123,7 @@ class VoiceClient(VoiceProtocol["Client"]):
         self._event_listeners: dict[
             str, list[Callable[..., Coroutine[Any, Any, Any]]]
         ] = {}
-        self._reader: AudioReader[Unpack[tuple[Any, ...]]] = MISSING
+        self._reader: AudioReader[*tuple[Any, ...]] = MISSING
 
     @staticmethod
     def _set_future_result_if_pending(
@@ -676,16 +676,16 @@ class VoiceClient(VoiceProtocol["Client"]):
     def start_recording(
         self,
         sink: Sink,
-        callback: AfterCallback[Unpack[Ts]],
-        *args: Unpack[Ts],
+        callback: AfterCallback[*Ts],
+        *args: *Ts,
         sync_start: bool = MISSING,
     ) -> None: ...
 
     def start_recording(
         self,
         sink: Sink,
-        callback: AfterCallback[Unpack[Ts]] | None = None,
-        *args: Unpack[Ts],
+        callback: AfterCallback[*Ts] | None = None,
+        *args: *Ts,
         sync_start: bool = MISSING,
     ) -> None:
         r"""Start recording the audio from the current connected channel to the provided sink.
