@@ -26,7 +26,6 @@ DEALINGS IN THE SOFTWARE.
 from __future__ import annotations
 
 import asyncio
-import concurrent.futures
 import logging
 import sys
 import threading
@@ -189,7 +188,7 @@ class KeepAliveHandler(threading.Thread):
                     try:
                         f.result(10)
                         break
-                    except concurrent.futures.TimeoutError:
+                    except TimeoutError:
                         total += 10
                         try:
                             frame = sys._current_frames()[self._main_thread_id]
