@@ -255,7 +255,6 @@ class _GuildCreateGuild(TypedDict):
     premium_progress_bar_enabled: NotRequired[bool]
     safety_alerts_channel_id: Snowflake | None
     incidents_data: IncidentsData | None
-    guild_scheduled_events: NotRequired[list[ScheduledEvent]]
     # extra fields for this event below. Duplicated because of redefining required fields
 
     joined_at: str
@@ -267,6 +266,9 @@ class _GuildCreateGuild(TypedDict):
     channels: list[Channel]
     threads: list[Thread]
     presences: list[PresenceUpdateEvent]
+    stage_instances: list[StageInstance]
+    guild_scheduled_events: list[ScheduledEvent]
+    soundboard_sounds: list[SoundboardSound]
 
 
 GuildCreateEvent = _GuildCreateGuild | UnavailableGuild

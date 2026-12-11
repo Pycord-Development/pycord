@@ -270,6 +270,7 @@ class Message(TypedDict):
     poll: NotRequired[Poll]
     call: NotRequired[MessageCall]
     shared_client_theme: NotRequired[SharedClientTheme]
+    actor: NotRequired[User]
 
 
 class MessagePin(TypedDict):
