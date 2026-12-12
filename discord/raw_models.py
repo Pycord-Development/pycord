@@ -610,7 +610,7 @@ class RawTypingEvent(_RawReprMixin):
         self.channel_id: int = int(data["channel_id"])
         self.user_id: int = int(data["user_id"])
         self.when: datetime.datetime = datetime.datetime.fromtimestamp(
-            data.get("timestamp"), tz=datetime.timezone.utc
+            data.get("timestamp"), tz=datetime.UTC
         )
         self.member: Member | None = None
         self.guild_id: int | None = utils._get_as_snowflake(data, "guild_id")
@@ -1215,9 +1215,7 @@ class RawVoiceChannelStartTimeUpdateEvent(_RawReprMixin):
         self.id: int = int(data["id"])
         self.guild_id: int = int(data["guild_id"])
         self.voice_start_time: datetime.datetime | None = (
-            datetime.datetime.fromtimestamp(
-                data["voice_start_time"], tz=datetime.timezone.utc
-            )
+            datetime.datetime.fromtimestamp(data["voice_start_time"], tz=datetime.UTC)
             if data.get("voice_start_time")
             else None
         )
