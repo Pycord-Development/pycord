@@ -222,7 +222,7 @@ class EnumMeta(type):
 
 
 if TYPE_CHECKING:
-    from enum import Enum
+    Enum = _Enum
 else:
 
     class Enum(metaclass=EnumMeta):
