@@ -26,4 +26,4 @@ Examples of Non-Breaking Changes
 - Changing the behaviour of a function to fix a bug.
 - Changes in the documentation.
 - Modifying the internal HTTP handling.
-- Upgrading the dependencies to a new version, major or otherwise. This includes the library's supported Python versions.
+- Dependency upgrades, including major version bumps, and changes to the supported Python versions.
