@@ -44,15 +44,15 @@ if TYPE_CHECKING:
     from .types.message import ReactionCountDetails as ReactionCountDetailsPayload
 
 
-T = TypeVar(
-    "T",
+EmojiStrT = TypeVar(
+    "EmojiStrT",
     bound="PartialEmoji | GuildEmoji | AppEmoji | str",
     default="PartialEmoji | GuildEmoji | AppEmoji | str",
 )
-C = TypeVar("C", bound="PartialEmoji | GuildEmoji | AppEmoji")
+EmojiT = TypeVar("EmojiT", bound="PartialEmoji | GuildEmoji | AppEmoji")
 
 
-class Reaction(Generic[T]):
+class Reaction(Generic[EmojiStrT]):
     """Represents a reaction to a message.
 
     Depending on the way this object was created, some of the attributes can
@@ -113,8 +113,8 @@ class Reaction(Generic[T]):
         emoji: PartialEmoji | GuildEmoji | AppEmoji | str | None = None,
     ):
         self.message: Message = message
-        self.emoji: T = cast(
-            T, emoji or message._state.get_reaction_emoji(data["emoji"])
+        self.emoji: EmojiStrT = cast(
+            EmojiStrT, emoji or message._state.get_reaction_emoji(data["emoji"])
         )
         self.count: int = data.get("count", 1)
         self._count_details: ReactionCountDetailsPayload = data.get("count_details", {})
@@ -151,7 +151,7 @@ class Reaction(Generic[T]):
     def is_custom_emoji(self: Reaction[str]) -> Literal[False]: ...
 
     @overload
-    def is_custom_emoji(self: Reaction[C]) -> Literal[True]: ...
+    def is_custom_emoji(self: Reaction[EmojiT]) -> Literal[True]: ...
 
     @overload
     def is_custom_emoji(self) -> bool: ...
