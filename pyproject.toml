@@ -12,7 +12,7 @@ authors = [
 ]
 description = "A Python wrapper for the Discord API"
 readme = { content-type = "text/x-rst", file = "README.rst" }
-requires-python = ">=3.10, <3.15"
+requires-python = ">=3.11, <3.16"
 license = "MIT"
 license-files = ["LICENSE"]
 classifiers = [
@@ -20,11 +20,11 @@ classifiers = [
     "Intended Audience :: Developers",
     "Natural Language :: English",
     "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Internet",
     "Topic :: Software Development :: Libraries",
     "Topic :: Software Development :: Libraries :: Python Modules",
@@ -131,13 +131,13 @@ include = [
 ]
 
 [tool.black]
-target-version = ['py310', 'py311', 'py312', 'py313', 'py314']
+target-version = ['py311', 'py312', 'py313', 'py314', 'py315']
 
 [tool.isort]
 profile = "black"
 
 [tool.pylint.main]
-py-version = "3.10"
+py-version = "3.11"
 ignore-patterns = ["_version\\.py"]
 load-plugins = [
     "pylint.extensions.comparison_placement",
@@ -229,7 +229,7 @@ asyncio_default_fixture_loop_scope = "function"
 
 [tool.tox]
 requires = [{ replace = "ref", of = ["dependency-groups", "tox"], extend = true }]
-env_list = ["3.14", "3.13", "3.12", "3.11", "3.10", "3.14-novoice"]
+env_list = ["3.15", "3.14", "3.13", "3.12", "3.11", "3.15-novoice"]
 
 [tool.tox.env_run_base]
 description = "run unit tests"
@@ -239,7 +239,7 @@ uv_sync_flags = ["--frozen"]
 dependency_groups = ["test"]
 extras = ["voice"]
 
-[tool.tox.env."3.14-novoice"]
+[tool.tox.env."3.15-novoice"]
 description = "run import and warning tests without the voice extra"
 commands = [[
     "pytest",
@@ -250,14 +250,14 @@ extras = []
 
 # GitHub actions
 [tool.tox.gh.python]
-"3.14" = ["3.14", "3.14-novoice"]
+"3.15" = ["3.15", "3.15-novoice"]
+"3.14" = ["3.14"]
 "3.13" = ["3.13"]
 "3.12" = ["3.12"]
 "3.11" = ["3.11"]
-"3.10" = ["3.10"]
 
 [tool.basedpyright]
-pythonVersion = "3.10"
+pythonVersion = "3.11"
 typeCheckingMode = "all"
 # reportAny = false # Occurs too often in pycord internals to leave it off, false positives are very rare
 reportPrivateUsage = false
