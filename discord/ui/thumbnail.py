@@ -70,9 +70,9 @@ class Thumbnail(ViewItem[V]):
         self,
         url: str,
         *,
-        description: str = None,
+        description: str | None = None,
         spoiler: bool = False,
-        id: int = None,
+        id: int | None = None,
     ):
         super().__init__()
 
