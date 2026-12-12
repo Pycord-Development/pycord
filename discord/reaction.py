@@ -25,7 +25,9 @@ DEALINGS IN THE SOFTWARE.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Generic, Literal, cast, overload
+
+from typing_extensions import TypeVar
 
 from .colour import Colour
 from .enums import ReactionType
@@ -42,7 +44,15 @@ if TYPE_CHECKING:
     from .types.message import ReactionCountDetails as ReactionCountDetailsPayload
 
 
-class Reaction:
+T = TypeVar(
+    "T",
+    bound="PartialEmoji | GuildEmoji | AppEmoji | str",
+    default="PartialEmoji | GuildEmoji | AppEmoji | str",
+)
+C = TypeVar("C", bound="PartialEmoji | GuildEmoji | AppEmoji")
+
+
+class Reaction(Generic[T]):
     """Represents a reaction to a message.
 
     Depending on the way this object was created, some of the attributes can
@@ -103,8 +113,8 @@ class Reaction:
         emoji: PartialEmoji | GuildEmoji | AppEmoji | str | None = None,
     ):
         self.message: Message = message
-        self.emoji: PartialEmoji | GuildEmoji | AppEmoji | str = (
-            emoji or message._state.get_reaction_emoji(data["emoji"])
+        self.emoji: T = cast(
+            T, emoji or message._state.get_reaction_emoji(data["emoji"])
         )
         self.count: int = data.get("count", 1)
         self._count_details: ReactionCountDetailsPayload = data.get("count_details", {})
@@ -137,7 +147,15 @@ class Reaction:
         """Returns :class:`ReactionCountDetails` for the individual counts of normal and super reactions made."""
         return ReactionCountDetails(self._count_details)
 
-    # TODO: typeguard
+    @overload
+    def is_custom_emoji(self: Reaction[str]) -> Literal[False]: ...
+
+    @overload
+    def is_custom_emoji(self: Reaction[C]) -> Literal[True]: ...
+
+    @overload
+    def is_custom_emoji(self) -> bool: ...
+
     def is_custom_emoji(self) -> bool:
         """If this is a custom emoji."""
         return not isinstance(self.emoji, str)
