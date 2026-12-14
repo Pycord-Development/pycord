@@ -47,6 +47,10 @@ These changes are available on the `master` branch, but have not yet been releas
   `ScheduledEvent`, `Guild.create_scheduled_event`, and `ScheduledEvent.edit`, and added `use_cache`
   to `ScheduledEvent.subscribers()`.
   ([#3025](https://github.com/Pycord-Development/pycord/pull/3025))
+- Added AVIF support to `Asset` formats.
+  ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
+- Added `animated` parameter to `Asset.with_format` and `Asset.replace`.
+  ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
 
 ### Changed
 
@@ -101,6 +105,8 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3363](https://github.com/Pycord-Development/pycord/pull/3363))
 - Fixed `ScheduledEvent` subscriber count not being kept in sync correctly.
   ([#3025](https://github.com/Pycord-Development/pycord/pull/3025))
+- Fixed animated assets converted to WebP or AVIF always being served as static images.
+  ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
 
 ### Deprecated
 
