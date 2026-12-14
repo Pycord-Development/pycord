@@ -320,7 +320,7 @@ class AuditLogChanges:
                     self.after,
                     entry,
                     elem["new_value"],
-                    attr,  # type: ignore
+                    attr,
                 )
                 continue
             if attr in [
@@ -333,7 +333,7 @@ class AuditLogChanges:
                     self.before,
                     entry,
                     elem["new_value"],
-                    attr,  # type: ignore
+                    attr,
                 )
                 continue
 
