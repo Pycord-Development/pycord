@@ -57,6 +57,7 @@ if TYPE_CHECKING:
         BulkMessageDeleteEvent,
         ChannelInfoChannel,
         GuildMemberRemoveEvent,
+        GuildMemberUpdateEvent,
         IntegrationDeleteEvent,
         MessageDeleteEvent,
         MessagePollVoteEvent,
@@ -75,7 +76,6 @@ if TYPE_CHECKING:
         VoiceServerUpdateEvent,
         VoiceStateUpdateEvent,
     )
-    from .types.member import MemberUpdateEvent
     from .user import User
 
 
@@ -1181,10 +1181,10 @@ class RawMemberUpdateEvent(_RawReprMixin):
         "member",
     )
 
-    def __init__(self, data: MemberUpdateEvent, member: Member) -> None:
+    def __init__(self, data: GuildMemberUpdateEvent, member: Member) -> None:
         self.guild_id: int = int(data["guild_id"])
         self.user_id: int = int(data["user"]["id"])
-        self.data: MemberUpdateEvent = data
+        self.data: GuildMemberUpdateEvent = data
         self.cached_member: Member | None = None
         self.member: Member = member
 

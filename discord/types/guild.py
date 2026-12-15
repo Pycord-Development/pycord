@@ -230,6 +230,14 @@ class InviteGuild(TypedDict):
     welcome_screen: NotRequired[WelcomeScreen]
 
 
+class PartialInteractionGuild(TypedDict):
+    """A partial guild inside an interaction object. Neither documented nor part of the OpenAPI spec"""
+
+    id: Snowflake
+    locale: str
+    features: list[GuildFeature]
+
+
 class GuildPruneCount(TypedDict):
     """Returned when getting the guild prune count. Number of members that would be kicked in a prune"""
 

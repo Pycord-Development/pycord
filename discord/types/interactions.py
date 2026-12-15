@@ -34,9 +34,9 @@ if TYPE_CHECKING:
     from .channel import ChannelType, PartialChannel
     from .components import Component, ComponentType
     from .embed import Embed
-    from .guild import Guild
+    from .guild import Guild, PartialInteractionGuild
     from .member import Member, PartialMember
-    from .message import AllowedMentions, Attachment, Message
+    from .message import AllowedMentions, Attachment, Message, PartialAttachment
     from .monetization import Entitlement
     from .poll import CreatePoll
     from .role import Role
@@ -375,7 +375,7 @@ class Interaction(TypedDict):
     application_id: Snowflake
     type: InteractionType
     data: NotRequired[InteractionData]
-    guild: NotRequired[Guild]
+    guild: NotRequired[PartialInteractionGuild]
     guild_id: NotRequired[Snowflake]
     channel_id: NotRequired[Snowflake]
     channel: NotRequired[PartialChannel]
@@ -432,7 +432,7 @@ class InteractionApplicationCommandCallbackData(TypedDict):
     allowed_mentions: NotRequired[AllowedMentions]
     flags: NotRequired[int]
     components: NotRequired[list[Component]]
-    attachments: NotRequired[list[Attachment]]  # Partial attachments
+    attachments: NotRequired[list[PartialAttachment]]
     poll: NotRequired[CreatePoll]
 
 

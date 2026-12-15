@@ -44,7 +44,7 @@ ScheduledEventEntityType = Literal[
     2,  # VOICE
     3,  # EXTERNAL
 ]
-ScheduledEventPrivacyLevel = Literal[2,]  # GUILD_ONLY
+ScheduledEventPrivacyLevel = Literal[2]  # GUILD_ONLY
 
 
 class ScheduledEventEntityMetadata(TypedDict):

@@ -57,14 +57,16 @@ class PartialWebhook(TypedDict):
 
 
 class FollowerWebhook(PartialWebhook):
+    application_id: Snowflake | None
+    avatar: str | None
     channel_id: Snowflake
+    name: str
     source_guild: NotRequired[
         SourceGuild
     ]  # Only missing if the source guild can't be accessed anymore
     source_channel: NotRequired[
         PartialChannel
     ]  # Only missing if the source guild can't be accessed anymore
-    webhook_id: Snowflake
 
 
 class Webhook(PartialWebhook):

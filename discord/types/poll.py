@@ -31,7 +31,7 @@ from typing_extensions import NotRequired
 if TYPE_CHECKING:
     from .emoji import Emoji
 
-PollLayoutType = Literal[1,]  # DEFAULT
+PollLayoutType = Literal[1]  # DEFAULT
 
 
 class PollMedia(TypedDict):

@@ -80,7 +80,7 @@ class Attachment(TypedDict):
     filename: str
     title: NotRequired[str]
     description: NotRequired[str]
-    content_type: NotRequired[str]  # MMIME type i.e. image/png
+    content_type: NotRequired[str]  # MIME type i.e. image/png
     size: int  # Filesize in bytes
     url: str
     proxy_url: str
@@ -95,6 +95,15 @@ class Attachment(TypedDict):
     clip_participants: NotRequired[list[User]]
     clip_created_at: NotRequired[str]
     application: NotRequired[ApplicationInfo | None]
+
+
+class PartialAttachment(TypedDict):
+    """A partial attachment inside interaction callback data objects"""
+
+    filename: str
+    description: NotRequired[
+        str
+    ]  # MIGHT be required, but docs are unclear + see above on Attachment
 
 
 MessageActivityType = Literal[

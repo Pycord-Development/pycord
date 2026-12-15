@@ -27,6 +27,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Literal, TypedDict
 
+from appinfo import InviteApplication
 from typing_extensions import NotRequired
 
 from .guild import (
@@ -100,9 +101,9 @@ class Invite(IncompleteInvite):
     guild: NotRequired[InviteGuild]
     inviter: NotRequired[User]
     guild_scheduled_event: NotRequired[ScheduledEvent]
-    target_user: NotRequired[PartialUser]
+    target_user: NotRequired[User]
     target_type: NotRequired[InviteTargetType]
-    target_application: NotRequired[PartialApplicationInfo]
+    target_application: NotRequired[InviteApplication]
     flags: NotRequired[int]
     roles: NotRequired[list[PartialRole]]
     # Following fields are undocumented

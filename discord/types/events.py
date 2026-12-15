@@ -415,7 +415,7 @@ class IntegrationCreateEvent(TypedDict):
     subscriber_count: NotRequired[int]
     revoked: NotRequired[bool]
     application: NotRequired[IntegrationApplication]
-    scopes: NotRequired[str]
+    scopes: NotRequired[list[str]]
     # extra field for this event
     guild_id: Snowflake
 
@@ -492,7 +492,7 @@ class ReactionAddEvent(TypedDict):
     message_author_id: NotRequired[Snowflake]
     burst: bool
     burst_colors: NotRequired[list[str]]
-    type: int
+    type: ReactionType
 
 
 class ReactionRemoveEvent(TypedDict):
