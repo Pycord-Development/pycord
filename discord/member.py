@@ -67,7 +67,6 @@ if TYPE_CHECKING:
     from .types.events import PresenceUpdateEvent
     from .types.member import Member as MemberPayload
     from .types.member import MemberUpdateEvent as MemberUpdateEventPayload
-    from .types.member import PartialMember as PartialMemberPayload
     from .types.member import UserWithMember as UserWithMemberPayload
     from .types.user import User as UserPayload
     from .types.voice import VoiceState as GuildVoiceStatePayload

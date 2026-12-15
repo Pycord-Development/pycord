@@ -36,12 +36,11 @@ if TYPE_CHECKING:
     from .embed import Embed
     from .guild import Guild
     from .member import Member, PartialMember
-    from .message import Attachment, PartialMessage
+    from .message import AllowedMentions, Attachment, Message
     from .monetization import Entitlement
     from .poll import CreatePoll
     from .role import Role
     from .user import User
-    from .message import AllowedMentions, Message
 
 from typing_extensions import NotRequired
 

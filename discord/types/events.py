@@ -215,6 +215,7 @@ EntitlementDeleteEvent = Entitlement
 class _GuildCreateGuild(TypedDict):
     """The full version of the guild object sent during GUILD_CREATE, including extra fields"""
 
+    id: Snowflake
     name: str
     icon: str | None
     icon_hash: NotRequired[str | None]

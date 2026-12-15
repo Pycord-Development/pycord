@@ -64,11 +64,17 @@ class Poll(TypedDict):
     results: NotRequired[PollResults]
 
 
+class CreatePollAnswer(TypedDict):
+    """An answer when creating a poll. ``answer_id`` is assigned by Discord and only present in responses."""
+
+    poll_media: PollMedia
+
+
 class CreatePoll(TypedDict):
     """The allowed fields when creating a poll"""
 
     question: PollMedia
-    answers: list[PollAnswer]
+    answers: list[CreatePollAnswer]
     duration: NotRequired[int]
     allow_multiselect: NotRequired[bool]
     layout_type: NotRequired[PollLayoutType]

@@ -213,7 +213,20 @@ class GuildWithCounts(Guild):
     approximate_presence_count: int
 
 
-class InviteGuild(GuildPreview):
+class InviteGuild(TypedDict):
+    """The partial guild object sent in an invite. Member and presence counts are part of the invite."""
+
+    id: Snowflake
+    name: str
+    icon: str | None
+    splash: str | None
+    banner: str | None
+    description: str | None
+    features: list[GuildFeature]
+    verification_level: VerificationLevel
+    vanity_url_code: str | None
+    nsfw_level: NotRequired[AgeRestrictionLevel]
+    premium_subscription_count: NotRequired[int]
     welcome_screen: NotRequired[WelcomeScreen]
 
 

@@ -483,7 +483,7 @@ class PartialAppInfo:
         The application description.
     rpc_origins: List[:class:`str`] | :obj:`None`
         A list of RPC origin URLs, if RPC is enabled.
-    summary: :class:`str`
+    summary: :class:`str` | :obj:`None`
         If this application is a game sold on Discord,
         this field will be the summary field for the store page of its primary SKU.
     verify_key: :class:`str`
