@@ -1035,6 +1035,7 @@ class AutoModTriggerType(Enum):
     spam = 3
     keyword_preset = 4
     mention_spam = 5
+    member_profile = 6
 
 
 class AutoModEventType(Enum):
