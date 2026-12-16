@@ -38,6 +38,10 @@ if TYPE_CHECKING:
     from .state import ConnectionState
     from .types.appinfo import AppInfo as AppInfoPayload
     from .types.appinfo import AppInstallParams as AppInstallParamsPayload
+    from .types.appinfo import (
+        ApplicationIntegrationType,
+        ApplicationIntegrationTypeConfiguration,
+    )
     from .types.appinfo import PartialAppInfo as PartialAppInfoPayload
     from .types.appinfo import Team as TeamPayload
     from .user import User
@@ -549,7 +553,7 @@ class AppInstallParams:
         self.scopes: list[str] = data.get("scopes", [])
         self.permissions: Permissions = Permissions(int(data["permissions"]))
 
-    def _to_payload(self) -> dict[str, object]:
+    def _to_payload(self) -> AppInstallParamsPayload:
         """Serialize this object into an application install params payload.
 
         .. versionadded:: 2.8
@@ -584,30 +588,30 @@ class IntegrationTypesConfig:
         The configuration for the user installation context. Omit to leave unchanged; pass ``None`` to clear.
     """
 
-    __slots__ = ("guild", "user")
+    __slots__ = (
+        "guild",
+        "user",
+        "_guild_installation_enabled",
+        "_user_installation_enabled",
+    )
 
     def __init__(
         self,
         *,
-        guild: AppInstallParams | None = utils.MISSING,
-        user: AppInstallParams | None = utils.MISSING,
+        guild: AppInstallParams | None,
+        user: AppInstallParams | None,
+        guild_installation_enabled: bool,
+        user_installation_enabled: bool,
     ) -> None:
         self.guild: AppInstallParams | None = guild
         self.user: AppInstallParams | None = user
+        self._guild_installation_enabled: bool = guild_installation_enabled
+        self._user_installation_enabled: bool = user_installation_enabled
 
     @staticmethod
-    def _get_ctx(
-        raw: dict[int | str, dict[str, object] | None] | None, key: int
-    ) -> dict[str, object] | None:
-        if raw is None:
-            return None
-        if key in raw:
-            return raw[key]
-        skey = str(key)
-        return raw.get(skey)
-
-    @staticmethod
-    def _decode_ctx(value: dict[str, Any] | None) -> AppInstallParams | None:
+    def _decode_ctx(
+        value: ApplicationIntegrationTypeConfiguration | None,
+    ) -> AppInstallParams | None:
         if value is None:
             return None
         params: AppInstallParamsPayload | None = value.get("oauth2_install_params")
@@ -617,40 +621,60 @@ class IntegrationTypesConfig:
 
     @classmethod
     def from_payload(
-        cls, data: dict[int | str, dict[str, Any] | None] | None
+        cls,
+        data: (
+            dict[
+                ApplicationIntegrationType,
+                ApplicationIntegrationTypeConfiguration | None,
+            ]
+            | None
+        ),
     ) -> IntegrationTypesConfig | None:
         if data is None:
             return None
-
-        guild_ctx = utils.MISSING
-        user_ctx = utils.MISSING
+        guild_ctx = None
+        user_ctx = None
+        _guild_installation_enabled = False
+        _user_installation_enabled = False
         if "0" in data:
-            guild_ctx = cls._decode_ctx(cls._get_ctx(data, 0))
+            guild_ctx = cls._decode_ctx(data["0"])
+            _guild_installation_enabled = True
         if "1" in data:
-            user_ctx = cls._decode_ctx(cls._get_ctx(data, 1))
-
-        return cls(guild=guild_ctx, user=user_ctx)
+            user_ctx = cls._decode_ctx(data["1"])
+            _user_installation_enabled = True
+        return cls(
+            guild=guild_ctx,
+            user=user_ctx,
+            guild_installation_enabled=_guild_installation_enabled,
+            user_installation_enabled=_user_installation_enabled,
+        )
 
     def _encode_install_params(
         self, value: AppInstallParams | None
-    ) -> dict[str, dict[str, Any]] | None:
+    ) -> ApplicationIntegrationTypeConfiguration | None:
         if value is None:
             return None
         return {"oauth2_install_params": value._to_payload()}
 
-    def _to_payload(self) -> dict[int, dict[str, dict[str, Any]] | None]:
+    def _to_payload(
+        self,
+    ) -> dict[
+        ApplicationIntegrationType, ApplicationIntegrationTypeConfiguration | None
+    ]:
         """Serialize this configuration into the payload expected by the API.
 
         Returns
         -------
-        Dict[int, Dict[str, Dict[str, Any]] | None]
+        Dict[ApplicationIntegrationType, ApplicationIntegrationTypeConfiguration | None]
             Mapping of integration context IDs to encoded install parameters, or ``None`` to clear.
 
         .. versionadded:: 2.8
         """
-        payload: dict[int, dict[str, dict[str, Any]] | None] = {}
-        if self.guild is not utils.MISSING:
-            payload[0] = self._encode_install_params(self.guild)
-        if self.user is not utils.MISSING:
-            payload[1] = self._encode_install_params(self.user)
+        payload: dict[
+            ApplicationIntegrationType, ApplicationIntegrationTypeConfiguration | None
+        ] = {}
+        if self._guild_installation_enabled:
+            payload["0"] = self._encode_install_params(self.guild)
+        if self._user_installation_enabled:
+            payload["1"] = self._encode_install_params(self.user)
         return payload
