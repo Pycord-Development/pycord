@@ -1201,7 +1201,7 @@ class RawVoiceChannelStartTimeUpdateEvent(_RawReprMixin):
     guild_id: :class:`int`
         The guild ID where the voice channel start time update originated from.
     voice_start_time: :class:`datetime.datetime` | :obj:`None`
-        The new new voice channel start time.
+        The new voice channel start time.
     data: :class:`dict`
         The raw data sent by the `gateway <https://docs.discord.com/developers/events/gateway-events-events#voice-channel-start-time-update>`__.
     """
