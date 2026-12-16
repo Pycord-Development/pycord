@@ -403,12 +403,39 @@ class TestCommandSyncing:
         )
 
     async def test_guild_commands(self):
+        default_guild_command = TestCommandSyncing.dict_factory()
+        del default_guild_command["integration_types"]
+        del default_guild_command["contexts"]
         assert not await edit_needed(
-            MockSlashCommand(guild_ids=[1]), TestCommandSyncing.dict_factory()
+            MockSlashCommand(guild_ids=[1]), default_guild_command
         )
         assert not await edit_needed(
-            MockSlashCommand(), TestCommandSyncing.dict_factory(), debug_guilds=[1]
+            MockSlashCommand(), default_guild_command, debug_guilds=[1]
         )
+        # Test that 2 guild commands with the same name are handled.
+        b = DummyBot()
+        b.add_application_command(MockSlashCommand(guild_ids=[1]))
+        b.add_application_command(MockSlashCommand(guild_ids=[2]))
+        r = await b.get_desynced_commands(
+            guild_id=1, prefetched=[default_guild_command]
+        )
+        assert not r[0]["action"] == "edit"
+        r = await b.get_desynced_commands(
+            guild_id=1, prefetched=[default_guild_command]
+        )
+        assert not r[0]["action"] == "edit"
+        # Test when one is changed
+        b = DummyBot()
+        b.add_application_command(MockSlashCommand(guild_ids=[1]))
+        b.add_application_command(MockSlashCommand(description="test", guild_ids=[2]))
+        r = await b.get_desynced_commands(
+            guild_id=1, prefetched=[default_guild_command]
+        )
+        assert not r[0]["action"] == "edit"
+        r = await b.get_desynced_commands(
+            guild_id=2, prefetched=[default_guild_command]
+        )
+        assert r[0]["action"] == "edit"
 
 
 class TestCommandSyncingWithOption:
