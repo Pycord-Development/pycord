@@ -5,23 +5,31 @@ import pytest
 from typing_extensions import override
 
 import discord
-from discord import MISSING, Bot
+from discord import MISSING, AppInfo, Bot
 from discord.bot import COMMAND_DEFAULTS, DefaultSetComparison
 from discord.enums import IntegrationType
+from discord.types.appinfo import AppInfo as AppInfoPayload
 from discord.types.interactions import ApplicationCommand, ApplicationCommandOption
 
 pytestmark = pytest.mark.asyncio
 
 
-class SlashCommand(discord.SlashCommand):
+def override_generator(cls, callback_args: int):
+    """All 3 command types have the same __init__ override except for callback args"""
+    if callback_args == 1:
+
+        async def dummy_callback(ctx):
+            pass
+
+    elif callback_args == 2:
+
+        async def dummy_callback(ctx, other):
+            pass
+
     def __init__(self, **kwargs):
         if (r := kwargs.pop("func", None)) is not None:
             callback = r
         else:
-
-            async def dummy_callback(ctx):
-                pass
-
             callback = dummy_callback
         if (desc := kwargs.get("description")) is not None:
             kwargs.pop("description")
@@ -31,18 +39,33 @@ class SlashCommand(discord.SlashCommand):
             kwargs.pop("name")
         else:
             name = "testing"
-        super().__init__(callback, name=name, description=desc, **kwargs)
-        if self.integration_types is None:
-            self.integration_types = {discord.IntegrationType.guild_install}
-        if self.contexts is None:
-            self.contexts = {
-                discord.InteractionContextType.private_channel,
-                discord.InteractionContextType.bot_dm,
-                discord.InteractionContextType.guild,
-            }
+        super(cls, self).__init__(callback, name=name, description=desc, **kwargs)
+
+    return __init__
 
 
-class SlashCommandGroup(discord.SlashCommandGroup):
+class MockSlashCommand(discord.SlashCommand):
+    pass
+
+
+MockSlashCommand.__init__ = override_generator(MockSlashCommand, 1)
+
+
+class MockUserCommand(discord.UserCommand):
+    pass
+
+
+MockUserCommand.__init__ = override_generator(MockUserCommand, 2)
+
+
+class MockMessageCommand(discord.MessageCommand):
+    pass
+
+
+MockMessageCommand.__init__ = override_generator(MockMessageCommand, 2)
+
+
+class MockSlashCommandGroup(discord.SlashCommandGroup):
     def __init__(self, name, **kwargs):
         if (desc := kwargs.get("description")) is not None:
             kwargs.pop("description")
@@ -56,7 +79,6 @@ remote_dummy_base: dict = {
     "application_id": "1",
     "version": "1",
     "default_member_permissions": None,
-    "type": 1,
     "name": "testing",
     "name_localizations": None,
     "description": "desc",
@@ -69,8 +91,38 @@ remote_dummy_base: dict = {
 
 
 class DummyBot(Bot):
+    def __init__(
+        self,
+        default_command_integration_types: set[IntegrationType],
+        description=None,
+        *args,
+        **options,
+    ):
+        """Pass integration_types so that different combinations of tests can be computed"""
+        super().__init__(
+            description,
+            default_command_integration_types=default_command_integration_types,
+            *args,
+            **options,
+        )
+
+    @override
+    async def application_info(self) -> AppInfo:
+        """Note that the data in this function is not guaranteed to be valid"""
+        data: AppInfoPayload = {
+            "id": 0,
+            "name": "dummybot",
+            "description": "description",
+            "verify_key": "key",
+            "integration_types_config": {
+                x.value: None for x in self.__integration_types
+            },
+        }
+        return AppInfo(self._connection, data)
+
     @override
     async def _get_command_defaults(self):
+
         command_defaults = COMMAND_DEFAULTS.copy()
         command_defaults["integration_types"] = DefaultSetComparison(
             (MISSING, {IntegrationType.guild_install.value}),
@@ -80,9 +132,13 @@ class DummyBot(Bot):
 
 
 async def edit_needed(
-    local: SlashCommand | SlashCommandGroup, remote: ApplicationCommand
+    local: (
+        MockSlashCommand | MockUserCommand | MockMessageCommand | MockSlashCommandGroup
+    ),
+    remote: ApplicationCommand,
+    default_command_integration_types: set[IntegrationType] | None = None,
 ):
-    b = DummyBot()
+    b = DummyBot(default_command_integration_types or {IntegrationType.guild_install})
     b.add_application_command(local)
     r = await b.get_desynced_commands(prefetched=[remote])
     return r[0]["action"] == "edit"
@@ -92,6 +148,7 @@ class TestCommandSyncing:
     @staticmethod
     def dict_factory(**kwargs) -> ApplicationCommand:
         remote_dummy = copy.deepcopy(remote_dummy_base)
+        remote_dummy["type"] = 1
         for key, value in kwargs.items():
             if value == MISSING:
                 del remote_dummy[key]
@@ -100,72 +157,79 @@ class TestCommandSyncing:
         return remote_dummy
 
     async def test_default(self):
-        assert not await edit_needed(SlashCommand(), TestCommandSyncing.dict_factory())
+        assert not await edit_needed(
+            MockSlashCommand(), TestCommandSyncing.dict_factory()
+        )
 
     async def test_default_member_permissions_defaults(self):
         assert not await edit_needed(
-            SlashCommand(),
+            MockSlashCommand(),
             TestCommandSyncing.dict_factory(default_member_permissions=None),
         )
         assert not await edit_needed(
-            SlashCommand(),
+            MockSlashCommand(),
             TestCommandSyncing.dict_factory(default_member_permissions=MISSING),
         )
 
     async def test_default_member_permissions(self):
         assert await edit_needed(
-            SlashCommand(default_member_permissions=discord.Permissions(8)),
+            MockSlashCommand(default_member_permissions=discord.Permissions(8)),
             TestCommandSyncing.dict_factory(),
         )
         assert await edit_needed(
-            SlashCommand(),
+            MockSlashCommand(),
             TestCommandSyncing.dict_factory(default_member_permissions="8"),
         )
 
     async def test_type_defaults(self):
         assert not await edit_needed(
-            SlashCommand(), TestCommandSyncing.dict_factory(type=1)
+            MockSlashCommand(), TestCommandSyncing.dict_factory(type=1)
         )
         assert not await edit_needed(
-            SlashCommand(), TestCommandSyncing.dict_factory(type=MISSING)
+            MockSlashCommand(), TestCommandSyncing.dict_factory(type=MISSING)
         )
 
     async def test_name_localizations_defaults(self):
         assert not await edit_needed(
-            SlashCommand(), TestCommandSyncing.dict_factory(name_localizations={})
+            MockSlashCommand(), TestCommandSyncing.dict_factory(name_localizations={})
         )
         assert not await edit_needed(
-            SlashCommand(), TestCommandSyncing.dict_factory(name_localizations=None)
+            MockSlashCommand(), TestCommandSyncing.dict_factory(name_localizations=None)
         )
         assert not await edit_needed(
-            SlashCommand(), TestCommandSyncing.dict_factory(name_localizations=MISSING)
+            MockSlashCommand(),
+            TestCommandSyncing.dict_factory(name_localizations=MISSING),
         )
 
     async def test_name_localizations(self):
         assert await edit_needed(
-            SlashCommand(name_localizations={"no": "testing_no"}),
+            MockSlashCommand(name_localizations={"no": "testing_no"}),
             TestCommandSyncing.dict_factory(),
         )
         assert await edit_needed(
-            SlashCommand(name_localizations={"no": "testing_no", "ja": "testing_ja"}),
+            MockSlashCommand(
+                name_localizations={"no": "testing_no", "ja": "testing_ja"}
+            ),
             TestCommandSyncing.dict_factory(),
         )
         assert await edit_needed(
-            SlashCommand(name_localizations={"ja": "testing_ja", "no": "testing_no"}),
+            MockSlashCommand(
+                name_localizations={"ja": "testing_ja", "no": "testing_no"}
+            ),
             TestCommandSyncing.dict_factory(),
         )
         assert await edit_needed(
-            SlashCommand(),
+            MockSlashCommand(),
             TestCommandSyncing.dict_factory(name_localizations={"no": "testing_no"}),
         )
         assert await edit_needed(
-            SlashCommand(),
+            MockSlashCommand(),
             TestCommandSyncing.dict_factory(
                 name_localizations={"no": "testing_no", "ja": "testing_ja"}
             ),
         )
         assert await edit_needed(
-            SlashCommand(),
+            MockSlashCommand(),
             TestCommandSyncing.dict_factory(
                 name_localizations={"ja": "testing_ja", "no": "testing_no"}
             ),
@@ -173,25 +237,25 @@ class TestCommandSyncing:
 
     async def test_description_localizations_defaults(self):
         assert not await edit_needed(
-            SlashCommand(),
+            MockSlashCommand(),
             TestCommandSyncing.dict_factory(description_localizations={}),
         )
         assert not await edit_needed(
-            SlashCommand(),
+            MockSlashCommand(),
             TestCommandSyncing.dict_factory(description_localizations=None),
         )
         assert not await edit_needed(
-            SlashCommand(),
+            MockSlashCommand(),
             TestCommandSyncing.dict_factory(description_localizations=MISSING),
         )
 
     async def test_description_localizations(self):
         assert await edit_needed(
-            SlashCommand(description_localizations={"no": "testing_desc_es"}),
+            MockSlashCommand(description_localizations={"no": "testing_desc_es"}),
             TestCommandSyncing.dict_factory(),
         )
         assert await edit_needed(
-            SlashCommand(
+            MockSlashCommand(
                 description_localizations={
                     "no": "testing_desc_es",
                     "ja": "testing_desc_jp",
@@ -200,7 +264,7 @@ class TestCommandSyncing:
             TestCommandSyncing.dict_factory(),
         )
         assert await edit_needed(
-            SlashCommand(
+            MockSlashCommand(
                 description_localizations={
                     "ja": "testing_desc_jp",
                     "no": "testing_desc_es",
@@ -209,13 +273,13 @@ class TestCommandSyncing:
             TestCommandSyncing.dict_factory(),
         )
         assert await edit_needed(
-            SlashCommand(),
+            MockSlashCommand(),
             TestCommandSyncing.dict_factory(
                 description_localizations={"no": "testing_desc_es"}
             ),
         )
         assert await edit_needed(
-            SlashCommand(),
+            MockSlashCommand(),
             TestCommandSyncing.dict_factory(
                 description_localizations={
                     "no": "testing_desc_es",
@@ -224,7 +288,7 @@ class TestCommandSyncing:
             ),
         )
         assert await edit_needed(
-            SlashCommand(),
+            MockSlashCommand(),
             TestCommandSyncing.dict_factory(
                 description_localizations={
                     "ja": "testing_desc_jp",
@@ -235,74 +299,105 @@ class TestCommandSyncing:
 
     async def test_description(self):
         assert await edit_needed(
-            SlashCommand(description="different"), TestCommandSyncing.dict_factory()
+            MockSlashCommand(description="different"), TestCommandSyncing.dict_factory()
         )
         assert await edit_needed(
-            SlashCommand(), TestCommandSyncing.dict_factory(description="different")
+            MockSlashCommand(), TestCommandSyncing.dict_factory(description="different")
         )
 
     async def test_contexts_defaults(self):
         assert not await edit_needed(
-            SlashCommand(), TestCommandSyncing.dict_factory(contexts=[2, 1, 0])
+            MockSlashCommand(), TestCommandSyncing.dict_factory(contexts=[2, 1, 0])
         )
 
     async def test_contexts(self):
         assert await edit_needed(
-            SlashCommand(contexts=set()), TestCommandSyncing.dict_factory()
+            MockSlashCommand(contexts=set()), TestCommandSyncing.dict_factory()
         )
         assert await edit_needed(
-            SlashCommand(contexts={discord.InteractionContextType.guild}),
+            MockSlashCommand(contexts={discord.InteractionContextType.guild}),
             TestCommandSyncing.dict_factory(),
         )
         assert await edit_needed(
-            SlashCommand(), TestCommandSyncing.dict_factory(contexts=[])
+            MockSlashCommand(), TestCommandSyncing.dict_factory(contexts=[])
         )
         assert await edit_needed(
-            SlashCommand(), TestCommandSyncing.dict_factory(contexts=[1])
+            MockSlashCommand(), TestCommandSyncing.dict_factory(contexts=[1])
         )
 
     async def test_integration_types_defaults(self):
         assert not await edit_needed(
-            SlashCommand(), TestCommandSyncing.dict_factory(integration_types=MISSING)
+            MockSlashCommand(),
+            TestCommandSyncing.dict_factory(integration_types=MISSING),
+        )
+        assert await edit_needed(
+            MockSlashCommand(),
+            TestCommandSyncing.dict_factory(integration_types=MISSING),
+            {IntegrationType.user_install},
         )
 
     async def test_integration_types(self):
         assert await edit_needed(
-            SlashCommand(integration_types=set()), TestCommandSyncing.dict_factory()
+            MockSlashCommand(integration_types=set()), TestCommandSyncing.dict_factory()
         )
         assert await edit_needed(
-            SlashCommand(integration_types={discord.IntegrationType.user_install}),
+            MockSlashCommand(integration_types={discord.IntegrationType.user_install}),
             TestCommandSyncing.dict_factory(),
         )
         assert await edit_needed(
-            SlashCommand(), TestCommandSyncing.dict_factory(integration_types=[])
+            MockSlashCommand(), TestCommandSyncing.dict_factory(integration_types=[])
         )
         assert await edit_needed(
-            SlashCommand(), TestCommandSyncing.dict_factory(integration_types=[1])
+            MockSlashCommand(), TestCommandSyncing.dict_factory(integration_types=[1])
+        )
+        assert not await edit_needed(
+            MockSlashCommand(),
+            TestCommandSyncing.dict_factory(integration_types=[1]),
+            {IntegrationType.user_install},
+        )
+        assert not await edit_needed(
+            MockSlashCommand(),
+            TestCommandSyncing.dict_factory(integration_types=[0, 1]),
+            {IntegrationType.guild_install, IntegrationType.user_install},
+        )
+        assert await edit_needed(
+            MockSlashCommand(),
+            TestCommandSyncing.dict_factory(integration_types=[0, 1]),
+            {IntegrationType.user_install},
+        )
+        assert await edit_needed(
+            MockSlashCommand(),
+            TestCommandSyncing.dict_factory(integration_types=[0]),
+            {IntegrationType.guild_install, IntegrationType.user_install},
+        )
+        assert not await edit_needed(
+            MockSlashCommand(integration_types={IntegrationType.user_install}),
+            TestCommandSyncing.dict_factory(integration_types=[1]),
+            {IntegrationType.guild_install, IntegrationType.user_install},
         )
 
     async def test_nsfw_defaults(self):
         assert not await edit_needed(
-            SlashCommand(), TestCommandSyncing.dict_factory(nsfw=False)
+            MockSlashCommand(), TestCommandSyncing.dict_factory(nsfw=False)
         )
         assert not await edit_needed(
-            SlashCommand(), TestCommandSyncing.dict_factory(nsfw=MISSING)
+            MockSlashCommand(), TestCommandSyncing.dict_factory(nsfw=MISSING)
         )
 
     async def test_nsfw(self):
         assert await edit_needed(
-            SlashCommand(nsfw=True), TestCommandSyncing.dict_factory()
+            MockSlashCommand(nsfw=True), TestCommandSyncing.dict_factory()
         )
         assert await edit_needed(
-            SlashCommand(), TestCommandSyncing.dict_factory(nsfw=True)
+            MockSlashCommand(), TestCommandSyncing.dict_factory(nsfw=True)
         )
 
     async def test_options_defaults(self):
         assert not await edit_needed(
-            SlashCommand(), TestCommandSyncing.dict_factory(options=[])
+            MockSlashCommand(), TestCommandSyncing.dict_factory(options=[])
         )
         assert not await edit_needed(
-            SlashCommand(), TestCommandSyncing.dict_factory(options=MISSING)
+            MockSlashCommand(), TestCommandSyncing.dict_factory(options=MISSING)
         )
 
 
@@ -327,7 +422,7 @@ class TestCommandSyncingWithOption:
                 remote_dummy["options"][0].update({key: value})
         return remote_dummy
 
-    class SlashOptionCommand(SlashCommand):
+    class SlashOptionCommand(MockSlashCommand):
         @staticmethod
         def default_option() -> discord.Option:
             return discord.Option(str, name="user", description="name")
@@ -974,74 +1069,74 @@ class TestSubCommandSyncing:
         return remote_dummy
 
     async def test_default(self):
-        s = SlashCommandGroup("subcommand")
-        s.add_command(SlashCommand())
+        s = MockSlashCommandGroup("subcommand")
+        s.add_command(MockSlashCommand())
         assert not await edit_needed(s, self.dict_factory({}, {}))
 
     async def test_parent_name(self):
         async def edit_needed(
-            local: SlashCommand | SlashCommandGroup, remote: ApplicationCommand
+            local: MockSlashCommand | MockSlashCommandGroup, remote: ApplicationCommand
         ):
-            b = DummyBot()
+            b = DummyBot({IntegrationType.guild_install})
             b.add_application_command(local)
             r = await b.get_desynced_commands(prefetched=[remote])
             return r[0]["action"] == "upsert" and r[1]["action"] == "delete"
 
-        s = SlashCommandGroup("subcommand")
-        s.add_command(SlashCommand())
+        s = MockSlashCommandGroup("subcommand")
+        s.add_command(MockSlashCommand())
         assert not await edit_needed(s, self.dict_factory({}, {}))
-        s = SlashCommandGroup("newgroupname")
-        s.add_command(SlashCommand())
+        s = MockSlashCommandGroup("newgroupname")
+        s.add_command(MockSlashCommand())
         assert await edit_needed(s, self.dict_factory({}, {}))
-        s = SlashCommandGroup("subcommand")
-        s.add_command(SlashCommand())
+        s = MockSlashCommandGroup("subcommand")
+        s.add_command(MockSlashCommand())
         assert await edit_needed(s, self.dict_factory({"name": "new_discord_name"}, {}))
 
     async def test_parent_attrs(self):
-        s = SlashCommandGroup("subcommand", description="newdescname")
-        s.add_command(SlashCommand())
+        s = MockSlashCommandGroup("subcommand", description="newdescname")
+        s.add_command(MockSlashCommand())
         assert await edit_needed(s, self.dict_factory({}, {}))
-        s = SlashCommandGroup("subcommand")
-        s.add_command(SlashCommand())
+        s = MockSlashCommandGroup("subcommand")
+        s.add_command(MockSlashCommand())
         assert await edit_needed(
             s, self.dict_factory({"description": "new_discord_desc"}, {})
         )
 
     async def test_child_name(self):
-        s = SlashCommandGroup("subcommand")
-        s.add_command(SlashCommand(parent=s))
+        s = MockSlashCommandGroup("subcommand")
+        s.add_command(MockSlashCommand(parent=s))
         assert not await edit_needed(s, self.dict_factory({}, {}))
-        s = SlashCommandGroup("subcommand")
-        s.add_command(SlashCommand(name="newsubcommand_name"))
+        s = MockSlashCommandGroup("subcommand")
+        s.add_command(MockSlashCommand(name="newsubcommand_name"))
         assert await edit_needed(s, self.dict_factory({}, {}))
-        s = SlashCommandGroup("subcommand")
-        s.add_command(SlashCommand())
+        s = MockSlashCommandGroup("subcommand")
+        s.add_command(MockSlashCommand())
         assert await edit_needed(s, self.dict_factory({}, {"name": "new_discord_name"}))
 
     async def test_child(self):
-        s = SlashCommandGroup("subcommand")
-        s.add_command(SlashCommand(description="newdescript"))
+        s = MockSlashCommandGroup("subcommand")
+        s.add_command(MockSlashCommand(description="newdescript"))
         assert await edit_needed(s, self.dict_factory({}, {}))
-        s = SlashCommandGroup("subcommand")
-        s.add_command(SlashCommand())
+        s = MockSlashCommandGroup("subcommand")
+        s.add_command(MockSlashCommand())
         assert await edit_needed(
             s, self.dict_factory({}, {"description": "new_descript"})
         )
 
     async def test_subcommand_counts(self):
-        s = SlashCommandGroup("subcommand")
+        s = MockSlashCommandGroup("subcommand")
         assert await edit_needed(s, self.dict_factory({}, {}))
-        s = SlashCommandGroup("subcommand")
-        s.add_command(SlashCommand(parent=s))
+        s = MockSlashCommandGroup("subcommand")
+        s.add_command(MockSlashCommand(parent=s))
         rd = self.dict_factory({}, {})
         rd["options"] = []
         assert await edit_needed(s, rd)
 
     async def test_multi_subcommand_diff(self):
         # No Different
-        s = SlashCommandGroup("subcommand")
-        s.add_command(SlashCommand(parent=s))
-        s.add_command(SlashCommand(parent=s, name="another"))
+        s = MockSlashCommandGroup("subcommand")
+        s.add_command(MockSlashCommand(parent=s))
+        s.add_command(MockSlashCommand(parent=s, name="another"))
         rd = self.dict_factory({}, {})
         rd["options"].append(
             ApplicationCommandOption(
@@ -1056,9 +1151,9 @@ class TestSubCommandSyncing:
         assert not await edit_needed(s, rd)
 
         # First Local Different
-        s = SlashCommandGroup("subcommand")
-        s.add_command(SlashCommand(parent=s, description="different"))
-        s.add_command(SlashCommand(parent=s, name="another"))
+        s = MockSlashCommandGroup("subcommand")
+        s.add_command(MockSlashCommand(parent=s, description="different"))
+        s.add_command(MockSlashCommand(parent=s, name="another"))
         rd = self.dict_factory({}, {})
         rd["options"].append(
             ApplicationCommandOption(
@@ -1073,9 +1168,11 @@ class TestSubCommandSyncing:
         assert await edit_needed(s, rd)
 
         # Second Local Different
-        s = SlashCommandGroup("subcommand")
-        s.add_command(SlashCommand(parent=s))
-        s.add_command(SlashCommand(parent=s, name="another", description="different"))
+        s = MockSlashCommandGroup("subcommand")
+        s.add_command(MockSlashCommand(parent=s))
+        s.add_command(
+            MockSlashCommand(parent=s, name="another", description="different")
+        )
         rd = self.dict_factory({}, {})
         rd["options"].append(
             ApplicationCommandOption(
@@ -1090,9 +1187,9 @@ class TestSubCommandSyncing:
         assert await edit_needed(s, rd)
 
         # First Remote Different
-        s = SlashCommandGroup("subcommand")
-        s.add_command(SlashCommand(parent=s))
-        s.add_command(SlashCommand(parent=s, name="another"))
+        s = MockSlashCommandGroup("subcommand")
+        s.add_command(MockSlashCommand(parent=s))
+        s.add_command(MockSlashCommand(parent=s, name="another"))
         rd = self.dict_factory({}, {"description": "different"})
         rd["options"].append(
             ApplicationCommandOption(
@@ -1107,9 +1204,9 @@ class TestSubCommandSyncing:
         assert await edit_needed(s, rd)
 
         # Second Remote Different
-        s = SlashCommandGroup("subcommand")
-        s.add_command(SlashCommand(parent=s))
-        s.add_command(SlashCommand(parent=s, name="another"))
+        s = MockSlashCommandGroup("subcommand")
+        s.add_command(MockSlashCommand(parent=s))
+        s.add_command(MockSlashCommand(parent=s, name="another"))
         rd = self.dict_factory({}, {})
         rd["options"].append(
             ApplicationCommandOption(
@@ -1159,48 +1256,48 @@ class TestSubSubCommandSyncing:
         return remote_dummy
 
     async def test_child_name(self):
-        s = SlashCommandGroup("subcommand")
+        s = MockSlashCommandGroup("subcommand")
         ss = s.create_subgroup("testing", description="desc")
-        ss.add_command(SlashCommand(parent=ss))
+        ss.add_command(MockSlashCommand(parent=ss))
         assert not await edit_needed(s, self.dict_factory({}, {}))
-        s = SlashCommandGroup("subcommand")
+        s = MockSlashCommandGroup("subcommand")
         ss = s.create_subgroup("testing", description="desc")
-        ss.add_command(SlashCommand(name="newsubcommand_name"))
+        ss.add_command(MockSlashCommand(name="newsubcommand_name"))
         assert await edit_needed(s, self.dict_factory({}, {}))
-        s = SlashCommandGroup("subcommand")
+        s = MockSlashCommandGroup("subcommand")
         ss = s.create_subgroup("testing", description="desc")
-        ss.add_command(SlashCommand())
+        ss.add_command(MockSlashCommand())
         assert await edit_needed(s, self.dict_factory({}, {"name": "new_discord_name"}))
 
     async def test_child(self):
-        s = SlashCommandGroup("subcommand")
+        s = MockSlashCommandGroup("subcommand")
         ss = s.create_subgroup("testing", description="desc")
-        ss.add_command(SlashCommand(description="newdescript"))
+        ss.add_command(MockSlashCommand(description="newdescript"))
         assert await edit_needed(s, self.dict_factory({}, {}))
-        s = SlashCommandGroup("subcommand")
+        s = MockSlashCommandGroup("subcommand")
         ss = s.create_subgroup("testing", description="desc")
-        ss.add_command(SlashCommand())
+        ss.add_command(MockSlashCommand())
         assert await edit_needed(
             s, self.dict_factory({}, {"description": "new_descript"})
         )
 
     async def test_subsubcommand_counts(self):
-        s = SlashCommandGroup("subcommand")
+        s = MockSlashCommandGroup("subcommand")
         ss = s.create_subgroup("testing", description="desc")
         assert await edit_needed(s, self.dict_factory({}, {}))
-        s = SlashCommandGroup("subcommand")
+        s = MockSlashCommandGroup("subcommand")
         ss = s.create_subgroup("testing", description="desc")
-        ss.add_command(SlashCommand(parent=ss))
+        ss.add_command(MockSlashCommand(parent=ss))
         rd = self.dict_factory({}, {})
         rd["options"][0]["options"] = []
         assert await edit_needed(s, rd)
 
     async def test_multi_subsubcommand_diff(self):
         # No Different
-        s = SlashCommandGroup("subcommand")
+        s = MockSlashCommandGroup("subcommand")
         ss = s.create_subgroup("testing", description="desc")
-        ss.add_command(SlashCommand(parent=ss))
-        ss.add_command(SlashCommand(parent=ss, name="another"))
+        ss.add_command(MockSlashCommand(parent=ss))
+        ss.add_command(MockSlashCommand(parent=ss, name="another"))
         rd = self.dict_factory({}, {})
         rd["options"][0]["options"].append(
             ApplicationCommandOption(
@@ -1215,10 +1312,10 @@ class TestSubSubCommandSyncing:
         assert not await edit_needed(s, rd)
 
         # First Local Different
-        s = SlashCommandGroup("subcommand")
+        s = MockSlashCommandGroup("subcommand")
         ss = s.create_subgroup("testing", description="desc")
-        ss.add_command(SlashCommand(parent=ss, description="different"))
-        ss.add_command(SlashCommand(parent=ss, name="another"))
+        ss.add_command(MockSlashCommand(parent=ss, description="different"))
+        ss.add_command(MockSlashCommand(parent=ss, name="another"))
         rd = self.dict_factory({}, {})
         rd["options"][0]["options"].append(
             ApplicationCommandOption(
@@ -1233,10 +1330,12 @@ class TestSubSubCommandSyncing:
         assert await edit_needed(s, rd)
 
         # Second Local Different
-        s = SlashCommandGroup("subcommand")
+        s = MockSlashCommandGroup("subcommand")
         ss = s.create_subgroup("testing", description="desc")
-        ss.add_command(SlashCommand(parent=ss))
-        ss.add_command(SlashCommand(parent=ss, name="another", description="different"))
+        ss.add_command(MockSlashCommand(parent=ss))
+        ss.add_command(
+            MockSlashCommand(parent=ss, name="another", description="different")
+        )
         rd = self.dict_factory({}, {})
         rd["options"][0]["options"].append(
             ApplicationCommandOption(
@@ -1251,10 +1350,10 @@ class TestSubSubCommandSyncing:
         assert await edit_needed(s, rd)
 
         # First Remote Different
-        s = SlashCommandGroup("subcommand")
+        s = MockSlashCommandGroup("subcommand")
         ss = s.create_subgroup("testing", description="desc")
-        ss.add_command(SlashCommand(parent=ss))
-        ss.add_command(SlashCommand(parent=ss, name="another"))
+        ss.add_command(MockSlashCommand(parent=ss))
+        ss.add_command(MockSlashCommand(parent=ss, name="another"))
         rd = self.dict_factory({}, {"description": "different"})
         rd["options"][0]["options"].append(
             ApplicationCommandOption(
@@ -1269,10 +1368,10 @@ class TestSubSubCommandSyncing:
         assert await edit_needed(s, rd)
 
         # Second Remote Different
-        s = SlashCommandGroup("subcommand")
+        s = MockSlashCommandGroup("subcommand")
         ss = s.create_subgroup("testing", description="desc")
-        ss.add_command(SlashCommand(parent=ss))
-        ss.add_command(SlashCommand(parent=ss, name="another"))
+        ss.add_command(MockSlashCommand(parent=ss))
+        ss.add_command(MockSlashCommand(parent=ss, name="another"))
         rd = self.dict_factory({}, {})
         rd["options"][0]["options"].append(
             ApplicationCommandOption(
@@ -1285,3 +1384,41 @@ class TestSubSubCommandSyncing:
             )
         )
         assert await edit_needed(s, rd)
+
+
+class TestUserCommandSyncing:
+    @staticmethod
+    def dict_factory(**kwargs) -> ApplicationCommand:
+        remote_dummy = copy.deepcopy(remote_dummy_base)
+        remote_dummy["type"] = 2
+        remote_dummy["description"] = ""
+        for key, value in kwargs.items():
+            if value == MISSING:
+                del remote_dummy[key]
+            else:
+                remote_dummy.update({key: value})
+        return remote_dummy
+
+    async def test_default(self):
+        assert not await edit_needed(
+            MockUserCommand(), TestUserCommandSyncing.dict_factory()
+        )
+
+
+class TestMessageCommandSyncing:
+    @staticmethod
+    def dict_factory(**kwargs) -> ApplicationCommand:
+        remote_dummy = copy.deepcopy(remote_dummy_base)
+        remote_dummy["type"] = 3
+        remote_dummy["description"] = ""
+        for key, value in kwargs.items():
+            if value == MISSING:
+                del remote_dummy[key]
+            else:
+                remote_dummy.update({key: value})
+        return remote_dummy
+
+    async def test_default(self):
+        assert not await edit_needed(
+            MockMessageCommand(), TestMessageCommandSyncing.dict_factory()
+        )
