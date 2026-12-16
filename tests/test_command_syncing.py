@@ -93,15 +93,12 @@ remote_dummy_base: dict = {
 class DummyBot(Bot):
     def __init__(
         self,
-        default_command_integration_types: set[IntegrationType],
         description=None,
         *args,
         **options,
     ):
-        """Pass integration_types so that different combinations of tests can be computed"""
         super().__init__(
             description,
-            default_command_integration_types=default_command_integration_types,
             *args,
             **options,
         )
@@ -137,8 +134,13 @@ async def edit_needed(
     ),
     remote: ApplicationCommand,
     default_command_integration_types: set[IntegrationType] | None = None,
+    debug_guilds: list[int] | None = None,
 ):
-    b = DummyBot(default_command_integration_types or {IntegrationType.guild_install})
+    b = DummyBot(
+        default_command_integration_types=default_command_integration_types
+        or {IntegrationType.guild_install},
+        debug_guilds=debug_guilds,
+    )
     b.add_application_command(local)
     r = await b.get_desynced_commands(prefetched=[remote])
     return r[0]["action"] == "edit"
@@ -398,6 +400,14 @@ class TestCommandSyncing:
         )
         assert not await edit_needed(
             MockSlashCommand(), TestCommandSyncing.dict_factory(options=MISSING)
+        )
+
+    async def test_guild_commands(self):
+        assert not await edit_needed(
+            MockSlashCommand(guild_ids=[1]), TestCommandSyncing.dict_factory()
+        )
+        assert not await edit_needed(
+            MockSlashCommand(), TestCommandSyncing.dict_factory(), debug_guilds=[1]
         )
 
 
@@ -1077,7 +1087,9 @@ class TestSubCommandSyncing:
         async def edit_needed(
             local: MockSlashCommand | MockSlashCommandGroup, remote: ApplicationCommand
         ):
-            b = DummyBot({IntegrationType.guild_install})
+            b = DummyBot(
+                default_command_integration_types={IntegrationType.guild_install}
+            )
             b.add_application_command(local)
             r = await b.get_desynced_commands(prefetched=[remote])
             return r[0]["action"] == "upsert" and r[1]["action"] == "delete"
