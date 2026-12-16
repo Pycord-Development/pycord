@@ -34,7 +34,6 @@ from typing import (
     TYPE_CHECKING,
     Any,
     Literal,
-    Optional,
     TypeVar,
     Union,
     get_args,
@@ -59,7 +58,7 @@ from ..channel import (
 from ..commands import ApplicationContext, AutocompleteContext
 from ..enums import ChannelType
 from ..enums import Enum as DiscordEnum
-from ..enums import SlashCommandOptionType
+from ..enums import FileType, SlashCommandOptionType
 from ..utils import MISSING, basic_autocomplete
 
 if TYPE_CHECKING:
@@ -70,42 +69,43 @@ if TYPE_CHECKING:
     from ..role import Role
     from ..user import User
 
-    InputType = Union[
-        type[str],
-        type[bool],
-        type[int],
-        type[float],
-        type[GuildChannel],
-        type[Thread],
-        type[Member],
-        type[User],
-        type[Attachment],
-        type[Role],
-        type[Mentionable],
-        SlashCommandOptionType,
-        Converter,
-        type[Converter],
-        type[Enum],
-        type[DiscordEnum],
-    ]
+    InputType = (
+        type[str]
+        | type[bool]
+        | type[int]
+        | type[float]
+        | type[GuildChannel]
+        | type[Thread]
+        | type[Member]
+        | type[User]
+        | type[Attachment]
+        | type[Role]
+        | type[Mentionable]
+        | SlashCommandOptionType
+        | Converter
+        | type[Converter]
+        | type[Enum]
+        | type[DiscordEnum]
+    )
 
-    AutocompleteReturnType = Union[
-        Iterable["OptionChoice"], Iterable[str], Iterable[int], Iterable[float]
-    ]
+    AutocompleteReturnType = (
+        Iterable["OptionChoice"] | Iterable[str] | Iterable[int] | Iterable[float]
+    )
+
     T = TypeVar("T", bound=AutocompleteReturnType)
-    MaybeAwaitable = Union[T, Awaitable[T]]
-    AutocompleteFunction = Union[
-        Callable[[AutocompleteContext], MaybeAwaitable[AutocompleteReturnType]],
-        Callable[[Cog, AutocompleteContext], MaybeAwaitable[AutocompleteReturnType]],
-        Callable[
+    MaybeAwaitable = T | Awaitable[T]
+    AutocompleteFunction = (
+        Callable[[AutocompleteContext], MaybeAwaitable[AutocompleteReturnType]]
+        | Callable[[Cog, AutocompleteContext], MaybeAwaitable[AutocompleteReturnType]]
+        | Callable[
             [AutocompleteContext, Any],  # pyright: ignore [reportExplicitAny]
             MaybeAwaitable[AutocompleteReturnType],
-        ],
-        Callable[
+        ]
+        | Callable[
             [Cog, AutocompleteContext, Any],  # pyright: ignore [reportExplicitAny]
             MaybeAwaitable[AutocompleteReturnType],
-        ],
-    ]
+        ]
+    )
 
 
 __all__ = (
@@ -154,34 +154,34 @@ class Option:
 
     Attributes
     ----------
-    input_type: Union[Type[:class:`str`], Type[:class:`bool`], Type[:class:`int`], Type[:class:`float`], Type[:class:`.abc.GuildChannel`], Type[:class:`Thread`], Type[:class:`Member`], Type[:class:`User`], Type[:class:`Attachment`], Type[:class:`Role`], Type[:class:`.abc.Mentionable`], :class:`SlashCommandOptionType`, Type[:class:`.ext.commands.Converter`], Type[:class:`enums.Enum`], Type[:class:`Enum`]]
+    input_type: Type[:class:`str`] | Type[:class:`bool`] | Type[:class:`int`] | Type[:class:`float`] | Type[:class:`.abc.GuildChannel`] | Type[:class:`Thread`] | Type[:class:`Member`] | Type[:class:`User`] | Type[:class:`Attachment`] | Type[:class:`Role`] | Type[:class:`.abc.Mentionable`] | :class:`SlashCommandOptionType` | Type[:class:`.ext.commands.Converter`] | Type[:class:`enums.Enum`] | Type[:class:`Enum`]
         The type of input that is expected for this option. This can be a :class:`SlashCommandOptionType`,
         an associated class, a channel type, a :class:`Converter`, a converter class or an :class:`enum.Enum`.
         If a :class:`enum.Enum` is used and it has up to 25 values, :attr:`choices` will be automatically filled. If the :class:`enum.Enum` has more than 25 values, :attr:`autocomplete` will be implemented with :func:`discord.utils.basic_autocomplete` instead.
     name: :class:`str`
         The name of this option visible in the UI.
         Inherits from the variable name if not provided as a parameter.
-    description: Optional[:class:`str`]
+    description: :class:`str` | :obj:`None`
         The description of this option.
         Must be 100 characters or fewer. If :attr:`input_type` is a :class:`enum.Enum` and :attr:`description` is not specified, :attr:`input_type`'s docstring will be used.
-    choices: Optional[List[Union[:class:`Any`, :class:`OptionChoice`]]]
+    choices: List[:class:`Any` | :class:`OptionChoice`] | :obj:`None`
         The list of available choices for this option.
         Can be a list of values or :class:`OptionChoice` objects (which represent a name:value pair).
         If provided, the input from the user must match one of the choices in the list.
-    required: Optional[:class:`bool`]
+    required: :class:`bool` | :obj:`None`
         Whether this option is required.
-    default: Optional[:class:`Any`]
+    default: :class:`Any` | :obj:`None`
         The default value for this option. If provided, ``required`` will be considered ``False``.
-    min_value: Optional[:class:`int`]
+    min_value: :class:`int` | :obj:`None`
         The minimum value that can be entered.
         Only applies to Options with an :attr:`.input_type` of :class:`int` or :class:`float`.
-    max_value: Optional[:class:`int`]
+    max_value: :class:`int` | :obj:`None`
         The maximum value that can be entered.
         Only applies to Options with an :attr:`.input_type` of :class:`int` or :class:`float`.
-    min_length: Optional[:class:`int`]
+    min_length: :class:`int` | :obj:`None`
         The minimum length of the string that can be entered. Must be between 0 and 6000 (inclusive).
         Only applies to Options with an :attr:`input_type` of :class:`str`.
-    max_length: Optional[:class:`int`]
+    max_length: :class:`int` | :obj:`None`
         The maximum length of the string that can be entered. Must be between 1 and 6000 (inclusive).
         Only applies to Options with an :attr:`input_type` of :class:`str`.
     channel_types: list[:class:`discord.ChannelType`] | None
@@ -194,6 +194,15 @@ class Option:
     description_localizations: Dict[:class:`str`, :class:`str`]
         The description localizations for this option. The values of this should be ``"locale": "description"``.
         See `here <https://docs.discord.com/developers/reference#locales>`_ for a list of valid locales.
+    file_types: list[:class:`str` | :class:`FileType`]
+        The file types allowed for this option. Supports a mix of :class:`FileType` and dot-prefixed extensions (e.g., ``".pdf"``).
+        A maximum of 10 file types can be provided, up to 16 characters each.
+        Only applies to Options with an :attr:`input_type` of :class:`Attachment`.
+
+        .. warning::
+            This only checks the file extension. You will still need to validate the file contents.
+
+        .. versionadded:: 2.9
 
     Examples
     --------
@@ -322,17 +331,17 @@ class Option:
 
         if self.input_type == SlashCommandOptionType.integer:
             minmax_types = (int, type(None))
-            minmax_typehint = Optional[int]
+            minmax_typehint = int | None
         elif self.input_type == SlashCommandOptionType.number:
             minmax_types = (int, float, type(None))
-            minmax_typehint = Optional[Union[int, float]]
+            minmax_typehint = int | float | None
         else:
             minmax_types = (type(None),)
             minmax_typehint = type(None)
 
         if self.input_type == SlashCommandOptionType.string:
             minmax_length_types = (int, type(None))
-            minmax_length_typehint = Optional[int]
+            minmax_length_typehint = int | None
         else:
             minmax_length_types = (type(None),)
             minmax_length_typehint = type(None)
@@ -392,6 +401,28 @@ class Option:
         self.description_localizations = kwargs.pop(
             "description_localizations", MISSING
         )
+        self.file_types: list[FileType | str] = kwargs.pop("file_types", []) or []
+        if self.file_types:
+            if not isinstance(self.file_types, list):
+                raise TypeError(
+                    f"file_types must be a list, not {self.file_types.__class__.__name__}"
+                )
+            if len(self.file_types) > 10:
+                raise ValueError("file_types must be between 0 and 10 in length")
+            for f in self.file_types:
+                if not isinstance(f, (str, FileType)):
+                    raise TypeError(
+                        "items in file_types must be of type str or FileType"
+                    )
+                if isinstance(f, str):
+                    if len(f) > 16:
+                        raise ValueError(
+                            "custom extensions provided in file_types must be a maximum of 16 characters in length"
+                        )
+                    if not f.startswith("."):
+                        raise ValueError(
+                            'custom extensions provided in file_types must be dot-prefixed (e.g ".png")'
+                        )
 
         if input_type is None:
             raise TypeError("input_type cannot be NoneType.")
@@ -407,7 +438,7 @@ class Option:
         if isinstance(input_type, SlashCommandOptionType):
             return input_type
 
-        if input_type is type(None):
+        if input_type is types.NoneType:
             raise TypeError("Option type cannot be only NoneType")
 
         args = ()
@@ -419,7 +450,7 @@ class Option:
             args = input_type
 
         if args:
-            filtered = tuple(t for t in args if t is not type(None))
+            filtered = tuple(t for t in args if t is not types.NoneType)
             if not filtered:
                 raise TypeError("Option type cannot be only NoneType")
             if len(filtered) == 1:
@@ -452,6 +483,8 @@ class Option:
             as_dict["min_length"] = self.min_length
         if self.max_length is not None:
             as_dict["max_length"] = self.max_length
+        if self.file_types:
+            as_dict["file_types"] = [str(f) for f in self.file_types]
 
         return as_dict
 
@@ -469,7 +502,7 @@ class Option:
 
         Returns
         -------
-        Optional[AutocompleteFunction]
+        :class:`AutocompleteFunction` | :obj:`None`
 
         .. versionchanged:: 2.7
 
@@ -506,7 +539,7 @@ class OptionChoice:
     ----------
     name: :class:`str`
         The name of the choice. Shown in the UI when selecting an option.
-    value: Optional[Union[:class:`str`, :class:`int`, :class:`float`]]
+    value: :class:`str` | :class:`int` | :class:`float` | :obj:`None`
         The value of the choice. If not provided, will use the value of ``name``.
     name_localizations: Dict[:class:`str`, :class:`str`]
         The name localizations for this choice. The values of this should be ``"locale": "name"``.

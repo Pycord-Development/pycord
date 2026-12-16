@@ -25,7 +25,9 @@ DEALINGS IN THE SOFTWARE.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Generic, Literal, cast, overload
+
+from typing_extensions import TypeVar
 
 from .colour import Colour
 from .enums import ReactionType
@@ -42,7 +44,15 @@ if TYPE_CHECKING:
     from .types.message import ReactionCountDetails as ReactionCountDetailsPayload
 
 
-class Reaction:
+EmojiStrT = TypeVar(
+    "EmojiStrT",
+    bound="PartialEmoji | GuildEmoji | AppEmoji | str",
+    default="PartialEmoji | GuildEmoji | AppEmoji | str",
+)
+EmojiT = TypeVar("EmojiT", bound="PartialEmoji | GuildEmoji | AppEmoji")
+
+
+class Reaction(Generic[EmojiStrT]):
     """Represents a reaction to a message.
 
     Depending on the way this object was created, some of the attributes can
@@ -70,7 +80,7 @@ class Reaction:
 
     Attributes
     ----------
-    emoji: Union[:class:`GuildEmoji`, :class:`AppEmoji`, :class:`PartialEmoji`, :class:`str`]
+    emoji: :class:`GuildEmoji` | :class:`AppEmoji` | :class:`PartialEmoji` | :class:`str`
         The reaction emoji. May be a custom emoji, or a unicode emoji.
     count: :class:`int`
         The combined total of normal and super reactions for this emoji.
@@ -103,8 +113,8 @@ class Reaction:
         emoji: PartialEmoji | GuildEmoji | AppEmoji | str | None = None,
     ):
         self.message: Message = message
-        self.emoji: PartialEmoji | GuildEmoji | AppEmoji | str = (
-            emoji or message._state.get_reaction_emoji(data["emoji"])
+        self.emoji: EmojiStrT = cast(
+            EmojiStrT, emoji or message._state.get_reaction_emoji(data["emoji"])
         )
         self.count: int = data.get("count", 1)
         self._count_details: ReactionCountDetailsPayload = data.get("count_details", {})
@@ -137,7 +147,15 @@ class Reaction:
         """Returns :class:`ReactionCountDetails` for the individual counts of normal and super reactions made."""
         return ReactionCountDetails(self._count_details)
 
-    # TODO: typeguard
+    @overload
+    def is_custom_emoji(self: Reaction[str]) -> Literal[False]: ...
+
+    @overload
+    def is_custom_emoji(self: Reaction[EmojiT]) -> Literal[True]: ...
+
+    @overload
+    def is_custom_emoji(self) -> bool: ...
+
     def is_custom_emoji(self) -> bool:
         """If this is a custom emoji."""
         return not isinstance(self.emoji, str)
@@ -223,18 +241,18 @@ class Reaction:
 
         Parameters
         ----------
-        limit: Optional[:class:`int`]
+        limit: :class:`int` | :obj:`None`
             The maximum number of results to return.
             If not provided, returns all the users who
             reacted to the message.
-        after: Optional[:class:`abc.Snowflake`]
+        after: :class:`abc.Snowflake` | :obj:`None`
             For pagination, reactions are sorted by member.
-        type: Optional[:class:`ReactionType`]
+        type: :class:`ReactionType` | :obj:`None`
             The type of reaction to get users for. Defaults to `normal`.
 
         Yields
         ------
-        Union[:class:`User`, :class:`Member`]
+        :class:`User` | :class:`Member`
             The member (if retrievable) or the user that has reacted
             to this message. The case where it can be a :class:`Member` is
             in a guild message context. Sometimes it can be a :class:`User`

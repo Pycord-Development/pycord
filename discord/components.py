@@ -28,12 +28,15 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import TYPE_CHECKING, Any, ClassVar, TypeVar, overload
 
+from typing_extensions import override
+
 from .asset import AssetMixin
 from .colour import Colour
 from .enums import (
     ButtonStyle,
     ChannelType,
     ComponentType,
+    FileType,
     InputTextStyle,
     SelectDefaultValueType,
     SeparatorSpacingSize,
@@ -179,7 +182,7 @@ class ActionRow(Component):
 
     __slots__: tuple[str, ...] = ("children",)
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = ("children",)
     versions: tuple[int, ...] = (1, 2)
 
     def __init__(self, data: ComponentPayload):
@@ -217,12 +220,12 @@ class ActionRow(Component):
 
         Parameters
         ----------
-        id: Union[:class:`str`, :class:`int`]
+        id: :class:`str` | :class:`int`
             The custom_id or id of the component to get.
 
         Returns
         -------
-        Optional[:class:`Component`]
+        :class:`Component` | :obj:`None`
             The component with the matching ``id`` or ``custom_id`` if it exists.
         """
         if not id:
@@ -233,7 +236,7 @@ class ActionRow(Component):
     @classmethod
     def with_components(cls, *components, id=None):
         return cls._raw_construct(
-            type=ComponentType.action_row, id=id, children=[c for c in components]
+            type=ComponentType.action_row, id=id, children=list(components)
         )
 
 
@@ -245,26 +248,37 @@ class InputText(Component):
     ----------
     style: :class:`.InputTextStyle`
         The style of the input text field.
-    custom_id: Optional[:class:`str`]
+    custom_id: :class:`str` | :obj:`None`
         The custom ID of the input text field that gets received during an interaction.
     label: :class:`str`
         The label for the input text field.
-    placeholder: Optional[:class:`str`]
+    placeholder: :class:`str` | :obj:`None`
         The placeholder text that is shown if nothing is selected, if any.
-    min_length: Optional[:class:`int`]
+    min_length: :class:`int` | :obj:`None`
         The minimum number of characters that must be entered
         Defaults to 0
-    max_length: Optional[:class:`int`]
+    max_length: :class:`int` | :obj:`None`
         The maximum number of characters that can be entered
-    required: Optional[:class:`bool`]
+    required: :class:`bool` | :obj:`None`
         Whether the input text field is required or not. Defaults to `True`.
-    value: Optional[:class:`str`]
+    value: :class:`str` | :obj:`None`
         The value that has been entered in the input text field.
-    id: Optional[:class:`int`]
+    id: :class:`int` | :obj:`None`
         The input text's ID.
     """
 
     __slots__: tuple[str, ...] = (
+        "style",
+        "custom_id",
+        "label",
+        "placeholder",
+        "min_length",
+        "max_length",
+        "required",
+        "value",
+    )
+
+    __repr_info__: ClassVar[tuple[str, ...]] = (
         "type",
         "style",
         "custom_id",
@@ -276,8 +290,6 @@ class InputText(Component):
         "value",
         "id",
     )
-
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
     versions: tuple[int, ...] = (1, 2)
 
     def __init__(self, data: InputTextComponentPayload):
@@ -337,18 +349,18 @@ class Button(Component):
     ----------
     style: :class:`.ButtonStyle`
         The style of the button.
-    custom_id: Optional[:class:`str`]
+    custom_id: :class:`str` | :obj:`None`
         The ID of the button that gets received during an interaction.
         If this button is for a URL, it does not have a custom ID.
-    url: Optional[:class:`str`]
+    url: :class:`str` | :obj:`None`
         The URL this button sends you to.
     disabled: :class:`bool`
         Whether the button is disabled or not.
-    label: Optional[:class:`str`]
+    label: :class:`str` | :obj:`None`
         The label of the button, if any.
-    emoji: Optional[:class:`PartialEmoji`]
+    emoji: :class:`PartialEmoji` | :obj:`None`
         The emoji of the button, if available.
-    sku_id: Optional[:class:`int`]
+    sku_id: :class:`int` | :obj:`None`
         The ID of the SKU this button refers to.
     """
 
@@ -362,7 +374,15 @@ class Button(Component):
         "sku_id",
     )
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = (
+        "style",
+        "custom_id",
+        "url",
+        "disabled",
+        "label",
+        "emoji",
+        "sku_id",
+    )
     versions: tuple[int, ...] = (1, 2)
 
     def __init__(self, data: ButtonComponentPayload):
@@ -428,9 +448,9 @@ class SelectMenu(Component):
     ----------
     type: :class:`ComponentType`
         The select menu's type.
-    custom_id: Optional[:class:`str`]
+    custom_id: :class:`str` | :obj:`None`
         The ID of the select menu that gets received during an interaction.
-    placeholder: Optional[:class:`str`]
+    placeholder: :class:`str` | :obj:`None`
         The placeholder text that is shown if nothing is selected, if any.
     min_values: :class:`int`
         The minimum number of items that must be chosen for this select menu.
@@ -448,7 +468,7 @@ class SelectMenu(Component):
         except for :attr:`ComponentType.channel_select`.
     disabled: :class:`bool`
         Whether the select is disabled or not. Not usable in modals. Defaults to ``False``.
-    required: Optional[:class:`bool`]
+    required: :class:`bool` | :obj:`None`
         Whether the select is required or not. Only useable in modals. Defaults to ``True``.
     """
 
@@ -464,7 +484,17 @@ class SelectMenu(Component):
         "default_values",
     )
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = (
+        "custom_id",
+        "placeholder",
+        "min_values",
+        "max_values",
+        "options",
+        "channel_types",
+        "disabled",
+        "required",
+        "default_values",
+    )
     versions: tuple[int, ...] = (1, 2)
 
     def __init__(self, data: SelectMenuPayload):
@@ -701,7 +731,7 @@ class SelectOption:
         The value of the option. This is not displayed to users.
         If not provided when constructed then it defaults to the
         label. Can only be up to 100 characters.
-    description: Optional[:class:`str`]
+    description: :class:`str` | :obj:`None`
         An additional description of the option, if any.
         Can only be up to 100 characters.
     default: :class:`bool`
@@ -821,13 +851,13 @@ class Section(Component):
     ----------
     components: List[:class:`Component`]
         The components contained in this section. Currently supports :class:`TextDisplay`.
-    accessory: Optional[:class:`Component`]
+    accessory: :class:`Component` | :obj:`None`
         The accessory attached to this Section. Currently supports :class:`Button` and :class:`Thumbnail`.
     """
 
     __slots__: tuple[str, ...] = ("components", "accessory")
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = ("components", "accessory")
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: SectionComponentPayload, state=None):
@@ -861,12 +891,12 @@ class Section(Component):
 
         Parameters
         ----------
-        id: Union[:class:`str`, :class:`int`]
+        id: :class:`str` | :class:`int`
             The custom_id or id of the component to get.
 
         Returns
         -------
-        Optional[:class:`Component`]
+        :class:`Component` | :obj:`None`
             The component with the matching ``id`` or ``custom_id`` if it exists.
         """
         if not id:
@@ -899,7 +929,7 @@ class TextDisplay(Component):
 
     __slots__: tuple[str, ...] = ("content",)
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = ("content",)
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: TextDisplayComponentPayload):
@@ -989,9 +1019,9 @@ class Thumbnail(Component):
     ----------
     media: :class:`UnfurledMediaItem`
         The component's underlying media object.
-    description: Optional[:class:`str`]
+    description: :class:`str` | :obj:`None`
         The thumbnail's description, up to 1024 characters.
-    spoiler: Optional[:class:`bool`]
+    spoiler: :class:`bool` | :obj:`None`
         Whether the thumbnail has the spoiler overlay.
     """
 
@@ -1001,7 +1031,7 @@ class Thumbnail(Component):
         "spoiler",
     )
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = ("media", "description", "spoiler")
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: ThumbnailComponentPayload, state=None):
@@ -1038,9 +1068,9 @@ class MediaGalleryItem:
     ----------
     url: :class:`str`
         The URL of this gallery item. This can either be an arbitrary URL or an ``attachment://`` URL to work with local files.
-    description: Optional[:class:`str`]
+    description: :class:`str` | :obj:`None`
         The gallery item's description, up to 1024 characters.
-    spoiler: Optional[:class:`bool`]
+    spoiler: :class:`bool` | :obj:`None`
         Whether the gallery item is a spoiler.
     """
 
@@ -1104,7 +1134,7 @@ class MediaGallery(Component):
 
     __slots__: tuple[str, ...] = ("items",)
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = ("items",)
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: MediaGalleryComponentPayload, state=None):
@@ -1139,11 +1169,11 @@ class FileComponent(Component):
     ----------
     file: :class:`UnfurledMediaItem`
         The file's media item.
-    name: Optional[:class:`str`]
+    name: :class:`str` | :obj:`None`
         The file's name.
-    size: Optional[:class:`int`]
+    size: :class:`int` | :obj:`None`
         The file's size in bytes.
-    spoiler: Optional[:class:`bool`]
+    spoiler: :class:`bool` | :obj:`None`
         Whether the file has the spoiler overlay.
     """
 
@@ -1154,7 +1184,7 @@ class FileComponent(Component):
         "size",
     )
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = ("file", "spoiler", "name", "size")
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: FileComponentPayload, state=None):
@@ -1191,7 +1221,7 @@ class Separator(Component):
     ----------
     divider: :class:`bool`
         Whether the separator will show a horizontal line in addition to vertical spacing.
-    spacing: Optional[:class:`SeparatorSpacingSize`]
+    spacing: :class:`SeparatorSpacingSize` | :obj:`None`
         The separator's spacing size.
     """
 
@@ -1200,7 +1230,7 @@ class Separator(Component):
         "spacing",
     )
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = ("divider", "spacing")
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: SeparatorComponentPayload):
@@ -1245,9 +1275,9 @@ class Container(Component):
     ----------
     components: List[:class:`Component`]
         The components contained in this container.
-    accent_color: Optional[:class:`Colour`]
+    accent_color: :class:`Colour` | :obj:`None`
         The accent color of the container.
-    spoiler: Optional[:class:`bool`]
+    spoiler: :class:`bool` | :obj:`None`
         Whether the entire container has the spoiler overlay.
     """
 
@@ -1257,7 +1287,7 @@ class Container(Component):
         "components",
     )
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = ("accent_color", "spoiler", "components")
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: ContainerComponentPayload, state=None):
@@ -1297,12 +1327,12 @@ class Container(Component):
 
         Parameters
         ----------
-        id: Union[:class:`str`, :class:`int`]
+        id: :class:`str` | :class:`int`
             The custom_id or id of the component to get.
 
         Returns
         -------
-        Optional[:class:`Component`]
+        :class:`Component` | :obj:`None`
             The component with the matching ``id`` or ``custom_id`` if it exists.
         """
         if not id:
@@ -1336,13 +1366,13 @@ class Label(Component):
         The component contained in this label. Currently supports :class:`InputText` and :class:`SelectMenu`.
     label: :class:`str`
         The main text associated with this label's ``component``, up to 45 characters.
-    description: Optional[:class:`str`]
+    description: :class:`str` | :obj:`None`
         The description associated with this label's ``component``, up to 100 characters.
     """
 
     __slots__: tuple[str, ...] = ("component", "label", "description")
 
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
+    __repr_info__: ClassVar[tuple[str, ...]] = ("component", "label", "description")
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: LabelComponentPayload):
@@ -1379,28 +1409,39 @@ class FileUpload(Component):
 
     Attributes
     ----------
-    custom_id: Optional[:class:`str`]
+    custom_id: :class:`str` | :obj:`None`
         The custom ID of the file upload field that gets received during an interaction.
-    min_values: Optional[:class:`int`]
+    min_values: :class:`int` | :obj:`None`
         The minimum number of files that must be uploaded.
-    max_values: Optional[:class:`int`]
+    max_values: :class:`int` | :obj:`None`
         The maximum number of files that can be uploaded.
-    required: Optional[:class:`bool`]
+    required: :class:`bool` | :obj:`None`
         Whether the file upload field is required or not. Defaults to `True`.
-    id: Optional[:class:`int`]
+    file_types: list[:class:`str` | :class:`FileType`]
+            This only checks the file extension. You will still need to validate the file contents.
+
+        .. versionadded:: 2.9
+    id: :class:`int` | :obj:`None`
         The file upload's ID.
     """
 
     __slots__: tuple[str, ...] = (
+        "custom_id",
+        "file_types",
+        "min_values",
+        "max_values",
+        "required",
+    )
+
+    __repr_info__: ClassVar[tuple[str, ...]] = (
         "type",
         "custom_id",
         "min_values",
         "max_values",
         "required",
+        "file_types",
         "id",
     )
-
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: FileUploadComponentPayload):
@@ -1410,9 +1451,16 @@ class FileUpload(Component):
         self.min_values: int | None = data.get("min_values", None)
         self.max_values: int | None = data.get("max_values", None)
         self.required: bool = data.get("required", True)
+        self.file_types: list[str | FileType] = []
+        for f in data.get("file_types") or []:
+            if f in FileType.__members__:
+                self.file_types.append(try_enum(FileType, f))
+            else:
+                self.file_types.append(f)
 
+    @override
     def to_dict(self) -> FileUploadComponentPayload:
-        payload = {
+        payload: FileUploadComponentPayload = {
             "type": 19,
             "custom_id": self.custom_id,
         }
@@ -1428,7 +1476,10 @@ class FileUpload(Component):
         if not self.required:
             payload["required"] = self.required
 
-        return payload  # type: ignore
+        if self.file_types:
+            payload["file_types"] = [str(f) for f in self.file_types]
+
+        return payload
 
 
 class RadioGroup(Component):
@@ -1444,25 +1495,29 @@ class RadioGroup(Component):
 
     Attributes
     ----------
-    custom_id: Optional[:class:`str`]
+    custom_id: :class:`str` | :obj:`None`
         The custom ID of the radio group that gets received during an interaction.
     options: List[:class:`RadioGroupOption`]
         A list of options that can be selected in this group, between 2 and 10.
-    required: Optional[:class:`bool`]
+    required: :class:`bool` | :obj:`None`
         Whether the radio group requires a selection or not. Defaults to ``True``.
-    id: Optional[:class:`int`]
+    id: :class:`int` | :obj:`None`
         The radio group's ID.
     """
 
     __slots__: tuple[str, ...] = (
+        "custom_id",
+        "options",
+        "required",
+    )
+
+    __repr_info__: ClassVar[tuple[str, ...]] = (
         "type",
         "custom_id",
         "options",
         "required",
         "id",
     )
-
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: RadioGroupComponentPayload):
@@ -1505,7 +1560,7 @@ class RadioGroupOption:
         The value of the option. This is not displayed to users.
         If not provided when constructed then it defaults to the
         label. Can only be up to 100 characters.
-    description: Optional[:class:`str`]
+    description: :class:`str` | :obj:`None`
         An additional description of the option, if any.
         Can only be up to 100 characters.
     default: :class:`bool`
@@ -1588,23 +1643,31 @@ class CheckboxGroup(Component):
 
     Attributes
     ----------
-    custom_id: Optional[:class:`str`]
+    custom_id: :class:`str` | :obj:`None`
         The custom ID of the checkbox group that gets received during an interaction.
     options: List[:class:`CheckboxGroupOption`]
         A list of options that can be selected in this group.
-    min_values: Optional[:class:`int`]
+    min_values: :class:`int` | :obj:`None`
         The minimum number of options that must be selected.
         Defaults to 1 and must be between 0 and 25. If set to 0, :attr:`required` must be ``False``.
-    max_values: Optional[:class:`int`]
+    max_values: :class:`int` | :obj:`None`
         The maximum number of options that can be selected.
         Must be between 1 and 10.
-    required: Optional[:class:`bool`]
+    required: :class:`bool` | :obj:`None`
         Whether the checkbox group requires a selection or not. Defaults to ``True``.
-    id: Optional[:class:`int`]
+    id: :class:`int` | :obj:`None`
         The checkbox group's ID.
     """
 
     __slots__: tuple[str, ...] = (
+        "custom_id",
+        "options",
+        "min_values",
+        "max_values",
+        "required",
+    )
+
+    __repr_info__: ClassVar[tuple[str, ...]] = (
         "type",
         "custom_id",
         "options",
@@ -1613,8 +1676,6 @@ class CheckboxGroup(Component):
         "required",
         "id",
     )
-
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: CheckboxGroupComponentPayload):
@@ -1665,7 +1726,7 @@ class CheckboxGroupOption:
         The value of the option. This is not displayed to users.
         If not provided when constructed then it defaults to the
         label. Can only be up to 100 characters.
-    description: Optional[:class:`str`]
+    description: :class:`str` | :obj:`None`
         An additional description of the option, if any.
         Can only be up to 100 characters.
     default: :class:`bool`
@@ -1748,22 +1809,25 @@ class Checkbox(Component):
 
     Attributes
     ----------
-    custom_id: Optional[:class:`str`]
+    custom_id: :class:`str` | :obj:`None`
         The custom ID of the checkbox group that gets received during an interaction.
-    default: Optional[:class:`bool`]
+    default: :class:`bool` | :obj:`None`
         Whether this checkbox is selected by default.
-    id: Optional[:class:`int`]
+    id: :class:`int` | :obj:`None`
         The checkbox group's ID.
     """
 
     __slots__: tuple[str, ...] = (
+        "custom_id",
+        "default",
+    )
+
+    __repr_info__: ClassVar[tuple[str, ...]] = (
         "type",
         "custom_id",
         "default",
         "id",
     )
-
-    __repr_info__: ClassVar[tuple[str, ...]] = __slots__
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: CheckboxComponentPayload):
