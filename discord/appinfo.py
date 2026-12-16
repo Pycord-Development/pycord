@@ -588,7 +588,7 @@ class IntegrationTypesConfig:
         The configuration for the user installation context. Omit to leave unchanged; pass ``None`` to clear.
     """
 
-    __slots__ = (
+    __slots__: tuple[str, ...] = (
         "guild",
         "user",
         "_guild_installation_enabled",
@@ -649,8 +649,9 @@ class IntegrationTypesConfig:
             user_installation_enabled=_user_installation_enabled,
         )
 
+    @staticmethod
     def _encode_install_params(
-        self, value: AppInstallParams | None
+        value: AppInstallParams | None,
     ) -> ApplicationIntegrationTypeConfiguration | None:
         if value is None:
             return None
