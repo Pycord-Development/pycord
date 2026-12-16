@@ -1166,7 +1166,7 @@ wheels = [
 
 [[package]]
 name = "filelock"
-version = "4.4.2"
+version = "4.5.2"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version >= '3.14'",
@@ -1174,9 +1174,9 @@ resolution-markers = [
     "python_full_version == '3.12.*'",
     "python_full_version == '3.11.*'",
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7c/39/51b235d04c19e43a3ab4c5ea5176449aecdb42d67ecbc0ea6cd212b4941b/filelock-4.4.2.tar.gz", hash = "sha256:e7b6e583ddc6ed5c6989122d4d01ce7b3f7a7fbcf1399397cb6a35b0bec849ce", size = 762763, upload-time = "2026-12-10T00:55:44.676Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4a/7e/52bf857e95fbad84c28d58fb33bcaa884dc64873c75a0e7604b301ad4bd7/filelock-4.5.2.tar.gz", hash = "sha256:746171db62cdb82528ce0e20ba18bbc50b221cd46b65b124c78acca04fdae391", size = 767287, upload-time = "2026-12-12T17:44:36.761Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/9a/79/1d12bfbd90d57f163e456ee402d6624255077ad704484b03725dd0a84fa6/filelock-4.4.2-py3-none-any.whl", hash = "sha256:6387bd4d45630542a034e393a66e014c9b65a31c5f384b8bdbe383084d9ff55d", size = 248434, upload-time = "2026-12-10T00:55:43.286Z" },
+    { url = "https://files.pythonhosted.org/packages/3f/dd/9b153251469546d20f2d13a44f5d36d49408c579753fbd74355f486270ad/filelock-4.5.2-py3-none-any.whl", hash = "sha256:bd250d511fb69a67f480ede4ba2a92a88cfbf880157d4dd581bb116e5d79ff70", size = 249348, upload-time = "2026-12-12T17:44:35.16Z" },
 ]
 
 [[package]]
@@ -2870,7 +2870,7 @@ version = "1.9.7"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "filelock", version = "4.1.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "filelock", version = "4.4.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "filelock", version = "4.5.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/0c/72/8e1d062fa1eed059b49a981394ab3ae26fffea6bbcffa4f7545aa2fb8c4f/python_discovery-1.9.7.tar.gz", hash = "sha256:cea89e8a8b86e19731c67f8393f34eb1a2f96c9f97f3e406929a99c646a2358d", size = 148580, upload-time = "2026-11-23T18:24:40.767Z" }
 wheels = [
@@ -3371,7 +3371,7 @@ resolution-markers = [
 dependencies = [
     { name = "cachetools", version = "8.0.3", source = { registry = "https://pypi.org/simple" } },
     { name = "colorama" },
-    { name = "filelock", version = "4.4.2", source = { registry = "https://pypi.org/simple" } },
+    { name = "filelock", version = "4.5.2", source = { registry = "https://pypi.org/simple" } },
     { name = "packaging" },
     { name = "platformdirs", version = "4.14.8", source = { registry = "https://pypi.org/simple" } },
     { name = "pluggy" },
@@ -3562,7 +3562,7 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "distlib" },
     { name = "filelock", version = "4.1.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "filelock", version = "4.4.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "filelock", version = "4.5.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "packaging" },
     { name = "platformdirs", version = "4.12.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "platformdirs", version = "4.14.8", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
