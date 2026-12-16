@@ -11,7 +11,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) when possi
 These changes are available on the `master` branch, but have not yet been released.
 
 ### Added
-- Added support for editing safety channel in guild ([#3534](https://github.com/Pycord-Development/pycord/pull/3534))
+
+- Added support for editing safety channel in guild
+  ([#3534](https://github.com/Pycord-Development/pycord/pull/3534))
 - Added the ability to fetch and cache voice channel status and start time on demand, and at
   startup. ([#3210](https://github.com/Pycord-Development/pycord/pull/3210))
 - Added `voice_start_time` to `VoiceChannel` and `StageChannel`, as well as the corresponding
