@@ -34,7 +34,7 @@ from .snowflake import Snowflake
 from .team import Team
 from .user import PartialUser
 
-ApplicationIntegrationType = Literal[0, 1]
+ApplicationIntegrationType = Literal["0", "1"]
 ApplicationEventWebhookStatus = Literal[1, 2, 3]
 
 
