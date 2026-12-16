@@ -1026,6 +1026,9 @@ class ScheduledEventLocationType(Enum):
     voice = 2
     external = 3
 
+    def __int__(self):
+        return self.value
+
 
 class AutoModTriggerType(Enum):
     """Automod trigger type"""
