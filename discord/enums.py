@@ -799,6 +799,8 @@ class ComponentType(Enum):
     radio_group = 21
     checkbox_group = 22
     checkbox = 23
+    colour_picker = 28
+    color_picker = 28
 
     def __int__(self):
         return self.value
