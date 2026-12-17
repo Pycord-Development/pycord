@@ -9,7 +9,7 @@ on:
       - ".github/workflows/docs-checks.yml"
       - ".readthedocs.yml"
       - "LICENSE"
-      - "README.rst"
+      - "README.md"
       - "*.toml"
       - "*.py"
     branches: [ master ]
