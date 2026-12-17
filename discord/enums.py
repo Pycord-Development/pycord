@@ -1031,10 +1031,11 @@ class AutoModTriggerType(Enum):
     """Automod trigger type"""
 
     keyword = 1
-    harmful_link = 2
+    harmful_link = 2  # deprecated
     spam = 3
     keyword_preset = 4
     mention_spam = 5
+    member_profile = 6
 
 
 class AutoModEventType(Enum):
