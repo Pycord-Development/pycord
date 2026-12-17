@@ -12,7 +12,7 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Added
 
-- Added support for editing safety channel in guild
+- Added support for editing a guild's safety alerts channel.
   ([#3534](https://github.com/Pycord-Development/pycord/pull/3534))
 - Added the ability to fetch and cache voice channel status and start time on demand, and at
   startup. ([#3210](https://github.com/Pycord-Development/pycord/pull/3210))
