@@ -43,7 +43,6 @@ from .section import Section
 from .select import Select
 from .separator import Separator
 from .text_display import TextDisplay
-from .thumbnail import Thumbnail
 from .view import _component_to_item
 
 __all__ = ("Collapsible", "CollapsibleItem")
@@ -54,22 +53,6 @@ if TYPE_CHECKING:
     from ..types.components import CollapsibleComponent as CollapsibleComponentPayload
     from ..types.components import CollapsibleItem as CollapsibleItemPayload
     from .view import DesignerView
-
-    CollapsibleItemComponents = (
-        ActionRow | Section | TextDisplay | MediaGallery | File | Separator
-    )
-
-    CollapsibleItemAllChildren = (
-        Button
-        | Select
-        | ActionRow
-        | Section
-        | TextDisplay
-        | Thumbnail
-        | MediaGallery
-        | File
-        | Separator
-    )
 
 
 V_co = TypeVar("V_co", bound="DesignerView", covariant=True)
@@ -97,7 +80,7 @@ class Collapsible(ViewItem[V_co]):
         "id",
     )
 
-    underlying: CollapsibleComponent  # pyright: ignore[reportRedeclaration]
+    underlying: CollapsibleComponent
 
     def __init__(self, *items: CollapsibleItem, id: int | None = None):
         if len(items) > 10:
@@ -111,7 +94,7 @@ class Collapsible(ViewItem[V_co]):
             self.add_item(i)
 
     @override
-    def _generate_underlying(  # pyright: ignore[reportIncompatibleMethodOverride]
+    def _generate_underlying(
         self, id: int | None = None
     ) -> CollapsibleComponent:
         super()._generate_underlying(CollapsibleComponent)
@@ -164,7 +147,7 @@ class Collapsible(ViewItem[V_co]):
 
     def add_items(
         self,
-        *components: CollapsibleItemComponents,
+        *components: ViewItem,
         label: str,
         description: str | None = None,
         expanded: bool = False,
@@ -193,7 +176,7 @@ class Collapsible(ViewItem[V_co]):
 
     def remove_item(
         self,
-        item: CollapsibleItem | str | int,  # pyright: ignore[reportRedeclaration]
+        item: ViewItem | str | int,
     ) -> Self:
         """Removes an item from the overflow. If an int or str is passed, it will remove by Item :attr:`id` or ``custom_id`` respectively.
 
@@ -208,18 +191,18 @@ class Collapsible(ViewItem[V_co]):
             if item is None:
                 return self
         try:
-            if item.parent is self:  # pyright: ignore[reportUnknownMemberType]
-                self.items.remove(item)  # pyright: ignore[reportArgumentType]
+            if item.parent is self:
+                self.items.remove(item) 
                 item.parent = None
             else:
-                item.parent.remove_item(  # pyright: ignore[reportAttributeAccessIssue,reportOptionalMemberAccess,reportUnknownMemberType]
-                    item  # pyright: ignore[reportArgumentType]
+                item.parent.remove_item( 
+                    item  
                 )
         except ValueError:
             pass
         return self
 
-    def get_item(self, id: str | int) -> CollapsibleItemAllChildren | None:
+    def get_item(self, id: str | int) -> ViewItem | None:
         """Get an item from this overflow. Roughly equivalent to `utils.get(overflow.groups, ...)`.
         If an ``int`` is provided, the item will be retrieved by ``id``, otherwise by ``custom_id``.
         This method will also search for nested items.
@@ -238,12 +221,10 @@ class Collapsible(ViewItem[V_co]):
             return None
         for g in self.items:
             if child := g.get_item(id):
-                return child  # pyright: ignore[reportReturnType]
+                return child  
         return None
 
-    def disable_all_items(
-        self, *, exclusions: list[CollapsibleItemAllChildren] | None = None
-    ) -> Self:
+    def disable_all_items(self, *, exclusions: list[ViewItem] | None = None) -> Self:
         """
         Disables all items in the menu.
 
@@ -257,9 +238,7 @@ class Collapsible(ViewItem[V_co]):
                 item.disabled = True
         return self
 
-    def enable_all_items(
-        self, *, exclusions: list[CollapsibleItemAllChildren] | None = None
-    ) -> Self:
+    def enable_all_items(self, *, exclusions: list[ViewItem] | None = None) -> Self:
         """
         Enables all items in the menu.
 
@@ -288,25 +267,25 @@ class Collapsible(ViewItem[V_co]):
         return all(item.is_persistent() for item in self.items)
 
     @override
-    def refresh_component(  # pyright: ignore[reportIncompatibleMethodOverride]
+    def refresh_component( 
         self, component: CollapsibleComponent
     ) -> None:
-        self.underlying: (  # pyright: ignore[reportIncompatibleMethodOverride]
+        self.underlying: ( 
             CollapsibleComponent
         ) = component
         for i, y in enumerate(component.items):
             x = self.items[i]
             x.refresh_component(y)
 
-    def walk_items(self) -> Iterator[CollapsibleItemAllChildren]:
+    def walk_items(self) -> Iterator[ViewItem]:
         for item in self.items:
             yield from item.walk_items()
 
     @override
-    def to_component_dict(  # pyright: ignore[reportIncompatibleMethodOverride]
+    def to_component_dict(
         self,
     ) -> CollapsibleComponentPayload:
-        self._underlying = (  # pyright: ignore[reportIncompatibleVariableOverride]
+        self._underlying = ( 
             self._generate_underlying()
         )
         return cast(
@@ -315,7 +294,7 @@ class Collapsible(ViewItem[V_co]):
 
     @override
     @classmethod
-    def from_component(  # pyright: ignore[reportIncompatibleMethodOverride]
+    def from_component( 
         cls, component: CollapsibleComponent
     ) -> Self:
         items: list[CollapsibleItem] = [
@@ -326,7 +305,7 @@ class Collapsible(ViewItem[V_co]):
             id=component.id,
         )
 
-    callback: None = None  # pyright: ignore[reportIncompatibleMethodOverride]
+    callback: None = None 
 
 
 # this is not an actual component (it has no type), but stores actual components with callbacks
@@ -358,14 +337,14 @@ class CollapsibleItem:
 
     def __init__(
         self,
-        *components: CollapsibleItemComponents,
+        *components: ViewItem,
         label: str | None = None,
         description: str | None = None,
         expanded: bool = False,
     ):
         super().__init__()
 
-        self.components: list[CollapsibleItemComponents] = []
+        self.components: list[ViewItem] = []
         self.parent: Collapsible[DesignerView] | DesignerView | None = None
 
         self._underlying: CollapsibleItemComponent = self._generate_underlying(
@@ -408,7 +387,7 @@ class CollapsibleItem:
     def expanded(self, value: bool):
         self.underlying.expanded = bool(value)
 
-    def add_item(self, item: CollapsibleItemComponents) -> Self:
+    def add_item(self, item: ViewItem) -> Self:
         """Adds an :class:`~discord.ui.MenuActionItem` to the overflow group.
 
         Parameters
@@ -428,7 +407,7 @@ class CollapsibleItem:
                 f"expected ViewItem not {item.__class__!r}"
             )  # pyright: ignore[reportUnreachable]
 
-        if isinstance(item, (Button, Select)):
+        if isinstance(item, (Button, Select)):  # TODO: OverflowMenu
             raise TypeError(
                 f"{item.__class__!r} cannot be added directly. Use ActionRow instead."
             )
@@ -436,7 +415,7 @@ class CollapsibleItem:
         if len(self.components) >= 10:
             raise ValueError("OverflowMenuGroup cannot have more than 8 components")
 
-        item.parent = self  # pyright: ignore[reportAttributeAccessIssue]
+        item.parent = self 
 
         self.components.append(item)
         self._add_component_from_item(item)
@@ -504,6 +483,7 @@ class CollapsibleItem:
         id: :class:`int` | :obj:`None`
             The action row's ID.
         """
+        # TODO: OverflowMenu in docstring
 
         return self.add_item(ActionRow(*items, id=id))
 
@@ -529,6 +509,7 @@ class CollapsibleItem:
         id: :class:`int` | :obj:`None`
             The section's ID.
         """
+        # TODO: OverflowMenu in docstring
         return self.add_item(Section(*items, accessory=accessory, id=id))
 
     def add_text(self, content: str, id: int | None = None) -> Self:
@@ -601,9 +582,7 @@ class CollapsibleItem:
         """
         return "\n".join(t for i in self.components if (t := i.copy_text()))
 
-    def disable_all_items(
-        self, *, exclusions: list[CollapsibleItemAllChildren] | None = None
-    ) -> Self:
+    def disable_all_items(self, *, exclusions: list[ViewItem] | None = None) -> Self:
         """
         Disables all items in the item.
 
@@ -617,9 +596,7 @@ class CollapsibleItem:
                 item.disabled = True
         return self
 
-    def enable_all_items(
-        self, *, exclusions: list[CollapsibleItemAllChildren] | None = None
-    ) -> Self:
+    def enable_all_items(self, *, exclusions: list[ViewItem] | None = None) -> Self:
         """
         Enables all items in the item.
 
@@ -712,7 +689,7 @@ class CollapsibleItem:
             x = self.components[i]
             x.refresh_component(y)
 
-    def walk_items(self) -> Iterator[CollapsibleItemAllChildren]:
+    def walk_items(self) -> Iterator[ViewItem]:
         for component in self.components:
             if hasattr(component, "walk_items"):
                 yield from component.walk_items()
@@ -725,7 +702,7 @@ class CollapsibleItem:
 
     @classmethod
     def from_component(cls, component: CollapsibleItemComponent) -> Self:
-        components: list[CollapsibleItemComponents] = [
+        components: list[ViewItem] = [
             _component_to_item(c) for c in component.components
         ]
         return cls(

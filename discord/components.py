@@ -1839,10 +1839,6 @@ class Checkbox(Component):
         return payload
 
 
-CollapsibleItemComponents = (
-    ActionRow | Section | TextDisplay | MediaGallery | FileComponent | Separator
-)
-
 
 class CollapsibleItem:
     """Represents a :class:`discord.Collapsible`'s item.
@@ -1863,9 +1859,9 @@ class CollapsibleItem:
 
     __slots__: tuple[str, ...] = (
         "components",
-        "label",
         "description",
         "expanded",
+        "label",
     )
 
     def __init__(
@@ -1874,7 +1870,7 @@ class CollapsibleItem:
         self.label: str = data.get("label")
         self.description: str | None = data.get("description", None)
         self.expanded: bool = data.get("expanded", False)
-        self.components: list[CollapsibleItemComponents] = [
+        self.components: list[Component] = [
             _component_factory(c, state) for c in data["components"]
         ]
 
@@ -1885,7 +1881,7 @@ class CollapsibleItem:
     def to_dict(self) -> CollapsibleItemPayload:
         payload: CollapsibleItemPayload = {
             "label": self.label,
-            "components": [c.to_dict() for c in self.components],
+            "components": [c.to_dict() for c in self.components],  # type: ignore # not narrowed due to Component being general
             "expanded": self.expanded,
         }
 
