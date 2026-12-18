@@ -104,6 +104,7 @@ __all__ = (
     "InviteTargetUsersJobStatusCode",
     "FileType",
     "SharedClientThemeBaseType",
+    "ThumbnailSize",
 )
 
 
@@ -1289,6 +1290,22 @@ class FileType(Enum):
     audio = "audio"
 
     def __str__(self):
+        return self.value
+
+
+class ThumbnailSize(Enum):
+    """A thumbnail component's size and scaling behavior.
+
+    .. versionadded:: 2.9
+    """
+
+    large_responsive = 0
+    large = 1
+    medium_responsive = 2
+    medium = 3
+    small = 4
+
+    def __int__(self):
         return self.value
 
 
