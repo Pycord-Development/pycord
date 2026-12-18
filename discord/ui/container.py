@@ -27,18 +27,17 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import TYPE_CHECKING, TypeVar
 
-from discord import OverflowMenu
-
 from ..colour import Colour
 from ..components import Container as ContainerComponent
-from ..components import MediaGalleryItem, _component_factory
+from ..components import MediaGalleryItem
 from ..enums import ComponentType, SeparatorSpacingSize
-from ..utils import find, get
+from ..utils import find
 from .action_row import ActionRow
 from .button import Button
 from .file import File
-from .item import ItemCallbackType, ViewItem
+from .item import ViewItem
 from .media_gallery import MediaGallery
+from .overflow import OverflowMenu
 from .section import Section
 from .select import Select
 from .separator import Separator

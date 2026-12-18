@@ -170,7 +170,7 @@ class OverflowMenu(ViewItem[V_co]):
 
         Parameters
         ----------
-        group: :class:`discord.ui.OverflowMenuGroup` | :class:`discord.ui.MenuActionItem` | :class:`int` | :class:`str`
+        item: :class:`discord.ui.OverflowMenuGroup` | :class:`discord.ui.MenuActionItem` | :class:`int` | :class:`str`
             The item, ``id``, or item ``custom_id`` to remove from the overflow.
         """
 
@@ -394,7 +394,7 @@ class OverflowMenuGroup:
 
         Parameters
         ----------
-        group: :class:`discord.ui.MenuActionItem` | :class:`int` | :class:`str`
+        item: :class:`discord.ui.MenuActionItem` | :class:`int` | :class:`str`
             The item, ``id``, or item ``custom_id`` to remove from the overflow.
         """
 
@@ -799,7 +799,7 @@ def action_item(
 ) -> Callable[
     [ItemCallbackType[MenuActionItem[DesignerView]]], MenuActionItem[DesignerView]
 ]:
-    """A decorator that attaches an item to a overflow menu group.
+    """A decorator that attaches an item to a overflow menu group. This should only be used inside an :class:`OverflowMenuGroup`.
 
     The function being decorated should have three parameters, ``self`` representing
     the :class:`discord.ui.View` or :class:`discord.ui.OverflowMenuGroup`, the :class:`discord.ui.MenuActionItem` being pressed, and
@@ -822,7 +822,7 @@ def action_item(
     style: :class:`discord.MenuActionItemStyle`
         The style of the item. Defaults to :attr:`.MenuActionItemStyle.default`.
     emoji: :class:`str` | :class:`GuildEmoji` | :class:`AppEmoji` | :class:`.PartialEmoji` | :obj:`None`
-        The emoji of the item. This can be in string fuv run pytestorm or a :class:`.PartialEmoji`
+        The emoji of the item. This can be in string or a :class:`.PartialEmoji`
         or a full :class:`GuildEmoji` or :class:`AppEmoji`.
     disabled: :class:`bool`
         If the item is disabled or not. Defaults to ``False``.
