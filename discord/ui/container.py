@@ -23,6 +23,7 @@ DEALINGS IN THE SOFTWARE.
 """
 
 from __future__ import annotations
+from discord import OverflowMenu
 
 from collections.abc import Iterator
 from typing import TYPE_CHECKING, TypeVar
@@ -164,7 +165,7 @@ class Container(ViewItem[V]):
         if not isinstance(item, ViewItem):
             raise TypeError(f"expected ViewItem not {item.__class__!r}")
 
-        if isinstance(item, (Button, Select)):
+        if isinstance(item, (Button, Select, OverflowMenu)):
             raise TypeError(
                 f"{item.__class__!r} cannot be added directly. Use ActionRow instead."
             )
@@ -233,7 +234,7 @@ class Container(ViewItem[V]):
 
         Parameters
         ----------
-        *items: :class:`Button` | :class:`Select`
+        *items: :class:`Button` | :class:`Select` | :class:`OverflowMenu`
             The items this action row contains.
         id: :class:`int` | :obj:`None`
             The action row's ID.

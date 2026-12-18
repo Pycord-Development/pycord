@@ -977,9 +977,9 @@ class DesignerView(BaseView):
             Maximum number of items has been exceeded (40)
         """
 
-        if isinstance(item._underlying, (SelectComponent, ButtonComponent)):
+        if isinstance(item._underlying, (SelectComponent, ButtonComponent, OverflowMenuComponent)):
             raise ValueError(
-                f"cannot add Select or Button to DesignerView directly. Use ActionRow instead."
+                f"cannot add Select, Button, or OverflowMenu to DesignerView directly. Use ActionRow instead."
             )
 
         super().add_item(item)
