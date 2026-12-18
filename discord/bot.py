@@ -34,7 +34,7 @@ import logging
 import sys
 import traceback
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Coroutine, Generator, Mapping
+from collections.abc import Callable, Generator, Mapping
 from typing import (
     TYPE_CHECKING,
     Any,
@@ -76,8 +76,6 @@ if TYPE_CHECKING:
     from .permissions import Permissions
 
 C = TypeVar("C", bound=MessageCommand | SlashCommand | UserCommand)
-CoroFunc = Callable[..., Coroutine[Any, Any, Any]]
-CFT = TypeVar("CFT", bound=CoroFunc)
 
 __all__ = (
     "ApplicationCommandMixin",
@@ -95,9 +93,9 @@ class DefaultComparison:
 
     Attributes
     ----------
-    defaults: :class:`tuple`
+    _defaults: :class:`tuple`[Any, ...]
         The values that should be considered equivalent to each other
-    callback: Callable[[Any, Any], bool]
+    _callback: Callable[[Any, Any], bool]
         A callable that will do additional comparison on the objects if neither are a default value.
         Defaults to a `==` comparison.
         It should accept local and remote command objects as arguments and return True if they should be considered equivalent
@@ -109,11 +107,11 @@ class DefaultComparison:
         defaults: tuple[Any, ...],
         callback: Callable[[Any, Any], bool] = lambda x, y: x == y,
     ):
-        self.defaults = defaults
-        self.callback = callback
+        self._defaults: tuple[Any, ...] = defaults
+        self._callback: Callable[[Any, Any], bool] = callback
 
     def _check_defaults(self, local: Any, remote: Any) -> bool | None:
-        defaults = (local in self.defaults) + (remote in self.defaults)
+        defaults = (local in self._defaults) + (remote in self._defaults)
         if defaults == 2:
             # Both are COMMAND_DEFAULTS, so they can be counted as the same
             return True
@@ -136,7 +134,7 @@ class DefaultComparison:
         if (rtn := self._check_defaults(local, remote)) is not None:
             return rtn
         else:
-            return self.callback(local, remote)
+            return self._callback(local, remote)
 
 
 class DefaultSetComparison(DefaultComparison):
@@ -186,10 +184,8 @@ def _option_comparison_check(local: Any, remote: Any) -> bool:
         return False
     else:
         return len(local) == len(remote) and all(
-            [
-                _compare_defaults(local[x], remote[x], COMMAND_OPTION_DEFAULTS)
-                for x in range(len(local))
-            ]
+            _compare_defaults(local[x], remote[x], COMMAND_OPTION_DEFAULTS)
+            for x in range(len(local))
         )
 
 
@@ -204,10 +200,8 @@ def _choices_comparison_check(local: Any, remote: Any) -> bool:
         return False
     else:
         return len(local) == len(remote) and all(
-            [
-                _compare_defaults(local[x], remote[x], OPTIONS_CHOICES_DEFAULTS)
-                for x in range(len(local))
-            ]
+            _compare_defaults(local[x], remote[x], OPTIONS_CHOICES_DEFAULTS)
+            for x in range(len(local))
         )
 
 
@@ -489,8 +483,7 @@ class ApplicationCommandMixin(ABC):
                     )
                     if match_ is None or not _check_command(subcommand, match_):
                         return False
-                else:
-                    return True
+                return True
             else:
                 if cmd.parent is None:
                     return _compare_defaults(
