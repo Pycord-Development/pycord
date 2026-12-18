@@ -179,13 +179,13 @@ def _component_to_item(component: Component) -> ViewItem[V] | ModalItem | Item:
 
         return OverflowMenu.from_component(
             component
-        )  # pyright: ignore[reportUnknownVariableType]
+        ) 
     if isinstance(component, MenuActionItemComponent):
         from .overflow import MenuActionItem
 
         return MenuActionItem.from_component(
             component
-        )  # pyright: ignore[reportUnknownVariableType]
+        ) 
     return Item.from_component(component)
 
 

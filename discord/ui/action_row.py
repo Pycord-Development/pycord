@@ -93,21 +93,18 @@ class ActionRow(ViewItem[V]):
 
     def __init__(
         self,
-        *items: ViewItem[V],
+        *items: ViewItem,
         id: int | None = None,
     ):
         super().__init__()
 
-        self.children: list[ViewItem[V]] = []
+        self.children: list[ViewItem] = []
 
         self._underlying = self._generate_underlying(id=id)
 
         for func in self.__row_children_items__:
-
-            item: ViewItem[V] = (
-                func.__discord_ui_model_type__(  # pyright: ignore[reportFunctionMemberAccess,reportAny]
-                    **func.__discord_ui_model_kwargs__  # pyright: ignore[reportFunctionMemberAccess,reportAny]
-                )
+            item: ViewItem = func.__discord_ui_model_type__(
+                **func.__discord_ui_model_kwargs__
             )
             item.callback = partial(func, self, item)
             self.add_item(item)
@@ -142,7 +139,7 @@ class ActionRow(ViewItem[V]):
             row.children.append(i._generate_underlying())
         return row
 
-    def add_item(self, item: ViewItem[V]) -> Self:
+    def add_item(self, item: ViewItem) -> Self:
         """Adds an item to the action row.
 
         Parameters
@@ -209,17 +206,17 @@ class ActionRow(ViewItem[V]):
             return None
         attr = "id" if isinstance(id, int) else "custom_id"
         child: ViewItem[V] | None = find(
-            lambda i: getattr(i, attr, None) == id,  # pyright: ignore[reportAny]
+            lambda i: getattr(i, attr, None) == id,
             self.children,
         )
         if not child:
             for i in self.children:
                 if hasattr(i, "get_item") and (
-                    child := i.get_item(  # pyright: ignore[reportUnknownMemberType,reportAttributeAccessIssue,reportUnknownVariableType]
+                    child := i.get_item( 
                         id
                     )
                 ):
-                    return child  # pyright: ignore[reportUnknownVariableType]
+                    return child 
         return child
 
     def add_button(
@@ -260,7 +257,7 @@ class ActionRow(ViewItem[V]):
             The button's ID.
         """
 
-        button: Button[V] = Button(
+        button = Button(
             style=style,
             label=label,
             disabled=disabled,
@@ -462,7 +459,7 @@ class ActionRow(ViewItem[V]):
             if not hasattr(child, "walk_items"):
                 yield child
             else:
-                yield from child.walk_items()  # pyright: ignore[reportUnknownMemberType,reportAttributeAccessIssue]
+                yield from child.walk_items() 
 
     def to_component_dict(self) -> ActionRowPayload:
         self._underlying = self._generate_underlying()

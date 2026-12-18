@@ -95,8 +95,8 @@ class Section(ViewItem[V]):
 
     def __init__(
         self,
-        *items: ViewItem[V],
-        accessory: ViewItem[V] | None = None,
+        *items: ViewItem,
+        accessory: ViewItem | None = None,
         id: int | None = None,
     ):
         super().__init__()
@@ -141,7 +141,7 @@ class Section(ViewItem[V]):
             section.accessory = self.accessory._generate_underlying()
         return section
 
-    def add_item(self, item: ViewItem[V]) -> Self:
+    def add_item(self, item: ViewItem) -> Self:
         """Adds an item to the section.
 
         Parameters
@@ -215,7 +215,7 @@ class Section(ViewItem[V]):
             and self.accessory is not None
             and hasattr(self.accessory, "get_item")
         ):
-            return self.accessory.get_item(  # pyright: ignore[reportUnknownMemberType,reportUnknownVariableType,reportAttributeAccessIssue]
+            return self.accessory.get_item( 
                 id
             )
         return child
@@ -239,9 +239,9 @@ class Section(ViewItem[V]):
         if len(self.items) >= 3:
             raise ValueError("maximum number of children exceeded")
 
-        return self.add_item(
-            TextDisplay(content, id=id)  # pyright: ignore[reportUnknownArgumentType]
-        )
+        text = TextDisplay(content, id=id)
+
+        return self.add_item(text)
 
     def set_accessory(self, item: ViewItem) -> Self:
         """Set an item as the section's :attr:`accessory`.
@@ -310,7 +310,7 @@ class Section(ViewItem[V]):
         id: :class:`int` | :obj:`None`
             The overflow menu's ID.
         """
-        return self.set_accessory(  # pyright: ignore[reportUnknownMemberType]
+        return self.set_accessory(
             OverflowMenu(*groups, id=id)
         )
 
@@ -374,7 +374,7 @@ class Section(ViewItem[V]):
         if self.accessory:
             if hasattr(self.accessory, "walk_items"):
                 yield from r + list(
-                    self.accessory.walk_items()  # pyright: ignore[reportUnknownMemberType,reportUnknownArgumentType,reportAttributeAccessIssue]
+                    self.accessory.walk_items() 
                 )
             yield from r + [self.accessory]
         else:

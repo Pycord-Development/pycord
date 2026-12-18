@@ -196,7 +196,7 @@ class Container(ViewItem[V]):
             pass
         return self
 
-    def get_item(self, id: str | int) -> ViewItem[V] | None:
+    def get_item(self, id: str | int) -> ViewItem | None:
         """Get an item from this container. Roughly equivalent to `utils.get(container.items, ...)`.
         If an ``int`` is provided, the item will be retrieved by ``id``, otherwise by ``custom_id``.
         This method will also search for nested items.
@@ -224,7 +224,7 @@ class Container(ViewItem[V]):
 
     def add_row(
         self,
-        *items: ViewItem[DesignerView],
+        *items: ViewItem,
         id: int | None = None,
     ) -> Self:
         """Adds an :class:`ActionRow` to the container.
@@ -242,8 +242,8 @@ class Container(ViewItem[V]):
 
     def add_section(
         self,
-        *items: ViewItem[DesignerView],
-        accessory: ViewItem[DesignerView],
+        *items: ViewItem,
+        accessory: ViewItem,
         id: int | None = None,
     ) -> Self:
         """Adds a :class:`Section` to the container.

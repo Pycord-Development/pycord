@@ -787,7 +787,7 @@ class SelectOption:
                 value = value._to_partial()
             else:
                 raise TypeError(
-                    f"expected emoji to be str, GuildEmoji, AppEmoji, or PartialEmoji, not {value.__class__}"  # pyright: ignore[reportUnknownMemberType]
+                    f"expected emoji to be str, GuildEmoji, AppEmoji, or PartialEmoji, not {value.__class__}" 
                 )
 
         self._emoji = value
@@ -1895,7 +1895,7 @@ class OverflowMenu(Component):
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: OverflowMenuComponentPayload):
-        self.type: Literal[  # pyright: ignore[reportIncompatibleVariableOverride] # Remove this in PR#3444
+        self.type: Literal[
             ComponentType.overflow_menu
         ] = ComponentType.overflow_menu
         self.id: int | None = data.get("id")
@@ -1904,7 +1904,7 @@ class OverflowMenu(Component):
         ]
 
     @override
-    def to_dict(  # pyright: ignore[reportIncompatibleMethodOverride]
+    def to_dict(
         self,
     ) -> OverflowMenuComponentPayload:
         payload: OverflowMenuComponentPayload = {
@@ -1993,7 +1993,7 @@ class MenuActionItem(Component):
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: MenuActionItemComponentPayload):
-        self.type: Literal[  # pyright: ignore[reportIncompatibleVariableOverride] # Remove in PR#3444
+        self.type: Literal[
             ComponentType.menu_action_item
         ] = ComponentType.menu_action_item
         self.id: int | None = data.get("id")
@@ -2008,7 +2008,7 @@ class MenuActionItem(Component):
         self.disabled: bool = data.get("disabled", False)
 
     @override
-    def to_dict(  # pyright: ignore[reportIncompatibleMethodOverride]
+    def to_dict(
         self,
     ) -> MenuActionItemComponentPayload:
         payload: MenuActionItemComponentPayload = {
@@ -2030,7 +2030,7 @@ class MenuActionItem(Component):
             payload["url"] = self.url
 
         if self.emoji is not None:
-            payload["emoji"] = self.emoji.to_dict()  # type: ignore # pyright: ignore[reportGeneralTypeIssues] # PartialEmoji returns dict[str, Any]
+            payload["emoji"] = self.emoji.to_dict()
 
         return payload
 
@@ -2071,7 +2071,7 @@ def _component_factory(
         if issubclass(cls, STATE_COMPONENTS):
             return cls(data, state=state)
         else:
-            return cls(data)  # pyright: ignore[reportArgumentType]
+            return cls(data)
     else:
         as_enum = try_enum(ComponentType, component_type)
         return Component._raw_construct(type=as_enum)
