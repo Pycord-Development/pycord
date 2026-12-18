@@ -70,7 +70,7 @@ class Collapsible(ViewItem[V_co]):
     Parameters
     ----------
     *items: :class:`~discord.ui.CollapsibleItem`
-        The groups within this overflow menu.
+        The items within this collapsible
     id: :class:`int` | :obj:`None`
         The collapsible's ID.
     """
@@ -114,7 +114,7 @@ class Collapsible(ViewItem[V_co]):
             self._add_item_from_item(item)
 
     def add_item(self, item: CollapsibleItem) -> Self:
-        """Adds a :class:`~discord.ui.CollapsibleItem` to the overflow menu.
+        """Adds a :class:`~discord.ui.CollapsibleItem` to the collapsible.
 
         Parameters
         ----------
@@ -176,16 +176,16 @@ class Collapsible(ViewItem[V_co]):
         self,
         item: ViewItem | str | int,
     ) -> Self:
-        """Removes an item from the overflow. If an int or str is passed, it will remove by Item :attr:`id` or ``custom_id`` respectively.
+        """Removes an item from the collapsible. If an int or str is passed, it will remove by Item :attr:`id` or ``custom_id`` respectively.
 
         Parameters
         ----------
-        item: :class:`discord.ui.CollapsibleItem` | :class:`int` | :class:`str`
-            The item, ``id``, or item ``custom_id`` to remove from the overflow.
+        item: :class:`ViewItem` | :class:`int` | :class:`str`
+            The item, ``id``, or item ``custom_id`` to remove from the collapsible.
         """
 
         if isinstance(item, (str, int)):
-            item: CollapsibleItem | None = self.get_item(item)
+            item: ViewItem | None = self.get_item(item)
             if item is None:
                 return self
         try:
@@ -199,7 +199,7 @@ class Collapsible(ViewItem[V_co]):
         return self
 
     def get_item(self, id: str | int) -> ViewItem | None:
-        """Get an item from this overflow. Roughly equivalent to `utils.get(overflow.groups, ...)`.
+        """Get an item from this collapsible. Roughly equivalent to `utils.get(collapsible.items, ...)`.
         If an ``int`` is provided, the item will be retrieved by ``id``, otherwise by ``custom_id``.
         This method will also search for nested items.
 
@@ -210,7 +210,7 @@ class Collapsible(ViewItem[V_co]):
 
         Returns
         -------
-        :class:`discord.ui.MenuActionItem` | :obj:`None`
+        :class:`ViewItem` | :obj:`None`
             The item with the matching ``id`` or ``custom_id`` if it exists.
         """
         if not id:
@@ -249,7 +249,7 @@ class Collapsible(ViewItem[V_co]):
         return self
 
     def copy_text(self) -> str:
-        """Returns the text of all :class:`~discord.ui.TextDisplay` items in this container.
+        """Returns the text of all :class:`~discord.ui.TextDisplay` items in this collapsible.
         Equivalent to the `Copy Text` option on Discord clients.
         """
         return "\n".join(t for i in self.items if (t := i.copy_text()))
@@ -376,17 +376,17 @@ class CollapsibleItem:
         self.underlying.expanded = bool(value)
 
     def add_item(self, item: ViewItem) -> Self:
-        """Adds an :class:`~discord.ui.MenuActionItem` to the overflow group.
+        """Adds an :class:`ViewItem` to the collapsible item.
 
         Parameters
         ----------
-        item: :class:`~discord.ui.MenuActionItem`
-            The gallery item to add to the gallery.
+        item: :class:`ViewItem`
+            The view item to add to this collapsible item.
 
         Raises
         ------
         TypeError
-            A :class:`~discord.ui.MenuActionItem` was not passed.
+            A :class:`ViewItem` was not passed.
         """
         if not isinstance(
             item, ViewItem
@@ -399,9 +399,6 @@ class CollapsibleItem:
             raise TypeError(
                 f"{item.__class__!r} cannot be added directly. Use ActionRow instead."
             )
-
-        if len(self.components) >= 10:
-            raise ValueError("OverflowMenuGroup cannot have more than 8 components")
 
         item.parent = self
 
@@ -565,7 +562,7 @@ class CollapsibleItem:
         return self.add_item(Separator(divider=divider, spacing=spacing, id=id))
 
     def copy_text(self) -> str:
-        """Returns the text of all :class:`~discord.ui.TextDisplay` items in this container.
+        """Returns the text of all :class:`~discord.ui.TextDisplay` items in this collapsible item.
         Equivalent to the `Copy Text` option on Discord clients.
         """
         return "\n".join(t for i in self.components if (t := i.copy_text()))
@@ -576,7 +573,7 @@ class CollapsibleItem:
 
         Parameters
         ----------
-        exclusions: List[:class:`MenuActionItem`] | :obj:`None`
+        exclusions: List[:class:`ViewItem`] | :obj:`None`
             A list of items in `self.items` to not disable.
         """
         for item in self.walk_items():
@@ -590,7 +587,7 @@ class CollapsibleItem:
 
         Parameters
         ----------
-        exclusions: List[:class:`MenuActionItem`] | :obj:`None`
+        exclusions: List[:class:`ViewItem`] | :obj:`None`
             A list of items in `self.items` to not enable.
         """
         for item in self.walk_items():
