@@ -96,9 +96,7 @@ class OverflowMenu(ViewItem[V_co]):
             self.add_item(g)
 
     @override
-    def _generate_underlying(
-        self, id: int | None = None
-    ) -> OverflowMenuComponent:
+    def _generate_underlying(self, id: int | None = None) -> OverflowMenuComponent:
         super()._generate_underlying(OverflowMenuComponent)
         overflow = OverflowMenuComponent._raw_construct(
             type=ComponentType.overflow_menu,
@@ -166,9 +164,7 @@ class OverflowMenu(ViewItem[V_co]):
 
     def remove_item(
         self,
-        item: (
-            OverflowMenuGroup | MenuActionItem[DesignerView] | str | int
-        ),
+        item: OverflowMenuGroup | MenuActionItem[DesignerView] | str | int,
     ) -> Self:
         """Removes an item from the overflow. If an int or str is passed, it will remove by Item :attr:`id` or ``custom_id`` respectively.
 
@@ -186,12 +182,10 @@ class OverflowMenu(ViewItem[V_co]):
                 return self
         try:
             if item.parent is self:
-                self.groups.remove(item) 
+                self.groups.remove(item)
                 item.parent = None
             else:
-                item.parent.remove_item(  
-                    item 
-                )
+                item.parent.remove_item(item)
         except ValueError:
             pass
         return self
@@ -216,7 +210,7 @@ class OverflowMenu(ViewItem[V_co]):
         # groups do not have ids, so we do not search them
         for g in self.groups:
             if child := g.get_item(id):
-                return child  
+                return child
         return None
 
     def disable_all_items(
@@ -260,12 +254,8 @@ class OverflowMenu(ViewItem[V_co]):
         return all(group.is_persistent() for group in self.groups)
 
     @override
-    def refresh_component(
-        self, component: OverflowMenuComponent
-    ) -> None:
-        self.underlying: (
-            OverflowMenuComponent
-        ) = component
+    def refresh_component(self, component: OverflowMenuComponent) -> None:
+        self.underlying: OverflowMenuComponent = component
         for i, y in enumerate(component.groups):
             x = self.groups[i]
             x.refresh_component(y)
@@ -275,21 +265,17 @@ class OverflowMenu(ViewItem[V_co]):
             yield from group.walk_items()
 
     @override
-    def to_component_dict( 
+    def to_component_dict(
         self,
     ) -> OverflowMenuComponentPayload:
-        self._underlying = (
-            self._generate_underlying()
-        )
+        self._underlying = self._generate_underlying()
         return cast(
             "OverflowMenuComponentPayload", cast("object", super().to_component_dict())
         )
 
     @override
     @classmethod
-    def from_component( 
-        cls, component: OverflowMenuComponent
-    ) -> Self:
+    def from_component(cls, component: OverflowMenuComponent) -> Self:
         groups: list[OverflowMenuGroup] = [
             OverflowMenuGroup.from_component(g) for g in component.groups
         ]
@@ -298,7 +284,7 @@ class OverflowMenu(ViewItem[V_co]):
             id=component.id,
         )
 
-    callback: None = None 
+    callback: None = None
 
 
 # this is not an actual component (it has no type), but stores actual components with callbacks
@@ -328,10 +314,8 @@ class OverflowMenuGroup:
         children: list[ItemCallbackType[MenuActionItem[DesignerView]]] = []
         for base in reversed(cls.__mro__):
             for member in base.__dict__.values():
-                if hasattr(
-                    member, "__discord_ui_model_type__"
-                ):
-                    children.append(member) 
+                if hasattr(member, "__discord_ui_model_type__"):
+                    children.append(member)
 
         cls.__row_children_items__ = children
 
@@ -350,14 +334,10 @@ class OverflowMenuGroup:
         )
 
         for func in self.__row_children_items__:
-            item: MenuActionItem[DesignerView] = (
-                func.__discord_ui_model_type__( 
-                    **func.__discord_ui_model_kwargs__ 
-                )
+            item: MenuActionItem[DesignerView] = func.__discord_ui_model_type__(
+                **func.__discord_ui_model_kwargs__
             )
-            item.callback = partial(
-                func, self, item
-            ) 
+            item.callback = partial(func, self, item)
             self.add_item(item)
             setattr(self, func.__name__, item)
         for c in components:
@@ -403,7 +383,7 @@ class OverflowMenuGroup:
         if len(self.components) >= 8:
             raise ValueError("OverflowMenuGroup cannot have more than 8 components")
 
-        item.parent = self  
+        item.parent = self
 
         self.components.append(item)
         self._add_component_from_item(item)
@@ -731,9 +711,7 @@ class MenuActionItem(ViewItem[V_co]):
 
     @label.setter
     def label(self, value: str | None):
-        self.underlying.label = (
-            str(value) if value is not None else value
-        )
+        self.underlying.label = str(value) if value is not None else value
 
     @property
     def emoji(self) -> PartialEmoji | None:
@@ -743,9 +721,7 @@ class MenuActionItem(ViewItem[V_co]):
     @emoji.setter
     def emoji(
         self,
-        value: (
-            str | GuildEmoji | AppEmoji | PartialEmoji | None
-        ),
+        value: str | GuildEmoji | AppEmoji | PartialEmoji | None,
     ):
         if value is None:
             self.underlying.emoji = None
@@ -772,9 +748,7 @@ class MenuActionItem(ViewItem[V_co]):
 
     @override
     @classmethod
-    def from_component(
-        cls, item: MenuActionItemComponent
-    ) -> Self:
+    def from_component(cls, item: MenuActionItemComponent) -> Self:
         return cls(
             style=item.style,
             label=item.label,
@@ -810,9 +784,7 @@ class MenuActionItem(ViewItem[V_co]):
         return super().is_persistent()
 
     @override
-    def refresh_component(
-        self, item: MenuActionItemComponent
-    ) -> None:
+    def refresh_component(self, item: MenuActionItemComponent) -> None:
         self.underlying: MenuActionItemComponent = item
 
 
@@ -862,20 +834,16 @@ def action_item(
         if not inspect.iscoroutinefunction(func):
             raise TypeError("item function must be a coroutine function")
 
-        func.__discord_ui_model_type__ = (
-            MenuActionItem
-        )
-        func.__discord_ui_model_kwargs__ = ( 
-            {
-                "style": style,
-                "custom_id": custom_id,
-                "url": None,
-                "label": label,
-                "emoji": emoji,
-                "id": id,
-                "disabled": disabled,
-            }
-        )
+        func.__discord_ui_model_type__ = MenuActionItem
+        func.__discord_ui_model_kwargs__ = {
+            "style": style,
+            "custom_id": custom_id,
+            "url": None,
+            "label": label,
+            "emoji": emoji,
+            "id": id,
+            "disabled": disabled,
+        }
         return func
 
     return decorator  # type: ignore # pyright: ignore[reportReturnType] # lie to the type checkers, because after a View is instated, the callback is converted into a MenuActionItem instance

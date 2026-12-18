@@ -814,7 +814,7 @@ class SelectOption:
                 value = value._to_partial()
             else:
                 raise TypeError(
-                    f"expected emoji to be str, GuildEmoji, AppEmoji, or PartialEmoji, not {value.__class__}" 
+                    f"expected emoji to be str, GuildEmoji, AppEmoji, or PartialEmoji, not {value.__class__}"
                 )
 
         self._emoji = value
@@ -1941,9 +1941,7 @@ class OverflowMenu(Component):
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: OverflowMenuComponentPayload):
-        self.type: Literal[
-            ComponentType.overflow_menu
-        ] = ComponentType.overflow_menu
+        self.type: Literal[ComponentType.overflow_menu] = ComponentType.overflow_menu
         self.id: int | None = data.get("id")
         self.groups: list[OverflowMenuGroup] = [
             OverflowMenuGroup(g) for g in data["groups"]
@@ -2039,9 +2037,9 @@ class MenuActionItem(Component):
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: MenuActionItemComponentPayload):
-        self.type: Literal[
+        self.type: Literal[ComponentType.menu_action_item] = (
             ComponentType.menu_action_item
-        ] = ComponentType.menu_action_item
+        )
         self.id: int | None = data.get("id")
         self.custom_id: str | None = data.get("custom_id")
         self.label: str = data["label"]
