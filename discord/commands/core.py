@@ -2036,7 +2036,7 @@ class EntryPointCommand(ApplicationCommand):
     callback: :ref:`coroutine <coroutine>`
         The coroutine that is executed when the command is run.
         This is only called if the handler is not :attr:`EntryPointHandler.discord_launch_activity`.
-    description: Optional[:class:`str`]
+    description: :class:`str` | :obj:`None`
         The description for the command.
     mention: :class:`str`
         Returns a string that allows you to mention the slash command.
@@ -2045,7 +2045,7 @@ class EntryPointCommand(ApplicationCommand):
         Apps intending to be listed in the App Directory cannot have NSFW commands.
     default_member_permissions: :class:`~discord.Permissions`
         The default permissions a member needs to be able to run the command.
-    cog: Optional[:class:`Cog`]
+    cog: :class:`Cog` | :obj:`None`
         The cog that this command belongs to. ``None`` if there isn't one.
     checks: List[Callable[[:class:`.ApplicationContext`], :class:`bool`]]
         A list of predicates that verifies if the command could be executed
@@ -2054,7 +2054,7 @@ class EntryPointCommand(ApplicationCommand):
         :exc:`.ApplicationCommandError` should be used. Note that if the checks fail then
         :exc:`.CheckFailure` exception is raised to the :func:`.on_application_command_error`
         event.
-    cooldown: Optional[:class:`~discord.ext.commands.Cooldown`]
+    cooldown: :class:`~discord.ext.commands.Cooldown` | :obj:`None`
         The cooldown applied when the command is invoked. ``None`` if the command
         doesn't have a cooldown.
     name_localizations: Dict[:class:`str`, :class:`str`]
