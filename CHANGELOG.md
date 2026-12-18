@@ -43,6 +43,10 @@ These changes are available on the `master` branch, but have not yet been releas
 - Added support for Discord DAVE (Audio & Video E2EE) for voice-receive related features and
   refactored the voice-reception system.
   ([#3159](https://github.com/Pycord-Development/pycord/pull/3159))
+- Added AVIF support to `Asset` formats.
+  ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
+- Added `animated` parameter to `Asset.with_format` and `Asset.replace`.
+  ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
 - Add support for Entry Point Commands.
   ([#3276](https://github.com/Pycord-Development/pycord/pull/3276))
 - Add support for launching activities as an interaction response.
@@ -99,6 +103,8 @@ These changes are available on the `master` branch, but have not yet been releas
 - Fix `ctx.command.qualified_name` returning only the parent `SlashCommandGroup` name instead of the
   full subcommand path when accessed inside `cog_check`.
   ([#3363](https://github.com/Pycord-Development/pycord/pull/3363))
+- Fixed animated assets converted to WebP or AVIF always being served as static images.
+  ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
 
 ### Deprecated
 
