@@ -37,7 +37,6 @@ from .enums import (
     AuditLogAction,
     ChannelType,
     ReactionType,
-    try_enum,
 )
 
 if TYPE_CHECKING:
@@ -326,7 +325,7 @@ class RawReactionActionEvent(_RawReprMixin):
         self.burst: bool = data.get("burst")
         self.burst_colours: list = data.get("burst_colors", [])
         self.burst_colors: list = self.burst_colours
-        self.type: ReactionType = try_enum(ReactionType, data.get("type", 0))
+        self.type: ReactionType = ReactionType(data.get("type", 0))
         self.guild_id: int | None = utils._get_as_snowflake(data, "guild_id")
         self.data: ReactionActionEvent = data
 
@@ -422,7 +421,7 @@ class RawReactionClearEmojiEvent(_RawReprMixin):
         self.burst: bool = data.get("burst")
         self.burst_colours: list = data.get("burst_colors", [])
         self.burst_colors: list = self.burst_colours
-        self.type: ReactionType = try_enum(ReactionType, data.get("type", 0))
+        self.type: ReactionType = ReactionType(data.get("type", 0))
         self.guild_id: int | None = utils._get_as_snowflake(data, "guild_id")
         self.data: ReactionClearEmojiEvent = data
 
@@ -496,7 +495,7 @@ class RawThreadUpdateEvent(_RawReprMixin):
 
     def __init__(self, data: ThreadUpdateEvent) -> None:
         self.thread_id: int = int(data["id"])
-        self.thread_type: ChannelType = try_enum(ChannelType, data["type"])
+        self.thread_type: ChannelType = ChannelType(data["type"])
         self.guild_id: int = int(data["guild_id"])
         self.parent_id: int = int(data["parent_id"])
         self.data: ThreadUpdateEvent = data
@@ -539,7 +538,7 @@ class RawThreadDeleteEvent(_RawReprMixin):
 
     def __init__(self, data: ThreadDeleteEvent) -> None:
         self.thread_id: int = int(data["id"])  # type: ignore
-        self.thread_type: ChannelType = try_enum(ChannelType, int(data["type"]))  # type: ignore
+        self.thread_type: ChannelType = ChannelType(int(data["type"]))  # type: ignore
         self.guild_id: int = int(data["guild_id"])  # type: ignore
         self.parent_id: int = int(data["parent_id"])  # type: ignore
         self.thread: Thread | None = None
@@ -756,8 +755,8 @@ class AutoModActionExecutionEvent:
     def __init__(self, state: ConnectionState, data: AutoModActionExecution) -> None:
         self.action: AutoModAction = AutoModAction.from_dict(data["action"])
         self.rule_id: int = int(data["rule_id"])
-        self.rule_trigger_type: AutoModTriggerType = try_enum(
-            AutoModTriggerType, int(data["rule_trigger_type"])
+        self.rule_trigger_type: AutoModTriggerType = AutoModTriggerType(
+            int(data["rule_trigger_type"])
         )
         self.guild_id: int = int(data["guild_id"])
         self.guild: Guild | None = state._get_guild(self.guild_id)
@@ -889,7 +888,7 @@ class RawAuditLogEntryEvent(_RawReprMixin):
         self.target_id = data.get("target_id")
         if self.target_id:
             self.target_id = int(self.target_id)
-        self.action_type = try_enum(AuditLogAction, int(data["action_type"]))
+        self.action_type = AuditLogAction(int(data["action_type"]))
         self.reason = data.get("reason")
         self.extra = data.get("options")
         self.changes = data.get("changes")

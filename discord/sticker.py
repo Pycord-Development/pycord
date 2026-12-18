@@ -29,7 +29,7 @@ import unicodedata
 from typing import TYPE_CHECKING, Literal
 
 from .asset import Asset, AssetMixin
-from .enums import StickerFormatType, StickerType, try_enum
+from .enums import StickerFormatType, StickerType
 from .errors import InvalidData
 from .mixins import Hashable
 from .utils import MISSING, cached_slot_property, find, get, snowflake_time
@@ -209,9 +209,7 @@ class StickerItem(_StickerTag):
         self._state: ConnectionState = state
         self.name: str = data["name"]
         self.id: int = int(data["id"])
-        self.format: StickerFormatType = try_enum(
-            StickerFormatType, data["format_type"]
-        )
+        self.format: StickerFormatType = StickerFormatType(data["format_type"])
         base = (
             "https://media.discordapp.net"
             if self.format is StickerFormatType.gif
@@ -290,9 +288,7 @@ class Sticker(_StickerTag):
         self.id: int = int(data["id"])
         self.name: str = data["name"]
         self.description: str = data["description"]
-        self.format: StickerFormatType = try_enum(
-            StickerFormatType, data["format_type"]
-        )
+        self.format: StickerFormatType = StickerFormatType(data["format_type"])
         base = (
             "https://media.discordapp.net"
             if self.format is StickerFormatType.gif
@@ -545,7 +541,7 @@ class GuildSticker(Sticker):
 def _sticker_factory(
     sticker_type: Literal[1, 2],
 ) -> tuple[type[StandardSticker | GuildSticker | Sticker], StickerType]:
-    value = try_enum(StickerType, sticker_type)
+    value = StickerType(sticker_type)
     if value == StickerType.standard:
         return StandardSticker, value
     elif value == StickerType.guild:

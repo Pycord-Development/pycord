@@ -40,7 +40,6 @@ from .enums import (
     InputTextStyle,
     SelectDefaultValueType,
     SeparatorSpacingSize,
-    try_enum,
 )
 from .flags import AttachmentFlags
 from .partial_emoji import PartialEmoji, _EmojiTag
@@ -186,7 +185,7 @@ class ActionRow(Component):
     versions: tuple[int, ...] = (1, 2)
 
     def __init__(self, data: ComponentPayload):
-        self.type: ComponentType = try_enum(ComponentType, data["type"])
+        self.type: ComponentType = ComponentType(data["type"])
         self.id: int = data.get("id")
         self.children: list[Component] = [
             _component_factory(d) for d in data.get("components", [])
@@ -295,7 +294,7 @@ class InputText(Component):
     def __init__(self, data: InputTextComponentPayload):
         self.type = ComponentType.input_text
         self.id: int | None = data.get("id")
-        self.style: InputTextStyle = try_enum(InputTextStyle, data["style"])
+        self.style: InputTextStyle = InputTextStyle(data["style"])
         self.custom_id = data["custom_id"]
         self.label: str | None = data.get("label", None)
         self.placeholder: str | None = data.get("placeholder", None)
@@ -386,9 +385,9 @@ class Button(Component):
     versions: tuple[int, ...] = (1, 2)
 
     def __init__(self, data: ButtonComponentPayload):
-        self.type: ComponentType = try_enum(ComponentType, data["type"])
+        self.type: ComponentType = ComponentType(data["type"])
         self.id: int = data.get("id")
-        self.style: ButtonStyle = try_enum(ButtonStyle, data["style"])
+        self.style: ButtonStyle = ButtonStyle(data["style"])
         self.custom_id: str | None = data.get("custom_id")
         self.url: str | None = data.get("url")
         self.disabled: bool = data.get("disabled", False)
@@ -498,7 +497,7 @@ class SelectMenu(Component):
     versions: tuple[int, ...] = (1, 2)
 
     def __init__(self, data: SelectMenuPayload):
-        self.type = try_enum(ComponentType, data["type"])
+        self.type = ComponentType(data["type"])
         self.id: int = data.get("id")
         self.custom_id: str = data["custom_id"]
         self.placeholder: str | None = data.get("placeholder")
@@ -509,7 +508,7 @@ class SelectMenu(Component):
             SelectOption.from_dict(option) for option in data.get("options", [])
         ]
         self.channel_types: list[ChannelType] = [
-            try_enum(ChannelType, ct) for ct in data.get("channel_types", [])
+            ChannelType(ct) for ct in data.get("channel_types", [])
         ]
         self.required: bool | None = data.get("required")
         self.default_values: list[SelectDefaultValue] = SelectDefaultValue._from_data(
@@ -635,7 +634,7 @@ class SelectDefaultValue:
         if not default_values:
             return []
         return [
-            cls(id=int(d["id"]), type=try_enum(SelectDefaultValueType, d["type"]))
+            cls(id=int(d["id"]), type=SelectDefaultValueType(d["type"]))
             for d in default_values
         ]
 
@@ -861,7 +860,7 @@ class Section(Component):
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: SectionComponentPayload, state=None):
-        self.type: ComponentType = try_enum(ComponentType, data["type"])
+        self.type: ComponentType = ComponentType(data["type"])
         self.id: int = data.get("id")
         self.components: list[Component] = [
             _component_factory(d, state=state) for d in data.get("components", [])
@@ -933,7 +932,7 @@ class TextDisplay(Component):
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: TextDisplayComponentPayload):
-        self.type: ComponentType = try_enum(ComponentType, data["type"])
+        self.type: ComponentType = ComponentType(data["type"])
         self.id: int = data.get("id")
         self.content: str = data.get("content")
 
@@ -1035,7 +1034,7 @@ class Thumbnail(Component):
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: ThumbnailComponentPayload, state=None):
-        self.type: ComponentType = try_enum(ComponentType, data["type"])
+        self.type: ComponentType = ComponentType(data["type"])
         self.id: int = data.get("id")
         self.media: UnfurledMediaItem = (
             umi := data.get("media")
@@ -1138,7 +1137,7 @@ class MediaGallery(Component):
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: MediaGalleryComponentPayload, state=None):
-        self.type: ComponentType = try_enum(ComponentType, data["type"])
+        self.type: ComponentType = ComponentType(data["type"])
         self.id: int = data.get("id")
         self.items: list[MediaGalleryItem] = [
             MediaGalleryItem.from_dict(d, state=state) for d in data.get("items", [])
@@ -1188,7 +1187,7 @@ class FileComponent(Component):
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: FileComponentPayload, state=None):
-        self.type: ComponentType = try_enum(ComponentType, data["type"])
+        self.type: ComponentType = ComponentType(data["type"])
         self.id: int = data.get("id")
         self.name: str | None = data.get("name")
         self.size: int | None = data.get("size")
@@ -1234,11 +1233,11 @@ class Separator(Component):
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: SeparatorComponentPayload):
-        self.type: ComponentType = try_enum(ComponentType, data["type"])
+        self.type: ComponentType = ComponentType(data["type"])
         self.id: int = data.get("id")
         self.divider: bool = data.get("divider")
-        self.spacing: SeparatorSpacingSize = try_enum(
-            SeparatorSpacingSize, data.get("spacing", 1)
+        self.spacing: SeparatorSpacingSize = SeparatorSpacingSize(
+            data.get("spacing", 1)
         )
 
     def to_dict(self) -> SeparatorComponentPayload:
@@ -1291,7 +1290,7 @@ class Container(Component):
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: ContainerComponentPayload, state=None):
-        self.type: ComponentType = try_enum(ComponentType, data["type"])
+        self.type: ComponentType = ComponentType(data["type"])
         self.id: int = data.get("id")
         self.accent_color: Colour | None = (c := data.get("accent_color")) and Colour(
             c
@@ -1376,7 +1375,7 @@ class Label(Component):
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: LabelComponentPayload):
-        self.type: ComponentType = try_enum(ComponentType, data["type"])
+        self.type: ComponentType = ComponentType(data["type"])
         self.id: int = data["id"]
         self.component: Component = _component_factory(data["component"])
         self.label: str = data["label"]
@@ -1454,7 +1453,7 @@ class FileUpload(Component):
         self.file_types: list[str | FileType] = []
         for f in data.get("file_types") or []:
             if f in FileType.__members__:
-                self.file_types.append(try_enum(FileType, f))
+                self.file_types.append(FileType(f))
             else:
                 self.file_types.append(f)
 
@@ -1884,5 +1883,5 @@ def _component_factory(data: ComponentPayload, state=None) -> Component:
         else:
             return cls(data)
     else:
-        as_enum = try_enum(ComponentType, component_type)
+        as_enum = ComponentType(component_type)
         return Component._raw_construct(type=as_enum)

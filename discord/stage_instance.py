@@ -27,7 +27,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from .enums import StagePrivacyLevel, try_enum
+from .enums import StagePrivacyLevel
 from .errors import InvalidArgument
 from .mixins import Hashable
 from .utils import MISSING, cached_slot_property
@@ -101,9 +101,7 @@ class StageInstance(Hashable):
         self.id: int = int(data["id"])
         self.channel_id: int = int(data["channel_id"])
         self.topic: str = data["topic"]
-        self.privacy_level: StagePrivacyLevel = try_enum(
-            StagePrivacyLevel, data["privacy_level"]
-        )
+        self.privacy_level: StagePrivacyLevel = StagePrivacyLevel(data["privacy_level"])
         self.discoverable_disabled: bool = data.get("discoverable_disabled", False)
 
         self.scheduled_event = None

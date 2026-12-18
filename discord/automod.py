@@ -34,7 +34,6 @@ from .enums import (
     AutoModEventType,
     AutoModKeywordPresetType,
     AutoModTriggerType,
-    try_enum,
 )
 from .mixins import Hashable
 from .object import Object
@@ -179,7 +178,7 @@ class AutoModAction:
     @classmethod
     def from_dict(cls, data: AutoModActionPayload):
         return cls(
-            try_enum(AutoModActionType, data["type"]),
+            AutoModActionType(data["type"]),
             AutoModActionMetadata.from_dict(data["metadata"]),
         )
 
@@ -291,7 +290,7 @@ class AutoModTriggerMetadata:
 
         if (presets := data.get("presets")) is not None:
             kwargs["presets"] = [
-                try_enum(AutoModKeywordPresetType, wordset) for wordset in presets
+                AutoModKeywordPresetType(wordset) for wordset in presets
             ]
 
         if (allow_list := data.get("allow_list")) is not None:
@@ -394,12 +393,8 @@ class AutoModRule(Hashable):
         self.guild_id: int = int(data["guild_id"])
         self.name: str = data["name"]
         self.creator_id: int = int(data["creator_id"])
-        self.event_type: AutoModEventType = try_enum(
-            AutoModEventType, data["event_type"]
-        )
-        self.trigger_type: AutoModTriggerType = try_enum(
-            AutoModTriggerType, data["trigger_type"]
-        )
+        self.event_type: AutoModEventType = AutoModEventType(data["event_type"])
+        self.trigger_type: AutoModTriggerType = AutoModTriggerType(data["trigger_type"])
         self.trigger_metadata: AutoModTriggerMetadata = (
             AutoModTriggerMetadata.from_dict(data["trigger_metadata"])
         )

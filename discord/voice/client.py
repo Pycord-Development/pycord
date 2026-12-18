@@ -37,7 +37,7 @@ import nacl.secret
 from typing_extensions import Unpack
 
 from discord import opus
-from discord.enums import SpeakingState, try_enum
+from discord.enums import SpeakingState
 from discord.errors import ClientException
 from discord.player import AudioPlayer, AudioSource
 from discord.sinks.core import Sink
@@ -215,7 +215,7 @@ class VoiceClient(VoiceProtocol["Client"]):
             self._add_ssrc(uid, ssrc)
 
             member = self.guild.get_member(uid)
-            state = try_enum(SpeakingState, data["speaking"])
+            state = SpeakingState(data["speaking"])
             self.dispatch("member_speaking_state_update", member, ssrc, state)
         elif op == OpCodes.clients_connect:
             uids = list(map(int, data["user_ids"]))

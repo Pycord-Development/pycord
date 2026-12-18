@@ -39,7 +39,7 @@ from .activity import ActivityTypes, create_activity
 from .asset import Asset
 from .collectibles import Collectibles
 from .colour import Colour
-from .enums import Status, try_enum
+from .enums import Status
 from .errors import InvalidArgument
 from .flags import MemberFlags
 from .object import Object
@@ -536,7 +536,7 @@ class Member(discord.abc.Messageable, _UserTag):
         """The member's overall status.
         If the value is unknown, then it will be a :class:`str` instead.
         """
-        return try_enum(Status, self._client_status[None])
+        return Status(self._client_status[None])
 
     @property
     def raw_status(self) -> str:
@@ -554,12 +554,12 @@ class Member(discord.abc.Messageable, _UserTag):
     @property
     def mobile_status(self) -> Status:
         """The member's status on a mobile device, if applicable."""
-        return try_enum(Status, self._client_status.get("mobile", "offline"))
+        return Status(self._client_status.get("mobile", "offline"))
 
     @property
     def desktop_status(self) -> Status:
         """The member's status on the desktop client, if applicable."""
-        return try_enum(Status, self._client_status.get("desktop", "offline"))
+        return Status(self._client_status.get("desktop", "offline"))
 
     @property
     def vr_status(self) -> Status:
@@ -567,12 +567,12 @@ class Member(discord.abc.Messageable, _UserTag):
 
         .. versionadded:: 2.9
         """
-        return try_enum(Status, self._client_status.get("vr", "offline"))
+        return Status(self._client_status.get("vr", "offline"))
 
     @property
     def web_status(self) -> Status:
         """The member's status on the web client, if applicable."""
-        return try_enum(Status, self._client_status.get("web", "offline"))
+        return Status(self._client_status.get("web", "offline"))
 
     @property
     def global_name(self) -> str | None:

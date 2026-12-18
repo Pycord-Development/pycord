@@ -38,7 +38,6 @@ from .enums import (
     InteractionContextType,
     InteractionResponseType,
     InteractionType,
-    try_enum,
 )
 from .errors import ClientException, InteractionResponded, InvalidArgument
 from .file import File, VoiceMessage
@@ -232,7 +231,7 @@ class Interaction:
     def _from_data(self, data: InteractionPayload):
         self._raw_data: InteractionPayload = data
         self.id: int = int(data["id"])
-        self.type: InteractionType = try_enum(InteractionType, data["type"])
+        self.type: InteractionType = InteractionType(data["type"])
         self.data: InteractionData | None = data.get("data")
         self.token: str = data["token"]
         self.version: int = data["version"]
@@ -256,9 +255,7 @@ class Interaction:
             else AuthorizingIntegrationOwners(data={}, state=self._state)
         )
         self.context: InteractionContextType | None = (
-            try_enum(InteractionContextType, data["context"])
-            if "context" in data
-            else None
+            InteractionContextType(data["context"]) if "context" in data else None
         )
 
         self.command: ApplicationCommand | None = None
@@ -1814,7 +1811,7 @@ class InteractionMetadata:
     def __init__(self, *, data: InteractionMetadataPayload, state: ConnectionState):
         self._state = state
         self.id: int = int(data["id"])
-        self.type: InteractionType = try_enum(InteractionType, data["type"])
+        self.type: InteractionType = InteractionType(data["type"])
         self.user: User = User(state=state, data=data["user"])
         self.authorizing_integration_owners: AuthorizingIntegrationOwners = (
             AuthorizingIntegrationOwners(data["authorizing_integration_owners"], state)

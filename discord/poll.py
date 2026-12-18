@@ -29,7 +29,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Any
 
 from . import utils
-from .enums import PollLayoutType, try_enum
+from .enums import PollLayoutType
 from .iterators import VoteIterator
 from .partial_emoji import PartialEmoji
 
@@ -391,7 +391,7 @@ class Poll:
             ],
             duration=data.get("duration"),
             allow_multiselect=data.get("allow_multiselect"),
-            layout_type=try_enum(PollLayoutType, data.get("layout_type", 1)),
+            layout_type=PollLayoutType(data.get("layout_type", 1)),
         )
         if (results := data.get("results")) is not None:
             poll.results = PollResults(results)

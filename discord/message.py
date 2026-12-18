@@ -44,7 +44,7 @@ from .channel import PartialMessageable
 from .components import _component_factory
 from .embeds import Embed
 from .emoji import AppEmoji, GuildEmoji
-from .enums import ChannelType, MessageReferenceType, MessageType, try_enum
+from .enums import ChannelType, MessageReferenceType, MessageType
 from .errors import InvalidArgument
 from .file import File
 from .flags import AttachmentFlags, MessageFlags
@@ -607,8 +607,7 @@ class MessageReference:
     ) -> MR:
         self = cls.__new__(cls)
         self.type = (
-            try_enum(MessageReferenceType, data.get("type"))
-            or MessageReferenceType.default
+            MessageReferenceType(data.get("type")) or MessageReferenceType.default
         )
         self.message_id = utils._get_as_snowflake(data, "message_id")
         self.channel_id = utils._get_as_snowflake(data, "channel_id")
@@ -810,7 +809,7 @@ class ForwardedMessage:
                 if role is not None:
                     self.role_mentions.append(role)
 
-        self.type: MessageType = try_enum(MessageType, data["type"])
+        self.type: MessageType = MessageType(data["type"])
         self._edited_timestamp: datetime.datetime | None = utils.parse_time(
             data["edited_timestamp"]
         )
@@ -1126,7 +1125,7 @@ class Message(Hashable):
         self._edited_timestamp: datetime.datetime | None = utils.parse_time(
             data["edited_timestamp"]
         )
-        self.type: MessageType = try_enum(MessageType, data["type"])
+        self.type: MessageType = MessageType(data["type"])
         self.pinned: bool = data["pinned"]
         self.flags: MessageFlags = MessageFlags._from_value(data.get("flags", 0))
         self.mention_everyone: bool = data["mention_everyone"]
@@ -1325,7 +1324,7 @@ class Message(Hashable):
         self.tts = value
 
     def _handle_type(self, value: int) -> None:
-        self.type = try_enum(MessageType, value)
+        self.type = MessageType(value)
 
     def _handle_content(self, value: str) -> None:
         self.content = value
