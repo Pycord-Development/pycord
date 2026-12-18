@@ -215,9 +215,7 @@ class Section(ViewItem[V]):
             and self.accessory is not None
             and hasattr(self.accessory, "get_item")
         ):
-            return self.accessory.get_item( 
-                id
-            )
+            return self.accessory.get_item(id)
         return child
 
     def add_text(self, content: str, *, id: int | None = None) -> Self:
@@ -310,9 +308,7 @@ class Section(ViewItem[V]):
         id: :class:`int` | :obj:`None`
             The overflow menu's ID.
         """
-        return self.set_accessory(
-            OverflowMenu(*groups, id=id)
-        )
+        return self.set_accessory(OverflowMenu(*groups, id=id))
 
     def copy_text(self) -> str:
         """Returns the text of all :class:`~discord.ui.TextDisplay` items in this section.
@@ -373,9 +369,7 @@ class Section(ViewItem[V]):
         r = self.items
         if self.accessory:
             if hasattr(self.accessory, "walk_items"):
-                yield from r + list(
-                    self.accessory.walk_items() 
-                )
+                yield from r + list(self.accessory.walk_items())
             yield from r + [self.accessory]
         else:
             yield from r

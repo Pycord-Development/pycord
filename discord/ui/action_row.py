@@ -211,12 +211,8 @@ class ActionRow(ViewItem[V]):
         )
         if not child:
             for i in self.children:
-                if hasattr(i, "get_item") and (
-                    child := i.get_item( 
-                        id
-                    )
-                ):
-                    return child 
+                if hasattr(i, "get_item") and (child := i.get_item(id)):
+                    return child
         return child
 
     def add_button(
@@ -459,7 +455,7 @@ class ActionRow(ViewItem[V]):
             if not hasattr(child, "walk_items"):
                 yield child
             else:
-                yield from child.walk_items() 
+                yield from child.walk_items()
 
     def to_component_dict(self) -> ActionRowPayload:
         self._underlying = self._generate_underlying()

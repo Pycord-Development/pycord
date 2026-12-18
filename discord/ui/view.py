@@ -177,15 +177,11 @@ def _component_to_item(component: Component) -> ViewItem[V] | ModalItem | Item:
     if isinstance(component, OverflowMenuComponent):
         from .overflow import OverflowMenu
 
-        return OverflowMenu.from_component(
-            component
-        ) 
+        return OverflowMenu.from_component(component)
     if isinstance(component, MenuActionItemComponent):
         from .overflow import MenuActionItem
 
-        return MenuActionItem.from_component(
-            component
-        ) 
+        return MenuActionItem.from_component(component)
     return Item.from_component(component)
 
 
@@ -968,7 +964,9 @@ class DesignerView(BaseView):
             Maximum number of items has been exceeded (40)
         """
 
-        if isinstance(item._underlying, (SelectComponent, ButtonComponent, OverflowMenuComponent)):
+        if isinstance(
+            item._underlying, (SelectComponent, ButtonComponent, OverflowMenuComponent)
+        ):
             raise ValueError(
                 "cannot add Select, Button, or OverflowMenu to DesignerView directly. Use ActionRow instead."
             )

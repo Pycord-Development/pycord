@@ -23,10 +23,11 @@ DEALINGS IN THE SOFTWARE.
 """
 
 from __future__ import annotations
-from discord import OverflowMenu
 
 from collections.abc import Iterator
 from typing import TYPE_CHECKING, TypeVar
+
+from discord import OverflowMenu
 
 from ..colour import Colour
 from ..components import Container as ContainerComponent
