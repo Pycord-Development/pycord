@@ -94,9 +94,7 @@ class Collapsible(ViewItem[V_co]):
             self.add_item(i)
 
     @override
-    def _generate_underlying(
-        self, id: int | None = None
-    ) -> CollapsibleComponent:
+    def _generate_underlying(self, id: int | None = None) -> CollapsibleComponent:
         super()._generate_underlying(CollapsibleComponent)
         collapsible = CollapsibleComponent._raw_construct(
             type=ComponentType.collapsible,
@@ -192,12 +190,10 @@ class Collapsible(ViewItem[V_co]):
                 return self
         try:
             if item.parent is self:
-                self.items.remove(item) 
+                self.items.remove(item)
                 item.parent = None
             else:
-                item.parent.remove_item( 
-                    item  
-                )
+                item.parent.remove_item(item)
         except ValueError:
             pass
         return self
@@ -221,7 +217,7 @@ class Collapsible(ViewItem[V_co]):
             return None
         for g in self.items:
             if child := g.get_item(id):
-                return child  
+                return child
         return None
 
     def disable_all_items(self, *, exclusions: list[ViewItem] | None = None) -> Self:
@@ -267,12 +263,8 @@ class Collapsible(ViewItem[V_co]):
         return all(item.is_persistent() for item in self.items)
 
     @override
-    def refresh_component( 
-        self, component: CollapsibleComponent
-    ) -> None:
-        self.underlying: ( 
-            CollapsibleComponent
-        ) = component
+    def refresh_component(self, component: CollapsibleComponent) -> None:
+        self.underlying: CollapsibleComponent = component
         for i, y in enumerate(component.items):
             x = self.items[i]
             x.refresh_component(y)
@@ -285,18 +277,14 @@ class Collapsible(ViewItem[V_co]):
     def to_component_dict(
         self,
     ) -> CollapsibleComponentPayload:
-        self._underlying = ( 
-            self._generate_underlying()
-        )
+        self._underlying = self._generate_underlying()
         return cast(
             "CollapsibleComponentPayload", cast("object", super().to_component_dict())
         )
 
     @override
     @classmethod
-    def from_component( 
-        cls, component: CollapsibleComponent
-    ) -> Self:
+    def from_component(cls, component: CollapsibleComponent) -> Self:
         items: list[CollapsibleItem] = [
             CollapsibleItem.from_component(i) for i in component.items
         ]
@@ -305,7 +293,7 @@ class Collapsible(ViewItem[V_co]):
             id=component.id,
         )
 
-    callback: None = None 
+    callback: None = None
 
 
 # this is not an actual component (it has no type), but stores actual components with callbacks
@@ -415,7 +403,7 @@ class CollapsibleItem:
         if len(self.components) >= 10:
             raise ValueError("OverflowMenuGroup cannot have more than 8 components")
 
-        item.parent = self 
+        item.parent = self
 
         self.components.append(item)
         self._add_component_from_item(item)

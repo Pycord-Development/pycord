@@ -1839,7 +1839,6 @@ class Checkbox(Component):
         return payload
 
 
-
 class CollapsibleItem:
     """Represents a :class:`discord.Collapsible`'s item.
 
