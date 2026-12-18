@@ -83,32 +83,32 @@ if TYPE_CHECKING:
     from .types.components import UnfurledMediaItem as UnfurledMediaItemPayload
 
 __all__ = (
-    "Component",
     "ActionRow",
     "Button",
-    "SelectMenu",
-    "SelectOption",
-    "InputText",
-    "Section",
-    "TextDisplay",
-    "Thumbnail",
-    "MediaGallery",
-    "MediaGalleryItem",
-    "UnfurledMediaItem",
-    "FileComponent",
-    "Separator",
-    "Container",
-    "Label",
-    "SelectDefaultValue",
-    "FileUpload",
-    "RadioGroup",
-    "RadioGroupOption",
+    "Checkbox",
     "CheckboxGroup",
     "CheckboxGroupOption",
-    "Checkbox",
+    "Component",
+    "Container",
+    "FileComponent",
+    "FileUpload",
+    "InputText",
+    "Label",
+    "MediaGallery",
+    "MediaGalleryItem",
+    "MenuActionItem",
     "OverflowMenu",
     "OverflowMenuGroup",
-    "MenuActionItem",
+    "RadioGroup",
+    "RadioGroupOption",
+    "Section",
+    "SelectDefaultValue",
+    "SelectMenu",
+    "SelectOption",
+    "Separator",
+    "TextDisplay",
+    "Thumbnail",
+    "UnfurledMediaItem",
 )
 
 C = TypeVar("C", bound="Component")
@@ -251,10 +251,7 @@ class ActionRow(Component):
 
     @override
     def is_v2(self) -> bool:
-        for child in self.children:
-            if child.is_v2():
-                return True
-        return False
+        return any(child.is_v2() for child in self.children)
 
 
 class InputText(Component):
@@ -1935,7 +1932,7 @@ class OverflowMenu(Component):
         The list of groups in this overflow menu.
     """
 
-    __slots__: tuple[str, ...] = ("type", "id", "groups")
+    __slots__: tuple[str, ...] = ("groups", "id", "type")  # pylint: disable=redefined-slots-in-subclass
 
     __repr_info__: ClassVar[tuple[str, ...]] = __slots__
     versions: tuple[int, ...] = (2,)
@@ -2021,7 +2018,7 @@ class MenuActionItem(Component):
         The emoji shown on this menu action item.
     """
 
-    __slots__: tuple[str, ...] = (
+    __slots__: tuple[str, ...] = (  # pylint: disable=redefined-slots-in-subclass
         "custom_id",
         "description",
         "disabled",
