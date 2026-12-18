@@ -34,7 +34,7 @@ import logging
 import sys
 import traceback
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Generator, Mapping
+from collections.abc import Callable, Generator, Hashable, Mapping
 from typing import (
     TYPE_CHECKING,
     Any,
@@ -63,6 +63,7 @@ from .errors import CheckFailure, DiscordException
 from .interactions import Interaction
 from .shard import AutoShardedClient
 from .types.interactions import ApplicationCommand as ApplicationCommandPayload
+from .types.interactions import ApplicationCommandOption
 from .user import User
 from .utils import MISSING, async_all, find, get
 
@@ -93,9 +94,9 @@ class DefaultComparison:
 
     Attributes
     ----------
-    _defaults: :class:`tuple`[Any, ...]
+    _defaults: :class:`tuple`[object, ...]
         The values that should be considered equivalent to each other
-    _callback: Callable[[Any, Any], bool]
+    _callback: Callable[[object, object], bool]
         A callable that will do additional comparison on the objects if neither are a default value.
         Defaults to a `==` comparison.
         It should accept local and remote command objects as arguments and return True if they should be considered equivalent
@@ -104,13 +105,13 @@ class DefaultComparison:
 
     def __init__(
         self,
-        defaults: tuple[Any, ...],
-        callback: Callable[[Any, Any], bool] = lambda x, y: x == y,
+        defaults: tuple[object, ...],
+        callback: Callable[[object, object], bool] = lambda x, y: x == y,
     ):
-        self._defaults: tuple[Any, ...] = defaults
-        self._callback: Callable[[Any, Any], bool] = callback
+        self._defaults: tuple[object, ...] = defaults
+        self._callback: Callable[[object, object], bool] = callback
 
-    def _check_defaults(self, local: Any, remote: Any) -> bool | None:
+    def _check_defaults(self, local: object, remote: object) -> bool | None:
         defaults = (local in self._defaults) + (remote in self._defaults)
         if defaults == 2:
             # Both are COMMAND_DEFAULTS, so they can be counted as the same
@@ -122,7 +123,7 @@ class DefaultComparison:
             # Only one is a default, so the command must be out of sync
             return False
 
-    def check(self, local: Any, remote: Any) -> bool:
+    def check(self, local: object, remote: object) -> bool:
         """
         Compares the local and remote objects.
 
@@ -138,16 +139,19 @@ class DefaultComparison:
 
 
 class DefaultSetComparison(DefaultComparison):
+    """This subclass should be used when the attribute is an Iterable in normal usage, and the order does not matter."""
+
     @override
-    def check(self, local: Any, remote: Any) -> bool:
-        try:
+    def check(
+        self,
+        local: MISSING | None | set | list[Hashable],
+        remote: MISSING | None | set | list[Hashable],
+    ) -> bool:
+        """Convert the passed elements to sets if possible, otherwise pass them as is. This relies on the fact that None and discord.MISSING are not converted to sets."""
+        if isinstance(local, list):
             local = set(local)
-        except TypeError:
-            pass
-        try:
+        if isinstance(remote, list):
             remote = set(remote)
-        except TypeError:
-            pass
         return super().check(local, remote)
 
 
@@ -155,8 +159,8 @@ NestedComparison: TypeAlias = dict[str, "NestedComparison | DefaultComparison"]
 
 
 def _compare_defaults(
-    obj: Mapping[str, Any] | Any,
-    match: Mapping[str, Any] | Any,
+    obj: Mapping[str, object] | object,
+    match: Mapping[str, object] | object,
     schema: NestedComparison,
 ) -> bool:
     if not isinstance(match, Mapping) or not isinstance(obj, Mapping):
@@ -176,7 +180,7 @@ def _compare_defaults(
 OPTION_DEFAULT_VALUES = ([], MISSING)
 
 
-def _option_comparison_check(local: Any, remote: Any) -> bool:
+def _option_comparison_check(local: list[object], remote: list[object]) -> bool:
     matching = (local in OPTION_DEFAULT_VALUES) + (remote in OPTION_DEFAULT_VALUES)
     if matching == 2:
         return True
@@ -192,7 +196,7 @@ def _option_comparison_check(local: Any, remote: Any) -> bool:
 CHOICES_DEFAULT_VALUES = ([], MISSING)
 
 
-def _choices_comparison_check(local: Any, remote: Any) -> bool:
+def _choices_comparison_check(local: list[object], remote: list[object]) -> bool:
     matching = (local in CHOICES_DEFAULT_VALUES) + (remote in CHOICES_DEFAULT_VALUES)
     if matching == 2:
         return True
@@ -215,7 +219,7 @@ COMMAND_DEFAULTS: NestedComparison = {
     "default_member_permissions": DefaultComparison((None, MISSING)),
     "nsfw": DefaultComparison((False, MISSING)),
     # integration_types gets set in ApplicationCommandMixin._get_command_defaults
-    "contexts": DefaultSetComparison((None, MISSING), lambda x, y: set(x) == set(y)),
+    "contexts": DefaultSetComparison((None, MISSING)),
 }
 SUBCOMMAND_DEFAULTS: NestedComparison = {
     "type": DefaultComparison(()),
@@ -419,7 +423,7 @@ class ApplicationCommandMixin(ABC):
 
         command_defaults = COMMAND_DEFAULTS.copy()
         command_defaults["integration_types"] = DefaultSetComparison(
-            (MISSING, integration_contexts), lambda x, y: set(x) == set(y)
+            (MISSING, integration_contexts)
         )
         return command_defaults
 
@@ -459,7 +463,10 @@ class ApplicationCommandMixin(ABC):
         updated_parent_command_defaults = updated_command_defaults.copy()
         del updated_parent_command_defaults["options"]
 
-        def _check_command(cmd: ApplicationCommand, match: Mapping[str, Any]) -> bool:
+        def _check_command(
+            cmd: ApplicationCommand,
+            match: ApplicationCommandPayload | ApplicationCommandOption,
+        ) -> bool:
             """Returns True If Commands Are Equivalent"""
             if isinstance(cmd, SlashCommandGroup):
                 # Check the fields relevant to the parent command

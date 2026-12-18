@@ -122,8 +122,7 @@ class DummyBot(Bot):
 
         command_defaults = COMMAND_DEFAULTS.copy()
         command_defaults["integration_types"] = DefaultSetComparison(
-            (MISSING, {IntegrationType.guild_install.value}),
-            lambda x, y: set(x) == set(y),
+            (MISSING, {IntegrationType.guild_install.value})
         )
         return command_defaults
 
