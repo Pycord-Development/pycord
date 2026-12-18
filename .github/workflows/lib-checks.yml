@@ -86,7 +86,7 @@ jobs:
       - name: "Checkout Repository"
         uses: actions/checkout@v7.0.1
       - name: "Install uv"
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: false
       - name: "Check uv.lock is up to date"
@@ -142,7 +142,9 @@ jobs:
           restore-keys: |
             pylint-${{ runner.os }}-py3.14-
       - name: "Run pylint"
-        run: pylint discord/ --exit-zero
+        run: |
+          pylint discord/ \
+            --output-format=github
   typecheck:
     needs: [ changes ]
     if: ${{ needs.changes.outputs.lib == 'true' && github.event_name == 'pull_request' }}
@@ -196,7 +198,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ ubuntu-latest, windows-latest, macos-latest ]
+        os: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/master' && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest","windows-latest"]') }}
         python-version: [ "3.10", "3.14" ]
     steps:
       - name: "Checkout Repository"
@@ -215,7 +217,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ ubuntu-latest, windows-latest, macos-latest ]
+        os: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/master' && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest","windows-latest"]') }}
         python-version: [ "3.10", "3.11", "3.12", "3.13", "3.14" ]
     steps:
       - name: "Checkout Repository"

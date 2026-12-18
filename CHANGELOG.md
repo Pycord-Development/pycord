@@ -40,6 +40,13 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3252](https://github.com/Pycord-Development/pycord/pull/3252))
 - Added support for `file_types` in `FileUpload` and `Attachment`-type slash command `Option`s.
   ([#3284](https://github.com/Pycord-Development/pycord/pull/3284))
+- Added support for Discord DAVE (Audio & Video E2EE) for voice-receive related features and
+  refactored the voice-reception system.
+  ([#3159](https://github.com/Pycord-Development/pycord/pull/3159))
+- Added AVIF support to `Asset` formats.
+  ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
+- Added `animated` parameter to `Asset.with_format` and `Asset.replace`.
+  ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
 - Added `OverflowMenu`, `OverflowMenuGroup`, and `MenuActionItem`, as well as their `ui`
   counterparts and related methods.
   ([#3489](https://github.com/Pycord-Development/pycord/pull/3489))
@@ -95,6 +102,8 @@ These changes are available on the `master` branch, but have not yet been releas
 - Fix `ctx.command.qualified_name` returning only the parent `SlashCommandGroup` name instead of the
   full subcommand path when accessed inside `cog_check`.
   ([#3363](https://github.com/Pycord-Development/pycord/pull/3363))
+- Fixed animated assets converted to WebP or AVIF always being served as static images.
+  ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
 
 ### Deprecated
 
