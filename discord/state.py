@@ -83,6 +83,7 @@ if TYPE_CHECKING:
     from .types.activity import Activity as ActivityPayload
     from .types.channel import DMChannel as DMChannelPayload
     from .types.emoji import Emoji as EmojiPayload
+    from .types.emoji import PartialEmoji as PartialEmojiPayload
     from .types.guild import Guild as GuildPayload
     from .types.member import MemberUpdateEvent
     from .types.message import Message as MessagePayload
@@ -2188,7 +2189,9 @@ class ConnectionState:
             return channel.guild.get_member(user_id)
         return self.get_user(user_id)
 
-    def get_reaction_emoji(self, data) -> GuildEmoji | AppEmoji | PartialEmoji:
+    def get_reaction_emoji(
+        self, data: PartialEmojiPayload
+    ) -> GuildEmoji | AppEmoji | PartialEmoji | str:
         emoji_id = utils._get_as_snowflake(data, "id")
 
         if not emoji_id:
