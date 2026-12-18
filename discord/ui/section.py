@@ -101,8 +101,8 @@ class Section(ViewItem[V]):
     ):
         super().__init__()
 
-        self.items: list[ViewItem[V]] = []
-        self.accessory: ViewItem[V] | None = None
+        self.items: list[ViewItem] = []
+        self.accessory: ViewItem | None = None
 
         self._underlying = self._generate_underlying(
             id=id,
@@ -302,6 +302,8 @@ class Section(ViewItem[V]):
 
         To use a pre-existing :class:`OverflowMenu`, use the
         :meth:`set_accessory` method instead.
+
+        .. versionadded:: 2.9
 
         Parameters
         ----------
