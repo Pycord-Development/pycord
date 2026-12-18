@@ -144,8 +144,8 @@ class DefaultSetComparison(DefaultComparison):
     @override
     def check(
         self,
-        local: MISSING | None | set | list[Hashable],
-        remote: MISSING | None | set | list[Hashable],
+        local: MISSING | None | set[object] | list[Hashable],
+        remote: MISSING | None | set[object] | list[Hashable],
     ) -> bool:
         """Convert the passed elements to sets if possible, otherwise pass them as is. This relies on the fact that None and discord.MISSING are not converted to sets."""
         if isinstance(local, list):
