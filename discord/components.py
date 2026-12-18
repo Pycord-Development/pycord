@@ -1932,7 +1932,11 @@ class OverflowMenu(Component):
         The list of groups in this overflow menu.
     """
 
-    __slots__: tuple[str, ...] = ("groups", "id", "type")  # pylint: disable=redefined-slots-in-subclass
+    __slots__: tuple[str, ...] = (
+        "groups",
+        "id",
+        "type",
+    )  # pylint: disable=redefined-slots-in-subclass
 
     __repr_info__: ClassVar[tuple[str, ...]] = __slots__
     versions: tuple[int, ...] = (2,)
