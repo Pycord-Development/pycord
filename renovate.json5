@@ -24,6 +24,13 @@
       "minimumReleaseAge": "4 days"
     },
     {
+      "description": "Do not group dependencies from pyproject.toml",
+      "matchFileNames": [
+        "pyproject.toml"
+      ],
+      "groupName": null
+    },
+    {
       "groupName": null,
       "description": "Python interpreter upgrades",
       "matchDatasources": [
