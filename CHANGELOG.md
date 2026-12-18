@@ -47,6 +47,9 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
 - Added `animated` parameter to `Asset.with_format` and `Asset.replace`.
   ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
+- Added `OverflowMenu`, `OverflowMenuGroup`, and `MenuActionItem`, as well as their `ui`
+  counterparts and related methods.
+  ([#3489](https://github.com/Pycord-Development/pycord/pull/3489))
 
 ### Changed
 
