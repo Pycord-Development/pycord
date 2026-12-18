@@ -46,6 +46,17 @@ class RadioGroup(ModalItem):
     """Represents a UI Radio Group component.
 
     .. versionadded:: 2.8
+
+    Parameters
+    ----------
+    custom_id: :class:`str` | :obj:`None`
+        The ID of the radio group that gets received during an interaction.
+    options: List[:class:`discord.RadioGroupOption`]
+        A list of options that can be selected from this group. Must provide between 2 and 10 options.
+    required: :class:`bool`
+        Whether an option selection is required or not. Defaults to ``True``.
+    id: :class:`int` | :obj:`None`
+        The radio group's ID.
     """
 
     __item_repr_attributes__: tuple[str, ...] = (

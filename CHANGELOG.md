@@ -40,6 +40,17 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3252](https://github.com/Pycord-Development/pycord/pull/3252))
 - Added support for `file_types` in `FileUpload` and `Attachment`-type slash command `Option`s.
   ([#3284](https://github.com/Pycord-Development/pycord/pull/3284))
+- Added `replace_item` to `DesignerView`, `Section`, `Container`, `ActionRow`, & `MediaGallery`
+  ([#3093](https://github.com/Pycord-Development/pycord/pull/3093))
+- Added `index`, `before`, and `after` to `add_item` functions
+  ([#3093](https://github.com/Pycord-Development/pycord/pull/3093))
+- Added arbitrary kwarg support to `get_item` functions
+  ([#3093](https://github.com/Pycord-Development/pycord/pull/3093))
+- Added `Message.get_view` ([#3093](https://github.com/Pycord-Development/pycord/pull/3093))
+- Added `from_dict`, `add_label`, & `add_text` to `DesignerModal`
+  ([#3093](https://github.com/Pycord-Development/pycord/pull/3093))
+- Added `read`, `save`, and `to_file` to `UnfurledMediaItem`
+  ([#3093](https://github.com/Pycord-Development/pycord/pull/3093))
 - Added support for Discord DAVE (Audio & Video E2EE) for voice-receive related features and
   refactored the voice-reception system.
   ([#3159](https://github.com/Pycord-Development/pycord/pull/3159))
