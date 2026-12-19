@@ -171,12 +171,11 @@ The following are fully or partially exempt from our AI policy:
   you are still responsible for it per the Accountability section, and are expected to disclose this
   where relevant.
 
-- Use of automation for translation between spoken languages (i.e. French to English) is exempt 
-  from the requirement to understand the translated output, and from the ban in the 
-  ["Use of LLM output in prose" section above](#use-of-llm-output-in-prose).
-  However, the requirements of appropriate confidence in the original text, responsibility, and
-  disclosure still apply, and you are encouraged to additionally include the original untranslated
-  contribution.
+- Use of automation for translation between spoken languages (i.e. French to English) is exempt from
+  the requirement to understand the translated output, and from the ban in the
+  ["Use of LLM output in prose" section above](#use-of-llm-output-in-prose). However, the
+  requirements of appropriate confidence in the original text, responsibility, and disclosure still
+  apply, and you are encouraged to additionally include the original untranslated contribution.
 
 - Use of automated tools to develop upstream dependencies is not in scope.
 
