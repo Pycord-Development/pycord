@@ -192,19 +192,19 @@ class AutoModTriggerMetadata:
 
     Depending on the trigger type, different metadata attributes will be used:
 
-    +-----------------------------+--------------------------------------------------------------------------------+
-    |   Attribute                 |   Trigger Types                                                                |
-    +=============================+================================================================================+
-    | :attr:`keyword_filter`      | :attr:`AutoModTriggerType.keyword`                                             |
-    +-----------------------------+--------------------------------------------------------------------------------+
-    | :attr:`regex_patterns`      | :attr:`AutoModTriggerType.keyword`                                             |
-    +-----------------------------+--------------------------------------------------------------------------------+
-    | :attr:`presets`             | :attr:`AutoModTriggerType.keyword_preset`                                      |
-    +-----------------------------+--------------------------------------------------------------------------------+
-    | :attr:`allow_list`          | :attr:`AutoModTriggerType.keyword`\, :attr:`AutoModTriggerType.keyword_preset` |
-    +-----------------------------+--------------------------------------------------------------------------------+
-    | :attr:`mention_total_limit` | :attr:`AutoModTriggerType.mention_spam`                                        |
-    +-----------------------------+--------------------------------------------------------------------------------+
+    +-----------------------------+--------------------------------------------------------------------------------------------------------------------------+
+    |   Attribute                 |   Trigger Types                                                                                                          |
+    +=============================+==========================================================================================================================+
+    | :attr:`keyword_filter`      | :attr:`AutoModTriggerType.keyword`, :attr:`AutoModTriggerType.member_profile`                                            |
+    +-----------------------------+--------------------------------------------------------------------------------------------------------------------------+
+    | :attr:`regex_patterns`      | :attr:`AutoModTriggerType.keyword`, :attr:`AutoModTriggerType.member_profile`                                            |
+    +-----------------------------+--------------------------------------------------------------------------------------------------------------------------+
+    | :attr:`presets`             | :attr:`AutoModTriggerType.keyword_preset`                                                                                |
+    +-----------------------------+--------------------------------------------------------------------------------------------------------------------------+
+    | :attr:`allow_list`          | :attr:`AutoModTriggerType.keyword`, :attr:`AutoModTriggerType.keyword_preset`, :attr:`AutoModTriggerType.member_profile` |
+    +-----------------------------+--------------------------------------------------------------------------------------------------------------------------+
+    | :attr:`mention_total_limit` | :attr:`AutoModTriggerType.mention_spam`                                                                                  |
+    +-----------------------------+--------------------------------------------------------------------------------------------------------------------------+
 
     Each attribute has limits that may change based on the trigger type.
     See `here <https://docs.discord.com/developers/resources/auto-moderation#auto-moderation-rule-object-trigger-metadata-field-limits>`__
