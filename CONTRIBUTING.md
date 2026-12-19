@@ -128,7 +128,7 @@ of disclosure should be in the body of issues and pull requests.
 
 If you submit a contribution, you are responsible for it, regardless on the use of any automated
 tooling. Before submission, it is required that you understand what your contribution does, and that
-it is correct. You are also responsible for ensuring
+it is correct.
 
 When using output from automated tools in contributions, you **must** establish confidence in that
 output. This should be done through manual review of the output, or additional automation (such as
@@ -171,16 +171,12 @@ The following are fully or partially exempt from our AI policy:
   you are still responsible for it per the Accountability section, and are expected to disclose this
   where relevant.
 
-- Use of machine translation is exempt from the requirement to understand the translated output, and
-  from the ban in the ["Use of LLM output in prose" section above](#use-of-llm-output-in-prose).
+- Use of automation for translation between spoken languages (i.e. French to English) is exempt 
+  from the requirement to understand the translated output, and from the ban in the 
+  ["Use of LLM output in prose" section above](#use-of-llm-output-in-prose).
   However, the requirements of appropriate confidence in the original text, responsibility, and
   disclosure still apply, and you are encouraged to additionally include the original untranslated
   contribution.
-
-- Use of automation in a contribution clearly marked as not being ready for merge (e.g. a draft pull
-  request) is exempt from the requirement for full self‐review, as long as some amount of review has
-  been done and it is expected that the requirements will be met by the time it is marked as ready.
-  This does not waive any other requirement.
 
 - Use of automated tools to develop upstream dependencies is not in scope.
 
