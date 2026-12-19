@@ -279,7 +279,7 @@ class ChannelType(Enum):
         .. versionadded:: 2.0
     """
 
-    text = 0 
+    text = 0
     private = 1
     voice = 2
     group = 3
@@ -435,6 +435,7 @@ class MessageType(Enum):
 
         .. versionadded:: 2.4
     """
+
     default = 0
     recipient_add = 1
     recipient_remove = 2
@@ -573,7 +574,7 @@ class VoiceRegion(Enum, metaclass=_VoiceRegionMeta):
 class SpeakingState(Enum):
     """
     Specifies a user's speaking state in a voice channel.
-    
+
     Attributes
     ----------
     none:
@@ -809,6 +810,7 @@ class AuditLogActionCategory(Enum):
     update:
         The action is the update of something.
     """
+
     create = 1
     delete = 2
     update = 3
@@ -2303,7 +2305,7 @@ class InputTextStyle(Enum):
     singleline = short
     paragraph = long
     multiline = long
-    
+
 
 @deprecated(
     "ApplicationType is deprecated since version 2.9 and will be removed in version 3.0."
@@ -2311,7 +2313,7 @@ class InputTextStyle(Enum):
 class ApplicationType(Enum):
     """
     Application type.
-    
+
     .. deprecated:: 2.9
 
     Attributes
@@ -2343,6 +2345,7 @@ class StagePrivacyLevel(Enum):
     guild_only:
         Alias for :attr:`closed`.
     """
+
     closed = 2
     guild_only = closed
 
@@ -2974,7 +2977,7 @@ class PromptType(Enum):
     multiple_choice:
         The options will appear in a grid form, showing the name and description.
     dropdown:
-        The options will appear in a dropdown (similar to select menus), but without the description displayed. 
+        The options will appear in a dropdown (similar to select menus), but without the description displayed.
         This is **enforced** if there are more than 12 options in the prompt.
     """
 
@@ -3038,7 +3041,7 @@ class SKUType(Enum):
 
         .. note::
 
-            This SKU type is not used at this time. 
+            This SKU type is not used at this time.
             SKUs of type :attr:`subscription` should be used instead.
     """
 
@@ -3145,7 +3148,7 @@ class PollLayoutType(Enum):
     Represents a poll's layout type.
 
     .. versionadded:: 2.6
-    
+
     Attributes
     ----------
     default:
@@ -3176,7 +3179,7 @@ class VoiceChannelEffectAnimationType(Enum):
 class MessageReferenceType(Enum):
     """
     The type of reference this message used.
-    
+
     Attributes
     ----------
     default:
@@ -3311,9 +3314,9 @@ class RoleType(IntEnum):
         The role is a subscription role.
     DRAFT_PREMIUM_SUBSCRIPTION_TIER:
         The role is a draft subscription role.
-    INTEGRATION: 
+    INTEGRATION:
         The role is an integration role, such as Twitch or YouTube, or a base subscription role.
-    CONNECTION: 
+    CONNECTION:
         The role is a guild connections role.
     UNKNOWN:
         The role type is unknown.
@@ -3367,6 +3370,7 @@ class InviteTargetUsersJobStatusCode(Enum):
     failed:
         The job has failed.
     """
+
     unspecified = 0
     processing = 1
     completed = 2
@@ -3392,6 +3396,7 @@ class SharedClientThemeBaseType(Enum):
     midnight:
         The midnight base theme.
     """
+
     unset = 0
     dark = 1
     light = 2
@@ -3401,8 +3406,8 @@ class SharedClientThemeBaseType(Enum):
 
 class FileType(Enum):
     """
-    Represents the allowed file types in an attachment option or component. 
-    
+    Represents the allowed file types in an attachment option or component.
+
     .. note::
 
         The file extensions that are accepted under each type category may be changed by Discord without warning.

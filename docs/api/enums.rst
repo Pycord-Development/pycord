@@ -14,4 +14,3 @@ of :class:`enum.Enum`.
 
 .. automodule:: discord.enums
     :members:
-
