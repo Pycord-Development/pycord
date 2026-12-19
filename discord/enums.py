@@ -45,65 +45,65 @@ else:
 
 
 __all__ = (
-    "Enum",
-    "ChannelType",
-    "MessageType",
-    "VoiceRegion",
-    "SpeakingState",
-    "VerificationLevel",
-    "ContentFilter",
-    "Status",
+    "ActivityType",
+    "ApplicationEventWebhookStatus",
+    "ApplicationRoleConnectionMetadataType",
     "AuditLogAction",
     "AuditLogActionCategory",
-    "UserFlags",
-    "ActivityType",
-    "NotificationLevel",
-    "TeamMembershipState",
-    "TeamRole",
-    "WebhookType",
-    "ExpireBehaviour",
-    "ExpireBehavior",
-    "StickerType",
-    "StickerFormatType",
-    "InviteTarget",
-    "VideoQualityMode",
-    "ComponentType",
-    "ButtonStyle",
-    "StagePrivacyLevel",
-    "InteractionType",
-    "InteractionResponseType",
-    "NSFWLevel",
-    "EmbeddedActivity",
-    "ScheduledEventStatus",
-    "ScheduledEventPrivacyLevel",
-    "ScheduledEventLocationType",
-    "InputTextStyle",
-    "SlashCommandOptionType",
-    "AutoModTriggerType",
-    "AutoModEventType",
     "AutoModActionType",
+    "AutoModEventType",
     "AutoModKeywordPresetType",
-    "ApplicationRoleConnectionMetadataType",
-    "PromptType",
-    "OnboardingMode",
-    "ReactionType",
-    "VoiceChannelEffectAnimationType",
-    "SKUType",
-    "EntitlementType",
+    "AutoModTriggerType",
+    "ButtonStyle",
+    "ChannelType",
+    "ComponentType",
+    "ContentFilter",
+    "EmbeddedActivity",
     "EntitlementOwnerType",
+    "EntitlementType",
+    "Enum",
+    "ExpireBehavior",
+    "ExpireBehaviour",
+    "FileType",
+    "InputTextStyle",
     "IntegrationType",
     "InteractionContextType",
-    "PollLayoutType",
-    "MessageReferenceType",
-    "ThreadArchiveDuration",
-    "RoleType",
-    "SubscriptionStatus",
-    "SeparatorSpacingSize",
-    "SelectDefaultValueType",
-    "ApplicationEventWebhookStatus",
+    "InteractionResponseType",
+    "InteractionType",
+    "InviteTarget",
     "InviteTargetUsersJobStatusCode",
-    "FileType",
+    "MessageReferenceType",
+    "MessageType",
+    "NSFWLevel",
+    "NotificationLevel",
+    "OnboardingMode",
+    "PollLayoutType",
+    "PromptType",
+    "ReactionType",
+    "RoleType",
+    "SKUType",
+    "ScheduledEventLocationType",
+    "ScheduledEventPrivacyLevel",
+    "ScheduledEventStatus",
+    "SelectDefaultValueType",
+    "SeparatorSpacingSize",
     "SharedClientThemeBaseType",
+    "SlashCommandOptionType",
+    "SpeakingState",
+    "StagePrivacyLevel",
+    "Status",
+    "StickerFormatType",
+    "StickerType",
+    "SubscriptionStatus",
+    "TeamMembershipState",
+    "TeamRole",
+    "ThreadArchiveDuration",
+    "UserFlags",
+    "VerificationLevel",
+    "VideoQualityMode",
+    "VoiceChannelEffectAnimationType",
+    "VoiceRegion",
+    "WebhookType",
 )
 
 
@@ -234,7 +234,50 @@ else:
 
 
 class ChannelType(Enum):
-    """Channel type"""
+    """
+    Specifies the type of channel.
+
+    Attributes
+    ----------
+    text:
+        A text channel.
+    private:
+        A private text channel. Also called a direct message.
+    voice:
+        A voice channel.
+    group:
+        A private group text channel.
+    category:
+        A category channel.
+    news:
+        A guild news channel.
+    news_thread:
+        A news thread.
+
+        .. versionadded:: 2.0
+    public_thread:
+        A public thread.
+
+        .. versionadded:: 2.0
+    private_thread:
+        A private thread.
+
+        .. versionadded:: 2.0
+    stage_voice:
+        A guild stage voice channel.
+    directory:
+        A guild directory entry, used in hub guilds, currently in experiment.
+
+        .. versionadded:: 2.0
+    forum:
+        A forum channel. Users can only write in threads.
+
+        .. versionadded:: 2.0
+    media:
+        A media channel. Behaves like a forum, but with a greater focus on media.
+
+        .. versionadded:: 2.0
+    """
 
     text = 0
     private = 1
@@ -255,7 +298,143 @@ class ChannelType(Enum):
 
 
 class MessageType(Enum):
-    """Message type"""
+    """
+    Specifies the type of :class:`~discord.Message`. This is used to denote if a message
+    is to be interpreted as a system message or a regular message.
+
+    Attributes
+    ----------
+    default:
+        The default message type. This is the same as regular messages.
+    recipient_add:
+        The system message when a user is added to a group private
+        message or a thread.
+    recipient_remove:
+        The system message when a user is removed from a group private
+        message or a thread.
+    call:
+        The system message denoting call state, e.g. missed call, started call,
+        etc.
+    channel_name_change:
+        The system message denoting that a channel's name has been changed.
+    channel_icon_change:
+        The system message denoting that a channel's icon has been changed.
+    pins_add:
+        The system message denoting that a pinned message has been added to a channel.
+    new_member:
+        The system message denoting that a new member has joined a Guild.
+
+    premium_guild_subscription:
+        The system message denoting that a member has "nitro boosted" a guild.
+    premium_guild_tier_1:
+        The system message denoting that a member has "nitro boosted" a guild
+        and it achieved level 1.
+    premium_guild_tier_2:
+        The system message denoting that a member has "nitro boosted" a guild
+        and it achieved level 2.
+    premium_guild_tier_3:
+        The system message denoting that a member has "nitro boosted" a guild
+        and it achieved level 3.
+    channel_follow_add:
+        The system message denoting that an announcement channel has been followed.
+
+        .. versionadded:: 1.3
+    guild_stream:
+        The system message denoting that a member is streaming in the guild.
+
+        .. versionadded:: 1.7
+    guild_discovery_disqualified:
+        The system message denoting that the guild is no longer eligible for Server
+        Discovery.
+
+        .. versionadded:: 1.7
+    guild_discovery_requalified:
+        The system message denoting that the guild has become eligible again for Server
+        Discovery.
+
+        .. versionadded:: 1.7
+    guild_discovery_grace_period_initial_warning:
+        The system message denoting that the guild has failed to meet the Server
+        Discovery requirements for one week.
+
+        .. versionadded:: 1.7
+    guild_discovery_grace_period_final_warning:
+        The system message denoting that the guild has failed to meet the Server
+        Discovery requirements for 3 weeks in a row.
+
+        .. versionadded:: 1.7
+    thread_created:
+        The system message denoting that a thread has been created. This is only
+        sent if the thread has been created from an older message. The period of time
+        required for a message to be considered old cannot be relied upon and is up to
+        Discord.
+
+        .. versionadded:: 2.0
+    reply:
+        The system message denoting that the author is replying to a message.
+
+        .. versionadded:: 2.0
+    application_command:
+        The system message denoting that an application (or "slash") command was executed.
+
+        .. versionadded:: 2.0
+    guild_invite_reminder:
+        The system message sent as a reminder to invite people to the guild.
+
+        .. versionadded:: 2.0
+    thread_starter_message:
+        The system message denoting the message in the thread that is the one that started the
+        thread's conversation topic.
+
+        .. versionadded:: 2.0
+    context_menu_command:
+        The system message denoting that an context menu command was executed.
+
+        .. versionadded:: 2.0
+    auto_moderation_action:
+        The system message denoting an action by automod.
+
+        .. versionadded:: 2.3
+    role_subscription_purchase:
+        The system message denoting a role-subscription purchase.
+
+        .. versionadded:: 2.4
+
+    interaction_premium_upsell:
+        The system message denoting an interaction premium upsell.
+
+        .. versionadded:: 2.4
+
+    stage_start:
+        The system message denoting that a stage event has started.
+
+        .. versionadded:: 2.4
+
+    stage_end:
+        The system message denoting that a stage event has ended.
+
+        .. versionadded:: 2.4
+
+    stage_speaker:
+        The system message denoting that a stage event has a new speaker.
+
+        .. versionadded:: 2.4
+
+    stage_raise_hand:
+        The system message denoting that someone in a stage event is raising their hand.
+
+        .. versionadded:: 2.4
+
+    stage_topic:
+        The system message denoting that a stage event has a new topic.
+
+        .. versionadded:: 2.4
+
+    guild_application_premium_subscription:
+        The system message denoting that a member has subscribed to a guild application.
+
+        .. versionadded:: 2.4
+    """
 
     default = 0
     recipient_add = 1
@@ -335,12 +514,43 @@ class _VoiceRegionMeta(Enum.__class__):
     "Use Guild.fetch_voice_regions() to retrieve available regions as a list of VoiceServerRegion objects."
 )
 class VoiceRegion(Enum, metaclass=_VoiceRegionMeta):
-    """Specifies the region a voice server belongs to.
+    """
+    Specifies the region a voice server belongs to.
 
     .. deprecated:: 2.9
+
         The list of voice regions is dynamic, so this enum is deprecated.
-        Use :meth:`Guild.fetch_voice_regions` to retrieve available regions
-        as a list of :class:`VoiceServerRegion` objects. This enum will be removed in version 3.0.
+        Use :meth:`~discord.Guild.fetch_voice_regions` to retrieve available regions
+        as a list of :class:`~discord.VoiceServerRegion` objects. This enum will be removed in version 3.0.
+
+    Attributes
+    ----------
+    brazil:
+        The Brazil region.
+    hongkong:
+        The Hong Kong region.
+    india:
+        The India region.
+    japan:
+        The Japan region.
+    rotterdam:
+        The Rotterdam region.
+    singapore:
+        The Singapore region.
+    south_korea:
+        The South Korea region.
+    southafrica:
+        The South Africa region.
+    sydney:
+        The Sydney region.
+    us_central:
+        The US Central region.
+    us_east:
+        The US East region.
+    us_south:
+        The US South region.
+    us_west:
+        The US West region.
     """
 
     brazil = "brazil"
@@ -362,7 +572,20 @@ class VoiceRegion(Enum, metaclass=_VoiceRegionMeta):
 
 
 class SpeakingState(Enum):
-    """Speaking state"""
+    """
+    Specifies a user's speaking state in a voice channel.
+
+    Attributes
+    ----------
+    none:
+        Not speaking.
+    voice:
+        Speaking using the voice chat.
+    soundshare:
+        Playing a soundboard sound.
+    priority:
+        Using the priority speaker permission.
+    """
 
     none = 0
     voice = 1
@@ -377,7 +600,49 @@ class SpeakingState(Enum):
 
 
 class VerificationLevel(Enum, comparable=True):
-    """Verification level"""
+    """
+    Specifies a :class:`~discord.Guild`\'s verification level, which is the criteria in
+    which a member must meet before being able to send messages to the guild.
+
+    .. container:: operations
+
+        .. versionadded:: 2.0
+
+        .. describe:: x == y
+
+            Checks if two verification levels are equal.
+        .. describe:: x != y
+
+            Checks if two verification levels are not equal.
+        .. describe:: x > y
+
+            Checks if a verification level is higher than another.
+        .. describe:: x < y
+
+            Checks if a verification level is lower than another.
+        .. describe:: x >= y
+
+            Checks if a verification level is higher or equal to another.
+        .. describe:: x <= y
+
+            Checks if a verification level is lower or equal to another.
+
+    Attributes
+    ----------
+    none:
+        No criteria set.
+    low:
+        Member must have a verified email on their Discord account.
+    medium:
+        Member must have a verified email and be registered on Discord for more
+        than five minutes.
+    high:
+        Member must have a verified email, be registered on Discord for more
+        than five minutes, and be a member of the guild itself for more than
+        ten minutes.
+    highest:
+        Member must have a verified phone on their Discord account.
+    """
 
     none = 0
     low = 1
@@ -390,7 +655,16 @@ class VerificationLevel(Enum, comparable=True):
 
 
 class SortOrder(Enum):
-    """Forum Channel Sort Order"""
+    """
+    Used to represent the default sort order for posts in :class:`~discord.ForumChannel` and :class:`~discord.MediaChannel`.
+
+    Attributes
+    ----------
+    latest_activity:
+        Sort by latest activity.
+    creation_date:
+        Sort by post creation date.
+    """
 
     latest_activity = 0
     creation_date = 1
@@ -400,7 +674,43 @@ class SortOrder(Enum):
 
 
 class ContentFilter(Enum, comparable=True):
-    """Content Filter"""
+    """
+    Specifies a :class:`~discord.Guild`\'s explicit content filter, which is the machine
+    learning algorithms that Discord uses to detect if an image contains
+    pornography or otherwise explicit content.
+
+    .. container:: operations
+
+        .. versionadded:: 2.0
+
+        .. describe:: x == y
+
+            Checks if two content filter levels are equal.
+        .. describe:: x != y
+
+            Checks if two content filter levels are not equal.
+        .. describe:: x > y
+
+            Checks if a content filter level is higher than another.
+        .. describe:: x < y
+
+            Checks if a content filter level is lower than another.
+        .. describe:: x >= y
+
+            Checks if a content filter level is higher or equal to another.
+        .. describe:: x <= y
+
+            Checks if a content filter level is lower or equal to another.
+
+    Attributes
+    ----------
+    disabled:
+        The guild does not have the content filter enabled.
+    no_role:
+        The guild has the content filter enabled for members without a role.
+    all_members:
+        The guild has the content filter enabled for every member.
+    """
 
     disabled = 0
     no_role = 1
@@ -411,7 +721,28 @@ class ContentFilter(Enum, comparable=True):
 
 
 class Status(Enum):
-    """Status"""
+    """
+    Specifies a :class:`~discord.Member`\'s status.
+
+    Attributes
+    ----------
+    online:
+        The member is online.
+    offline:
+        The member is offline.
+    idle:
+        The member is idle.
+    dnd:
+        The member is "Do Not Disturb".
+    do_not_disturb:
+        An alias for :attr:`dnd`.
+    invisible:
+        The member is "invisible". In reality, this is only used in sending
+        a presence in :meth:`~discord.Client.change_presence`. When you receive a
+        user's presence this will be :attr:`offline` instead.
+    streaming:
+        The member is streaming.
+    """
 
     online = "online"
     offline = "offline"
@@ -426,14 +757,59 @@ class Status(Enum):
 
 
 class NotificationLevel(Enum, comparable=True):
-    """Notification level"""
+    """
+    Specifies whether a :class:`~discord.Guild` has notifications on for all messages or mentions only by default.
+
+    .. container:: operations
+
+        .. versionadded:: 2.0
+
+        .. describe:: x == y
+
+            Checks if two notification levels are equal.
+        .. describe:: x != y
+
+            Checks if two notification levels are not equal.
+        .. describe:: x > y
+
+            Checks if a notification level is higher than another.
+        .. describe:: x < y
+
+            Checks if a notification level is lower than another.
+        .. describe:: x >= y
+
+            Checks if a notification level is higher or equal to another.
+        .. describe:: x <= y
+
+            Checks if a notification level is lower or equal to another.
+
+    Attributes
+    ----------
+    all_messages:
+        Members receive notifications for every message regardless of them being mentioned.
+    only_mentions:
+        Members receive notifications for messages they are mentioned in.
+    """
 
     all_messages = 0
     only_mentions = 1
 
 
 class AuditLogActionCategory(Enum):
-    """Audit log action category"""
+    """
+    Represents the category that the :class:`AuditLogAction` belongs to.
+
+    This can be retrieved via :attr:`~discord.AuditLogEntry.category`.
+
+    Attributes
+    ----------
+    create:
+        The action is the creation of something.
+    delete:
+        The action is the deletion of something.
+    update:
+        The action is the update of something.
+    """
 
     create = 1
     delete = 2
@@ -441,7 +817,780 @@ class AuditLogActionCategory(Enum):
 
 
 class AuditLogAction(Enum):
-    """Audit log action"""
+    """
+    Represents the type of action being done for a :class:`~discord.AuditLogEntry`,
+    which is retrievable via :meth:`~discord.Guild.audit_logs`.
+
+    Attributes
+    ----------
+    guild_update:
+        The guild has updated. Things that trigger this include:
+
+        - Changing the guild vanity URL
+        - Changing the guild invite splash
+        - Changing the guild AFK channel or timeout
+        - Changing the guild voice server region
+        - Changing the guild icon, banner, or discovery splash
+        - Changing the guild moderation settings
+        - Changing things related to the guild widget
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Guild`.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.afk_channel`
+        - :attr:`~discord.AuditLogDiff.system_channel`
+        - :attr:`~discord.AuditLogDiff.afk_timeout`
+        - :attr:`~discord.AuditLogDiff.default_message_notifications`
+        - :attr:`~discord.AuditLogDiff.explicit_content_filter`
+        - :attr:`~discord.AuditLogDiff.mfa_level`
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.owner`
+        - :attr:`~discord.AuditLogDiff.splash`
+        - :attr:`~discord.AuditLogDiff.discovery_splash`
+        - :attr:`~discord.AuditLogDiff.icon`
+        - :attr:`~discord.AuditLogDiff.banner`
+        - :attr:`~discord.AuditLogDiff.vanity_url_code`
+
+    channel_create:
+        A new channel was created.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        either a :class:`~discord.abc.GuildChannel` or :class:`~discord.Object` with an ID.
+
+        A more filled out object in the :class:`~discord.Object` case can be found
+        by using :attr:`~discord.AuditLogEntry.after`.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.type`
+        - :attr:`~discord.AuditLogDiff.overwrites`
+
+    channel_update:
+        A channel was updated. Things that trigger this include:
+
+        - The channel name or topic was changed
+        - The channel bitrate was changed
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.abc.GuildChannel` or :class:`~discord.Object` with an ID.
+
+        A more filled out object in the :class:`~discord.Object` case can be found
+        by using :attr:`~discord.AuditLogEntry.after` or :attr:`~discord.AuditLogEntry.before`.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.type`
+        - :attr:`~discord.AuditLogDiff.position`
+        - :attr:`~discord.AuditLogDiff.overwrites`
+        - :attr:`~discord.AuditLogDiff.topic`
+        - :attr:`~discord.AuditLogDiff.bitrate`
+        - :attr:`~discord.AuditLogDiff.rtc_region`
+        - :attr:`~discord.AuditLogDiff.video_quality_mode`
+        - :attr:`~discord.AuditLogDiff.default_auto_archive_duration`
+
+    channel_delete:
+        A channel was deleted.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        an :class:`~discord.Object` with an ID.
+
+        A more filled out object can be found by using the
+        :attr:`~discord.AuditLogEntry.before` object.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.type`
+        - :attr:`~discord.AuditLogDiff.overwrites`
+
+    overwrite_create:
+        A channel permission overwrite was created.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.abc.GuildChannel` or :class:`~discord.Object` with an ID.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.extra` is
+        either a :class:`~discord.Role` or :class:`~discord.Member`. If the object is not found
+        then it is a :class:`~discord.Object` with an ID being filled, a name, and a
+        ``type`` attribute set to either ``'role'`` or ``'member'`` to help
+        dictate what type of ID it is.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.deny`
+        - :attr:`~discord.AuditLogDiff.allow`
+        - :attr:`~discord.AuditLogDiff.id`
+        - :attr:`~discord.AuditLogDiff.type`
+
+    overwrite_update:
+        A channel permission overwrite was changed, this is typically
+        when the permission values change.
+
+        See :attr:`overwrite_create` for more information on how the
+        :attr:`~discord.AuditLogEntry.target` and :attr:`~discord.AuditLogEntry.extra` fields
+        are set.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.deny`
+        - :attr:`~discord.AuditLogDiff.allow`
+        - :attr:`~discord.AuditLogDiff.id`
+        - :attr:`~discord.AuditLogDiff.type`
+
+    overwrite_delete:
+        A channel permission overwrite was deleted.
+
+        See :attr:`overwrite_create` for more information on how the
+        :attr:`~discord.AuditLogEntry.target` and :attr:`~discord.AuditLogEntry.extra` fields
+        are set.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.deny`
+        - :attr:`~discord.AuditLogDiff.allow`
+        - :attr:`~discord.AuditLogDiff.id`
+        - :attr:`~discord.AuditLogDiff.type`
+
+    kick:
+        A member was kicked.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.User` who got kicked.
+
+        When this is the action, :attr:`~discord.AuditLogEntry.changes` is empty.
+
+    member_prune:
+        A member prune was triggered.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        set to :obj:`None`.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.extra` is
+        set to an unspecified proxy object with two attributes:
+
+        - ``delete_members_days``: An integer specifying how far the prune was.
+        - ``members_removed``: An integer specifying how many members were removed.
+
+        When this is the action, :attr:`~discord.AuditLogEntry.changes` is empty.
+
+    ban:
+        A member was banned.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.User` who got banned.
+
+        When this is the action, :attr:`~discord.AuditLogEntry.changes` is empty.
+
+    unban:
+        A member was unbanned.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.User` who got unbanned.
+
+        When this is the action, :attr:`~discord.AuditLogEntry.changes` is empty.
+
+    member_update:
+        A member has updated. This triggers in the following situations:
+
+        - A nickname was changed
+        - They were server muted or deafened (or it was undone)
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Member` or :class:`~discord.User` who got updated.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.nick`
+        - :attr:`~discord.AuditLogDiff.mute`
+        - :attr:`~discord.AuditLogDiff.deaf`
+
+    member_role_update:
+        A member's role has been updated. This triggers when a member
+        either gains a role or loses a role.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Member` or :class:`~discord.User` who got the role.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.roles`
+
+    member_move:
+        A member's voice channel has been updated. This triggers when a
+        member is moved to a different voice channel.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.extra` is
+        set to an unspecified proxy object with two attributes:
+
+        - ``channel``: A :class:`~discord.TextChannel` or :class:`~discord.Object` with the channel ID where the members were moved.
+        - ``count``: An integer specifying how many members were moved.
+
+        .. versionadded:: 1.3
+
+    member_disconnect:
+        A member's voice state has changed. This triggers when a
+        member is force disconnected from voice.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.extra` is
+        set to an unspecified proxy object with one attribute:
+
+        - ``count``: An integer specifying how many members were disconnected.
+
+        .. versionadded:: 1.3
+
+    bot_add:
+        A bot was added to the guild.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Member` or :class:`~discord.User` which was added to the guild.
+
+        .. versionadded:: 1.3
+
+    role_create:
+        A new role was created.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Role` or a :class:`~discord.Object` with the ID.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.colour`
+        - :attr:`~discord.AuditLogDiff.mentionable`
+        - :attr:`~discord.AuditLogDiff.hoist`
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.permissions`
+
+    role_update:
+        A role was updated. This triggers in the following situations:
+
+        - The name has changed
+        - The permissions have changed
+        - The colour has changed
+        - Its hoist/mentionable state has changed
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Role` or a :class:`~discord.Object` with the ID.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.colour`
+        - :attr:`~discord.AuditLogDiff.mentionable`
+        - :attr:`~discord.AuditLogDiff.hoist`
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.permissions`
+
+    role_delete:
+        A role was deleted.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Role` or a :class:`~discord.Object` with the ID.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.colour`
+        - :attr:`~discord.AuditLogDiff.mentionable`
+        - :attr:`~discord.AuditLogDiff.hoist`
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.permissions`
+
+    invite_create:
+        An invite was created.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Invite` that was created.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.max_age`
+        - :attr:`~discord.AuditLogDiff.code`
+        - :attr:`~discord.AuditLogDiff.temporary`
+        - :attr:`~discord.AuditLogDiff.inviter`
+        - :attr:`~discord.AuditLogDiff.channel`
+        - :attr:`~discord.AuditLogDiff.uses`
+        - :attr:`~discord.AuditLogDiff.max_uses`
+
+    invite_update:
+        An invite was updated.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Invite` that was updated.
+
+    invite_delete:
+        An invite was deleted.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Invite` that was deleted.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.max_age`
+        - :attr:`~discord.AuditLogDiff.code`
+        - :attr:`~discord.AuditLogDiff.temporary`
+        - :attr:`~discord.AuditLogDiff.inviter`
+        - :attr:`~discord.AuditLogDiff.channel`
+        - :attr:`~discord.AuditLogDiff.uses`
+        - :attr:`~discord.AuditLogDiff.max_uses`
+
+    webhook_create:
+        A webhook was created.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Object` with the webhook ID.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.channel`
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.type` (always set to ``1`` if so)
+
+    webhook_update:
+        A webhook was updated. This trigger in the following situations:
+
+        - The webhook name changed
+        - The webhook channel changed
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Object` with the webhook ID.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.channel`
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.avatar`
+
+    webhook_delete:
+        A webhook was deleted.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Object` with the webhook ID.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.channel`
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.type` (always set to ``1`` if so)
+
+    emoji_create:
+        An emoji was created.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.GuildEmoji` or :class:`~discord.Object` with the emoji ID.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.name`
+
+    emoji_update:
+        An emoji was updated. This triggers when the name has changed.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.GuildEmoji` or :class:`~discord.Object` with the emoji ID.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.name`
+
+    emoji_delete:
+        An emoji was deleted.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Object` with the emoji ID.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.name`
+
+    message_delete:
+        A message was deleted by a moderator. Note that this
+        only triggers if the message was deleted by someone other than the author.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Member` or :class:`~discord.User` who had their message deleted.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.extra` is
+        set to an unspecified proxy object with two attributes:
+
+        - ``count``: An integer specifying how many messages were deleted.
+        - ``channel``: A :class:`~discord.TextChannel` or :class:`~discord.Object` with the channel ID where the message got deleted.
+
+    message_bulk_delete:
+        Messages were bulk deleted by a moderator.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.TextChannel` or :class:`~discord.Object` with the ID of the channel that was purged.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.extra` is
+        set to an unspecified proxy object with one attribute:
+
+        - ``count``: An integer specifying how many messages were deleted.
+
+        .. versionadded:: 1.3
+
+    message_pin:
+        A message was pinned in a channel.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Member` or :class:`~discord.User` who had their message pinned.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.extra` is
+        set to an unspecified proxy object with two attributes:
+
+        - ``channel``: A :class:`~discord.TextChannel` or :class:`~discord.Object` with the channel ID where the message was pinned.
+        - ``message_id``: the ID of the message which was pinned.
+
+        .. versionadded:: 1.3
+
+    message_unpin:
+        A message was unpinned in a channel.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Member` or :class:`~discord.User` who had their message unpinned.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.extra` is
+        set to an unspecified proxy object with two attributes:
+
+        - ``channel``: A :class:`~discord.TextChannel` or :class:`~discord.Object` with the channel ID where the message was unpinned.
+        - ``message_id``: the ID of the message which was unpinned.
+
+        .. versionadded:: 1.3
+
+    integration_create:
+        A guild integration was created.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Object` with the integration ID of the integration which was created.
+
+        .. versionadded:: 1.3
+
+    integration_update:
+        A guild integration was updated.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Object` with the integration ID of the integration which was updated.
+
+        .. versionadded:: 1.3
+
+    integration_delete:
+        A guild integration was deleted.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Object` with the integration ID of the integration which was deleted.
+
+        .. versionadded:: 1.3
+
+    stage_instance_create:
+        A stage instance was started.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.StageInstance` or :class:`~discord.Object` with the ID of the stage
+        instance which was created.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.topic`
+        - :attr:`~discord.AuditLogDiff.privacy_level`
+
+        .. versionadded:: 2.0
+
+    stage_instance_update:
+        A stage instance was updated.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.StageInstance` or :class:`~discord.Object` with the ID of the stage
+        instance which was updated.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.topic`
+        - :attr:`~discord.AuditLogDiff.privacy_level`
+
+        .. versionadded:: 2.0
+
+    stage_instance_delete:
+        A stage instance was ended.
+
+        .. versionadded:: 2.0
+
+    sticker_create:
+        A sticker was created.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.GuildSticker` or :class:`~discord.Object` with the ID of the sticker
+        which was updated.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.emoji`
+        - :attr:`~discord.AuditLogDiff.type`
+        - :attr:`~discord.AuditLogDiff.format_type`
+        - :attr:`~discord.AuditLogDiff.description`
+        - :attr:`~discord.AuditLogDiff.available`
+
+        .. versionadded:: 2.0
+
+    sticker_update:
+        A sticker was updated.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.GuildSticker` or :class:`~discord.Object` with the ID of the sticker
+        which was updated.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.emoji`
+        - :attr:`~discord.AuditLogDiff.type`
+        - :attr:`~discord.AuditLogDiff.format_type`
+        - :attr:`~discord.AuditLogDiff.description`
+        - :attr:`~discord.AuditLogDiff.available`
+
+        .. versionadded:: 2.0
+
+    sticker_delete:
+        A sticker was deleted.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.GuildSticker` or :class:`~discord.Object` with the ID of the sticker
+        which was updated.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.emoji`
+        - :attr:`~discord.AuditLogDiff.type`
+        - :attr:`~discord.AuditLogDiff.format_type`
+        - :attr:`~discord.AuditLogDiff.description`
+        - :attr:`~discord.AuditLogDiff.available`
+
+        .. versionadded:: 2.0
+
+    scheduled_event_create:
+        A scheduled event was created.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.ScheduledEvent` or :class:`~discord.Object` with the ID of the thread which
+        was deleted.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.description`
+        - :attr:`~discord.AuditLogDiff.channel`
+        - :attr:`~discord.AuditLogDiff.privacy_level`
+        - :attr:`~discord.ScheduledEvent.location`
+        - :attr:`~discord.ScheduledEvent.status`
+        - :attr:`~discord.ScheduledEventLocation.type`
+        - :attr:`~discord.ScheduledEvent.image`
+
+        .. versionadded:: 2.0
+
+    scheduled_event_update:
+        A scheduled event was updated.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.ScheduledEvent` or :class:`~discord.Object` with the ID of the thread which
+        was deleted.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.description`
+        - :attr:`~discord.AuditLogDiff.channel`
+        - :attr:`~discord.AuditLogDiff.privacy_level`
+        - :attr:`~discord.ScheduledEvent.location`
+        - :attr:`~discord.ScheduledEvent.status`
+        - :attr:`~discord.ScheduledEventLocation.type`
+        - :attr:`~discord.ScheduledEvent.image`
+
+        .. versionadded:: 2.0
+
+    scheduled_event_delete:
+        A scheduled event was deleted.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.ScheduledEvent` or :class:`~discord.Object` with the ID of the thread which
+        was deleted.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.description`
+        - :attr:`~discord.AuditLogDiff.channel`
+        - :attr:`~discord.AuditLogDiff.privacy_level`
+        - :attr:`~discord.ScheduledEvent.location`
+        - :attr:`~discord.ScheduledEvent.status`
+        - :attr:`~discord.ScheduledEventLocation.type`
+        - :attr:`~discord.ScheduledEvent.image`
+
+        .. versionadded:: 2.0
+
+    thread_create:
+        A thread was created.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Thread` or :class:`~discord.Object` with the ID of the thread which
+        was created.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.archived`
+        - :attr:`~discord.AuditLogDiff.locked`
+        - :attr:`~discord.AuditLogDiff.auto_archive_duration`
+        - :attr:`~discord.AuditLogDiff.invitable`
+
+        .. versionadded:: 2.0
+
+    thread_update:
+        A thread was updated.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Thread` or :class:`~discord.Object` with the ID of the thread which
+        was updated.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.archived`
+        - :attr:`~discord.AuditLogDiff.locked`
+        - :attr:`~discord.AuditLogDiff.auto_archive_duration`
+        - :attr:`~discord.AuditLogDiff.invitable`
+
+        .. versionadded:: 2.0
+
+    thread_delete:
+        A thread was deleted.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.Thread` or :class:`~discord.Object` with the ID of the thread which
+        was deleted.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.archived`
+        - :attr:`~discord.AuditLogDiff.locked`
+        - :attr:`~discord.AuditLogDiff.auto_archive_duration`
+        - :attr:`~discord.AuditLogDiff.invitable`
+
+        .. versionadded:: 2.0
+
+    application_command_permission_update:
+        An application command's permissions were updated.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        an :class:`~discord.Object` with the ID of the command that
+        had it's permissions edited.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.command_id`
+
+        .. versionadded:: 2.0
+
+    auto_moderation_rule_create:
+        A guild auto moderation rule was created.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.enabled`
+        - :attr:`~discord.AuditLogDiff.trigger_type`
+        - :attr:`~discord.AuditLogDiff.event_type`
+        - :attr:`~discord.AuditLogDiff.trigger_metadata`
+        - :attr:`~discord.AuditLogDiff.actions`
+        - :attr:`~discord.AuditLogDiff.exempt_roles`
+        - :attr:`~discord.AuditLogDiff.exempt_channels`
+
+        .. versionadded:: 2.5
+
+    auto_moderation_rule_update:
+        A guild auto moderation rule was updated.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.enabled`
+        - :attr:`~discord.AuditLogDiff.trigger_type`
+        - :attr:`~discord.AuditLogDiff.trigger_metadata`
+        - :attr:`~discord.AuditLogDiff.actions`
+        - :attr:`~discord.AuditLogDiff.exempt_roles`
+        - :attr:`~discord.AuditLogDiff.exempt_channels`
+
+        .. versionadded:: 2.5
+
+    auto_moderation_rule_delete:
+        A guild auto moderation rule was deleted.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.name`
+        - :attr:`~discord.AuditLogDiff.enabled`
+        - :attr:`~discord.AuditLogDiff.trigger_type`
+        - :attr:`~discord.AuditLogDiff.event_type`
+        - :attr:`~discord.AuditLogDiff.trigger_metadata`
+        - :attr:`~discord.AuditLogDiff.actions`
+        - :attr:`~discord.AuditLogDiff.exempt_roles`
+        - :attr:`~discord.AuditLogDiff.exempt_channels`
+
+        .. versionadded:: 2.5
+
+    auto_moderation_block_message:
+        A message was blocked by auto moderation.
+
+        .. versionadded:: 2.5
+
+    auto_moderation_flag_to_channel:
+        A message was flagged by auto moderation.
+
+        .. versionadded:: 2.5
+
+    auto_moderation_user_communication_disabled:
+        A member was timed out by auto moderation.
+
+        .. versionadded:: 2.5
+
+    creator_monetization_request_created:
+        A creator monetization request was created.
+
+        .. versionadded:: 2.5
+
+    creator_monetization_terms_accepted:
+        The creator monetization terms were accepted.
+
+        .. versionadded:: 2.5
+
+    voice_channel_status_update:
+        A voice channel status was updated.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.VoiceChannel` or :class:`~discord.Object` with the ID of the voice
+        channel which was updated.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.status`
+
+        .. versionadded:: 2.5
+
+    voice_channel_status_delete:
+        A voice channel status was deleted.
+
+        When this is the action, the type of :attr:`~discord.AuditLogEntry.target` is
+        the :class:`~discord.VoiceChannel` or :class:`~discord.Object` with the ID of the voice
+        channel which was updated.
+
+        Possible attributes for :class:`~discord.AuditLogDiff`:
+
+        - :attr:`~discord.AuditLogDiff.status`
+
+        .. versionadded:: 2.5
+    """
 
     guild_update = 1
     channel_create = 10
@@ -630,7 +1779,56 @@ class AuditLogAction(Enum):
 
 
 class UserFlags(Enum):
-    """User flags"""
+    """
+    Represents Discord User flags.
+
+    Attributes
+    ----------
+    staff:
+        The user is a Discord Employee.
+    partner:
+        The user is a Discord Partner.
+    hypesquad:
+        The user is a HypeSquad Events member.
+    bug_hunter:
+        The user is a Bug Hunter.
+    mfa_sms:
+        The user has SMS recovery for Multi Factor Authentication enabled.
+    premium_promo_dismissed:
+        The user has dismissed the Discord Nitro promotion.
+    hypesquad_bravery:
+        The user is a HypeSquad Bravery member.
+    hypesquad_brilliance:
+        The user is a HypeSquad Brilliance member.
+    hypesquad_balance:
+        The user is a HypeSquad Balance member.
+    early_supporter:
+        The user is an Early Supporter.
+    team_user:
+        The user is a Team User.
+    partner_or_verification_application:
+        Relates to partner/verification applications.
+    system:
+        The user is a system user (i.e. represents Discord officially).
+    has_unread_urgent_messages:
+        The user has an unread system message.
+    bug_hunter_level_2:
+        The user is a Bug Hunter Level 2.
+    underage_deleted:
+        The user was deleted for being underage.
+    verified_bot:
+        The user is a Verified Bot.
+    verified_bot_developer:
+        The user is an Early Verified Bot Developer.
+    discord_certified_moderator:
+        The user is a Moderator Programs Alumni.
+    bot_http_interactions:
+        The bot has set an interactions endpoint url.
+    spammer:
+        The user is disabled for being a spammer.
+    active_developer:
+        The user is an Active Developer.
+    """
 
     staff = 1
     partner = 2
@@ -657,7 +1855,27 @@ class UserFlags(Enum):
 
 
 class ActivityType(Enum):
-    """Activity type"""
+    """
+    Specifies the type of :class:`~discord.Activity`. This is used to check how to
+    interpret the activity itself.
+
+    Attributes
+    ----------
+    unknown:
+        An unknown activity type. This should generally not happen.
+    playing:
+        A "Playing" activity type.
+    streaming:
+        A "Streaming" activity type.
+    listening:
+        A "Listening" activity type.
+    watching:
+        A "Watching" activity type.
+    custom:
+        A custom activity type.
+    competing:
+        A competing activity type.
+    """
 
     unknown = -1
     playing = 0
@@ -672,14 +1890,38 @@ class ActivityType(Enum):
 
 
 class TeamMembershipState(Enum):
-    """Team membership state"""
+    """
+    Represents the membership state of a team member retrieved through :func:`~discord.Client.application_info`.
+
+    Attributes
+    ----------
+    invited:
+        Represents an invited member.
+    accepted:
+        Represents a member currently in the team.
+    """
 
     invited = 1
     accepted = 2
 
 
 class TeamRole(Enum):
-    """Role of a team member."""
+    """
+    Represents a app team role.
+
+    .. versionadded:: 2.8
+
+    Attributes
+    ----------
+    owner:
+        Represents the team owner role.
+    admin:
+        Represents the team admin role.
+    developer:
+        Represents the team developer role.
+    read_only:
+        Represents the team read only role.
+    """
 
     owner = "owner"
     admin = "admin"
@@ -688,7 +1930,20 @@ class TeamRole(Enum):
 
 
 class WebhookType(Enum):
-    """Webhook Type"""
+    """
+    Represents the type of webhook that can be received.
+
+    Attributes
+    ----------
+    incoming:
+        Represents a webhook that can post messages to channels with a token.
+    channel_follower:
+        Represents a webhook that is internally managed by Discord, used for following channels.
+    application:
+        Represents a webhook that is used for interactions or applications.
+
+        .. versionadded:: 2.0
+    """
 
     incoming = 1
     channel_follower = 2
@@ -696,7 +1951,20 @@ class WebhookType(Enum):
 
 
 class ExpireBehaviour(Enum):
-    """Expire Behaviour"""
+    """
+    Represents the behaviour the :class:`~discord.Integration` should perform
+    when a user's subscription has finished.
+
+    There is an alias for this called ``ExpireBehavior``.
+
+    Attributes
+    ----------
+    remove_role:
+        This will remove the :attr:`~discord.StreamIntegration.role` from the user
+        when their subscription is finished.
+    kick:
+        This will kick the user when their subscription is finished.
+    """
 
     remove_role = 0
     kick = 1
@@ -706,14 +1974,40 @@ ExpireBehavior = ExpireBehaviour
 
 
 class StickerType(Enum):
-    """Sticker type"""
+    """
+    Represents the type of sticker.
+
+    .. versionadded:: 2.0
+
+    Attributes
+    ----------
+    standard:
+        Represents a standard sticker that all Nitro users can use.
+    guild:
+        Represents a custom sticker created in a guild.
+    """
 
     standard = 1
     guild = 2
 
 
 class StickerFormatType(Enum):
-    """Sticker format Type"""
+    """
+    Represents the type of sticker images.
+
+    Attributes
+    ----------
+    png:
+        Represents a sticker with a png image.
+    apng:
+        Represents a sticker with an apng image.
+    lottie:
+        Represents a sticker with a lottie image.
+    gif:
+        Represents a sticker with a gif image.
+
+        .. versionadded:: 2.4
+    """
 
     png = 1
     apng = 2
@@ -732,7 +2026,20 @@ class StickerFormatType(Enum):
 
 
 class InviteTarget(Enum):
-    """Invite target"""
+    """
+    Represents the invite type for voice channel invites.
+
+    .. versionadded:: 2.0
+
+    Attributes
+    ----------
+    unknown:
+        The invite doesn't target anyone or anything.
+    stream:
+        A stream invite that targets a user.
+    embedded_application:
+        A invite that targets an embedded application.
+    """
 
     unknown = 0
     stream = 1
@@ -740,7 +2047,24 @@ class InviteTarget(Enum):
 
 
 class InteractionType(Enum):
-    """Interaction type"""
+    """
+    Specifies the type of :class:`~discord.Interaction`.
+
+    .. versionadded:: 2.0
+
+    Attributes
+    ----------
+    ping:
+        Represents Discord pinging to see if the interaction response server is alive.
+    application_command:
+        Represents a slash command interaction.
+    component:
+        Represents a component-based interaction, i.e. using the Discord Bot UI Kit.
+    auto_complete:
+        Represents a autocomplete interaction for slash commands.
+    modal_submit:
+        Represents a modal-based interaction.
+    """
 
     ping = 1
     application_command = 2
@@ -750,11 +2074,45 @@ class InteractionType(Enum):
 
 
 class InteractionResponseType(Enum):
-    """Interaction response type"""
+    """
+    Specifies the response type for the interaction.
+
+    .. versionadded:: 2.0
+
+    Attributes
+    ----------
+    pong:
+        Pongs the interaction when given a ping.
+
+        See also :meth:`~discord.InteractionResponse.pong`
+    channel_message:
+        Respond to the interaction with a message.
+
+        See also :meth:`~discord.InteractionResponse.send_message`
+    deferred_channel_message:
+        Responds to the interaction with a message at a later time.
+
+        See also :meth:`~discord.InteractionResponse.defer`
+    deferred_message_update:
+        Acknowledges the component interaction with a promise that
+        the message will update later (though there is no need to actually update the message).
+
+        See also :meth:`~discord.InteractionResponse.defer`
+    message_update:
+        Responds to the interaction by editing the message.
+
+        See also :meth:`~discord.InteractionResponse.edit_message`
+    auto_complete_result:
+        Responds to the interaction by sending the autocomplete choices.
+
+        See also :meth:`~discord.InteractionResponse.send_autocomplete_result`
+    modal:
+        Responds to the interaction by sending a modal dialog.
+
+        See also :meth:`~discord.InteractionResponse.send_modal`
+    """
 
     pong = 1
-    # ack = 2 (deprecated)
-    # channel_message = 3 (deprecated)
     channel_message = 4  # (with source)
     deferred_channel_message = 5  # (with source)
     deferred_message_update = 6  # for components
@@ -765,7 +2123,18 @@ class InteractionResponseType(Enum):
 
 
 class VideoQualityMode(Enum):
-    """Video quality mode"""
+    """
+    Represents the camera video quality mode for voice channel participants.
+
+    .. versionadded:: 2.0
+
+    Attributes
+    ----------
+    auto:
+        Represents auto camera video quality.
+    full:
+        Represents full camera video quality.
+    """
 
     auto = 1
     full = 2
@@ -775,7 +2144,61 @@ class VideoQualityMode(Enum):
 
 
 class ComponentType(Enum):
-    """Component type"""
+    """
+    Represents the component type of a component.
+
+    .. versionadded:: 2.0
+
+    Attributes
+    ----------
+    action_row:
+        Represents the group component which holds different components in a row.
+    button:
+        Represents a button component.
+    select:
+        Represents a string select component.
+
+        .. deprecated:: 2.3
+            Use :attr:`string_select` instead.
+    string_select:
+        Represents a string select component.
+    input_text:
+        Represents an input_text component.
+    user_select:
+        Represents a user select component.
+    role_select:
+        Represents a role select component.
+    mentionable_select:
+        Represents a mentionable select component.
+    channel_select:
+        Represents a channel select component.
+    section:
+        Represents a section component.
+    text_display:
+        Represents a text display component.
+    thumbnail:
+        Represents a thumbnail component.
+    media_gallery:
+        Represents a media gallery component.
+    file:
+        Represents a file component.
+    separator:
+        Represents a separator component.
+    content_inventory_entry:
+        Represents a content inventory entry component.
+    container:
+        Represents a container component.
+    label:
+        Represents a label component.
+    file_upload:
+        Represents a file upload component.
+    radio_group:
+        Represents a radio group component.
+    checkbox_group:
+        Represents a checkbox group component.
+    checkbox:
+        Represents a checkbox component.
+    """
 
     action_row = 1
     button = 2
@@ -805,7 +2228,38 @@ class ComponentType(Enum):
 
 
 class ButtonStyle(Enum):
-    """Button style"""
+    """
+    Represents the style of the button component.
+
+    .. versionadded:: 2.0
+
+    Attributes
+    ----------
+    primary:
+        Represents a blurple button for the primary action.
+    secondary:
+        Represents a grey button for the secondary action.
+    success:
+        Represents a green button for a successful action.
+    danger:
+        Represents a red button for a dangerous action.
+    link:
+        Represents a link button.
+    premium:
+        Represents a premium button.
+    blurple:
+        An alias for :attr:`primary`.
+    grey:
+        An alias for :attr:`secondary`.
+    gray:
+        An alias for :attr:`secondary`.
+    green:
+        An alias for :attr:`success`.
+    red:
+        An alias for :attr:`danger`.
+    url:
+        An alias for :attr:`link`.
+    """
 
     primary = 1
     secondary = 2
@@ -815,29 +2269,60 @@ class ButtonStyle(Enum):
     premium = 6
 
     # Aliases
-    blurple = 1
-    grey = 2
-    gray = 2
-    green = 3
-    red = 4
-    url = 5
+    blurple = primary
+    grey = secondary
+    gray = secondary
+    green = success
+    red = danger
+    url = link
 
     def __int__(self):
         return self.value
 
 
 class InputTextStyle(Enum):
-    """Input text style"""
+    """
+    Represents the style of the input text component.
+
+    .. versionadded:: 2.0
+
+    Attributes
+    ----------
+    short:
+        Represents a single-line input text field.
+    long:
+        Represents a multi-line input text field.
+    singleline:
+        An alias for :attr:`short`.
+    multiline:
+        An alias for :attr:`long`.
+    paragraph:
+        An alias for :attr:`long`.
+    """
 
     short = 1
-    singleline = 1
-    paragraph = 2
-    multiline = 2
     long = 2
+    singleline = short
+    paragraph = long
+    multiline = long
 
 
+@deprecated(
+    "ApplicationType is deprecated since version 2.9 and will be removed in version 3.0."
+)
 class ApplicationType(Enum):
-    """Application type"""
+    """
+    Application type.
+
+    .. deprecated:: 2.9
+
+    Attributes
+    ----------
+    game
+    music
+    ticketed_events
+    guild_role_subscriptions
+    """
 
     game = 1
     music = 2
@@ -846,15 +2331,63 @@ class ApplicationType(Enum):
 
 
 class StagePrivacyLevel(Enum):
-    """Stage privacy level"""
+    """
+    Represents a stage instance's privacy level.
+    Stage event privacy levels can only have 1 possible value at the moment so
+    this shouldn't really be used.
 
-    # public = 1 (deprecated)
+    .. versionadded:: 2.0
+
+    Attributes
+    ----------
+    closed:
+        The stage instance can only be joined by members of the guild.
+    guild_only:
+        Alias for :attr:`closed`.
+    """
+
     closed = 2
-    guild_only = 2
+    guild_only = closed
 
 
 class NSFWLevel(Enum, comparable=True):
-    """NSFW level"""
+    """
+    Represents the NSFW level of a guild.
+
+    .. versionadded:: 2.0
+
+    .. container:: operations
+
+        .. describe:: x == y
+
+            Checks if two NSFW levels are equal.
+        .. describe:: x != y
+
+            Checks if two NSFW levels are not equal.
+        .. describe:: x > y
+
+            Checks if a NSFW level is higher than another.
+        .. describe:: x < y
+
+            Checks if a NSFW level is lower than another.
+        .. describe:: x >= y
+
+            Checks if a NSFW level is higher or equal to another.
+        .. describe:: x <= y
+
+            Checks if a NSFW level is lower or equal to another.
+
+    Attributes
+    ----------
+    default:
+        The guild has not been categorised yet.
+    explicit:
+        The guild contains NSFW content.
+    safe:
+        The guild does not contain any NSFW content.
+    age_restricted:
+        The guild may contain NSFW content.
+    """
 
     default = 0
     explicit = 1
@@ -863,7 +2396,44 @@ class NSFWLevel(Enum, comparable=True):
 
 
 class SlashCommandOptionType(Enum):
-    """Slash command option type"""
+    """
+    Specifies the input type of an option.
+
+    .. versionadded:: 2.0
+
+    Attributes
+    ----------
+    sub_command:
+        A slash subcommand.
+    sub_command_group:
+        A slash command group.
+    string:
+        A string.
+    integer:
+        An integer where :math:`-2^{53} < x < 2^{53}`.
+
+        .. note::
+
+            Discord IDs, such as ``881224361015672863``, are too big for this input type.
+    boolean:
+        A boolean.
+    user:
+        A user from the current channel. This will be converted to an instance of :class:`~discord.User` in private channels, else :class:`~discord.Member`
+    channel:
+        A channel from the current guild.
+    role:
+        A role from the current guild.
+    mentionable:
+        A mentionable (user or role).
+    number:
+        A floating-point number where :math:`-2^{53} < x < 2^{53}`.
+
+        .. note::
+
+            Discord IDs, such as ``881224361015672863``, are too big for this input type.
+    attachment:
+        An attachment.
+    """
 
     sub_command = 1
     sub_command_group = 2
@@ -944,8 +2514,170 @@ class SlashCommandOptionType(Enum):
             )  # TODO: Improve the error message
 
 
+@deprecated(
+    "EmbeddedActivity is deprecated since version 2.9 and will be removed in version 3.0."
+)
 class EmbeddedActivity(Enum):
-    """Embedded activity"""
+    """
+    Represents an embedded activity application.
+
+    Some might be boost-only or gated.
+
+    .. warning::
+
+        This enum is very old, and many of it's members may have been discontinued or removed entirely by Discord.
+
+    .. versionadded:: 2.0
+
+    .. deprecated:: 2.9
+
+    Attributes
+    ----------
+    ask_away:
+        Represents the embedded application Ask Away.
+
+        .. versionadded:: 2.4
+    awkword:
+        Represents the embedded application Awkword.
+    awkword_dev:
+        Development version of :attr:`awkword`.
+    bash_out:
+        Represents the embedded application Bash Out.
+
+        .. versionadded:: 2.4
+    betrayal:
+        Represents the embedded application Betrayal.io.
+    blazing_8s:
+        Represents the embedded application Blazing 8s.
+
+        .. versionadded:: 2.4
+    blazing_8s_dev:
+        Development version of :attr:`blazing_8s`.
+
+        .. versionadded:: 2.4
+    blazing_8s_qa:
+        QA version of :attr:`blazing_8s`.
+
+        .. versionadded:: 2.4
+    blazing_8s_staging:
+        Staging version of :attr:`blazing_8s`.
+
+        .. versionadded:: 2.4
+    bobble_league:
+        Represents the embedded application Bobble League.
+
+        .. versionadded:: 2.4
+    checkers_in_the_park:
+        Represents the embedded application Checkers in the Park.
+    checkers_in_the_park_dev:
+        Development version of :attr:`checkers_in_the_park`.
+    checkers_in_the_park_qa:
+        QA version of :attr:`checkers_in_the_park`.
+    checkers_in_the_park_staging:
+        Staging version of :attr:`checkers_in_the_park`.
+    chess_in_the_park:
+        Represents the embedded application Chess in the Park.
+    chess_in_the_park_dev:
+        Development version of :attr:`chess_in_the_park`.
+    chess_in_the_park_qa:
+        QA version of :attr:`chess_in_the_park`.
+    chess_in_the_park_staging:
+        Staging version of :attr:`chess_in_the_park`.
+    decoders_dev:
+        Represents the embedded application Decoders Development.
+    doodle_crew:
+        Represents the embedded application Doodle Crew.
+    doodle_crew_dev:
+        Development version of :attr:`doodle_crew`.
+    fishington:
+        Represents the embedded application Fishington.io.
+    gartic_phone:
+        Represents the embedded application Gartic Phone.
+
+        .. versionadded:: 2.5
+    jamspace:
+        Represents the embedded application Jamspace.
+
+        .. versionadded:: 2.5
+    know_what_i_meme:
+        Represents the embedded application Know What I Meme.
+
+        .. versionadded:: 2.4
+    land:
+        Represents the embedded application Land.io.
+
+        .. versionadded:: 2.4
+    letter_league:
+        Represents the embedded application Letter League.
+    letter_league_dev:
+        Development version of :attr:`letter_league`.
+
+        .. versionadded:: 2.4
+    poker_night:
+        Represents the embedded application Poker Night.
+    poker_night_dev:
+        Development version of :attr:`poker_night`.
+
+        .. versionadded:: 2.4
+    poker_night_qa:
+        QA version of :attr:`poker_night`.
+    poker_night_staging:
+        Staging version of :attr:`poker_night`.
+    putt_party:
+        Represents the embedded application Putt Party.
+
+        .. versionadded:: 2.4
+    putt_party_dev:
+        Development version of :attr:`putt_party`.
+
+        .. versionadded:: 2.4
+    putt_party_qa:
+        QA version of :attr:`putt_party`.
+
+        .. versionadded:: 2.4
+    putt_party_staging:
+        Staging version of :attr:`putt_party`.
+
+        .. versionadded:: 2.4
+    putts:
+        Represents the embedded application Putts.
+
+        .. warning::
+
+            This activity has been removed.
+    sketch_heads:
+        Represents the embedded application Sketch Heads.
+
+        .. versionadded:: 2.4
+    sketch_heads_dev:
+        Development version of :attr:`sketch_heads`.
+
+        .. versionadded:: 2.4
+    sketchy_artist:
+        Represents the embedded application Sketchy Artist.
+
+        .. warning::
+
+            This activity has been removed.
+    sketchy_artist_dev:
+        Development version of :attr:`sketchy_artist`.
+    spell_cast:
+        Represents the embedded application Spell Cast.
+    spell_cast_staging:
+        Staging version of :attr:`spell_cast`.
+
+        .. versionadded:: 2.4
+    watch_together:
+        Same as :attr:`EmbeddedActivity.youtube_together` with remote feature which allows guild admins to limit the playlist access.
+    watch_together_dev:
+        Development version of :attr:`watch_together`.
+    word_snacks:
+        Represents the embedded application word snacks.
+    word_snacks_dev:
+        Development version of :attr:`word_snacks`.
+    youtube_together:
+        Represents the embedded application Youtube Together.
+    """
 
     ask_away = 976052223358406656
     awkword = 879863881349087252
@@ -998,20 +2730,46 @@ class EmbeddedActivity(Enum):
 
 
 class ScheduledEventStatus(Enum):
-    """Scheduled event status"""
+    """
+    Represents the status of a scheduled event.
+
+    .. versionadded:: 2.0
+
+    Attributes
+    ----------
+    scheduled:
+        The scheduled event hasn't started or been canceled yet.
+    active:
+        The scheduled event is in progress.
+    completed:
+        The scheduled event is over.
+    canceled:
+        The scheduled event has been canceled before it can start.
+    cancelled:
+        Alias to :attr:`canceled`.
+    """
 
     scheduled = 1
     active = 2
     completed = 3
     canceled = 4
-    cancelled = 4
+    cancelled = canceled
 
     def __int__(self):
         return self.value
 
 
 class ScheduledEventPrivacyLevel(Enum):
-    """Scheduled event privacy level"""
+    """
+    Represents the privacy level of a scheduled event.
+    Scheduled event privacy levels can only have 1 possible value at the moment so
+    this shouldn't really be used.
+
+    Attributes
+    ----------
+    guild_only:
+        Represents a scheduled event that is only available to members inside the guild.
+    """
 
     guild_only = 2
 
@@ -1020,7 +2778,20 @@ class ScheduledEventPrivacyLevel(Enum):
 
 
 class ScheduledEventLocationType(Enum):
-    """Scheduled event location type"""
+    """
+    Represents a scheduled event location type (otherwise known as the entity type on the API).
+
+    .. versionadded:: 2.0
+
+    Attributes
+    ----------
+    stage_instance:
+        Represents a scheduled event that is happening in a :class:`~discord.StageChannel`.
+    voice:
+        Represents a scheduled event that is happening in a :class:`~discord.VoiceChannel`.
+    external:
+        Represents a generic location as a :class:`str`.
+    """
 
     stage_instance = 1
     voice = 2
@@ -1028,31 +2799,124 @@ class ScheduledEventLocationType(Enum):
 
 
 class AutoModTriggerType(Enum):
-    """Automod trigger type"""
+    """
+    Represents an AutoMod trigger type.
+
+    .. versionadded:: 2.0
+
+    Attributes
+    ----------
+    keyword:
+        Represents a keyword rule trigger, which are customizable by a guild.
+
+        Possible attributes for :class:`~discord.AutoModTriggerMetadata`:
+
+        - :attr:`~discord.AutoModTriggerMetadata.keyword_filter`
+        - :attr:`~discord.AutoModTriggerMetadata.regex_patterns`
+        - :attr:`~discord.AutoModTriggerMetadata.allow_list`
+    keyword_preset:
+        Represents a preset keyword rule trigger.
+
+        Possible attributes for :class:`~discord.AutoModTriggerMetadata`:
+
+        - :attr:`~discord.AutoModTriggerMetadata.presets`
+        - :attr:`~discord.AutoModTriggerMetadata.allow_list`
+    spam:
+        Represents the spam rule trigger.
+
+        There are no possible attributes for :class:`~discord.AutoModTriggerMetadata`.
+    mention_spam:
+        Represents a mention spam rule trigger.
+
+        Possible attributes for :class:`~discord.AutoModTriggerMetadata`:
+
+        - :attr:`~discord.AutoModTriggerMetadata.mention_total_limit`
+
+        .. versionadded:: 2.4
+    harmful_link:
+        Represents a harmful link rule trigger.
+
+        .. deprecated:: 2.4
+            Removed by Discord and merged into :attr:`spam`.
+    member_profile:
+        Represents a member profile keyword rule trigger.
+
+        Possible attributes for :class:`~discord.AutoModTriggerMetadata`:
+
+        - :attr:`~discord.AutoModTriggerMetadata.keyword_filter`
+        - :attr:`~discord.AutoModTriggerMetadata.regex_patterns`
+        - :attr:`~discord.AutoModTriggerMetadata.allow_list`
+
+        .. versionadded:: 2.9
+    """
 
     keyword = 1
     harmful_link = 2
     spam = 3
     keyword_preset = 4
     mention_spam = 5
+    member_profile = 6
 
 
 class AutoModEventType(Enum):
-    """Automod event type"""
+    """
+    Represents an AutoMod event type.
+
+    .. versionadded:: 2.0
+
+    Attributes
+    ----------
+    message_send:
+        When a member sends or edits a message in the guild.
+    member_update:
+        When a member edits their profile
+    """
 
     message_send = 1
+    member_update = 2
 
 
 class AutoModActionType(Enum):
-    """Automod action type"""
+    """
+    Represents the type of action AutoMod is performing.
+
+    .. versionadded:: 2.0
+
+    Attributes
+    ----------
+    block_message:
+        Blocks a member's message and prevents it from being posted.
+    send_alert_message:
+        Logs user content to a specified channel.
+    timeout:
+        Timeout user for a specified duration.
+    block_member_interaction:
+        Prevents a member from using text, voice, or other interactions
+
+        .. versionadded:: 2.9
+    """
 
     block_message = 1
     send_alert_message = 2
     timeout = 3
+    block_member_interaction = 4
 
 
 class AutoModKeywordPresetType(Enum):
-    """Automod keyword preset type"""
+    """
+    Represents an AutoMod keyword preset type.
+
+    .. versionadded:: 2.0
+
+    Attributes
+    ----------
+    profanity:
+        Represents the profanity keyword preset rule.
+    sexual_content:
+        Represents the sexual content keyword preset rule.
+    slurs:
+        Represents the slurs keyword preset rule.
+    """
 
     profanity = 1
     sexual_content = 2
@@ -1060,7 +2924,37 @@ class AutoModKeywordPresetType(Enum):
 
 
 class ApplicationRoleConnectionMetadataType(Enum):
-    """Application role connection metadata type"""
+    """
+    Represents an application role connection metadata type.
+
+    Each metadata type offers a comparison operation that allows guilds to
+    configure role requirements based on metadata values stored by the bot.
+    Bots specify a ``metadata value`` for each user and guilds specify the
+    required ``guild's configured value`` within the guild role settings.
+
+    .. versionadded:: 2.4
+
+    Attributes
+    ----------
+    integer_less_than_or_equal:
+        The metadata value (``integer``) is less than or equal to the guild's configured value (``integer``).
+    integer_greater_than_or_equal:
+        The metadata value (``integer``) is greater than or equal to the guild's configured value (``integer``).
+    integer_equal:
+        The metadata value (``integer``) is equal to the guild's configured value (``integer``).
+    integer_not_equal:
+        The metadata value (``integer``) is not equal to the guild's configured value (``integer``).
+    datetime_less_than_or_equal:
+        The metadata value (``datetime``) is less than or equal to the guild's configured value
+        (``integer``; the number of days before the current date).
+    datetime_greater_than_or_equal:
+        The metadata value (``datetime``) is greater than or equal to the guild's configured value
+        (``integer``; the number of days before the current date).
+    boolean_equal:
+        The metadata value (``integer``) is equal to the guild's configured value (``integer``; 1).
+    boolean_not_equal:
+        The metadata value (``integer``) is not equal to the guild's configured value (``integer``; 1).
+    """
 
     integer_less_than_or_equal = 1
     integer_greater_than_or_equal = 2
@@ -1073,28 +2967,83 @@ class ApplicationRoleConnectionMetadataType(Enum):
 
 
 class PromptType(Enum):
-    """Guild Onboarding Prompt Type"""
+    """
+    Represents how each prompt's options are displayed.
+
+    .. versionadded:: 2.5
+
+    Attributes
+    ----------
+    multiple_choice:
+        The options will appear in a grid form, showing the name and description.
+    dropdown:
+        The options will appear in a dropdown (similar to select menus), but without the description displayed.
+        This is **enforced** if there are more than 12 options in the prompt.
+    """
 
     multiple_choice = 0
     dropdown = 1
 
 
 class OnboardingMode(Enum):
-    """Guild Onboarding Mode"""
+    """
+    Represents the current mode of the guild's onboarding flow.
+
+    .. versionadded:: 2.5
+
+    Attributes
+    ----------
+    default:
+        Only default channels are counted towards the Onboarding requirements.
+    advanced:
+        Both default channels and questions will count towards the Onboarding requirements.
+    """
 
     default = 0
     advanced = 1
 
 
 class ReactionType(Enum):
-    """The reaction type"""
+    """Represents a Reaction's type.
+
+    .. versionadded:: 2.5
+
+    Attributes
+    ----------
+    normal:
+        Represents a normal reaction.
+    burst:
+        Represents a super reaction.
+    """
 
     normal = 0
     burst = 1
 
 
 class SKUType(Enum):
-    """The SKU type"""
+    """
+    Represents an SKU's type.
+
+    .. versionadded:: 2.5
+
+    Attributes
+    ----------
+    durable:
+       A one-time purchase that is permanent and is not subject to either renewal
+       or consumption, such as lifetime access to an app's premium features.
+    consumable:
+       A one-time, non-renewable purchase that provides access, such as a temporary
+       power-up or boost in a game.
+    subscription:
+        Represents a recurring subscription.
+    subscription_group:
+        A system-generated group for each subscription SKU created.
+
+        .. note::
+
+            This SKU type is not used at this time.
+            SKUs of type :attr:`subscription` should be used instead.
+    """
 
     durable = 2
     consumable = 3
@@ -1103,7 +3052,30 @@ class SKUType(Enum):
 
 
 class EntitlementType(Enum):
-    """The entitlement type"""
+    """
+    Represents an entitlement's type.
+
+    .. versionadded:: 2.5
+
+    Attributes
+    ----------
+    purchase:
+        Entitlement was purchased by the user.
+    premium_subscription:
+        Entitlement is for a Discord Nitro subscription.
+    developer_gift:
+        Entitlement was gifted by the developer.
+    test_mode_purchase:
+        Entitlement was purchased by a developer in the application's test mode.
+    free_purchase:
+        Entitlement was granted when the SKU was free.
+    user_gift:
+        Entitlement was gifted by another user.
+    premium_purchase:
+        Entitlement was claimed by a user for free as a Nitro subscriber.
+    application_subscription:
+        Entitlement was purchased as an app subscription.
+    """
 
     purchase = 1
     premium_subscription = 2
@@ -1116,21 +3088,55 @@ class EntitlementType(Enum):
 
 
 class EntitlementOwnerType(Enum):
-    """The entitlement owner type"""
+    """
+    Represents an entitlement's ownership type.
+
+    .. versionadded:: 2.5
+
+    Attributes
+    ----------
+    guild:
+        Entitlement is owned by a guild.
+    user:
+        Entitlement is owned by a user.
+    """
 
     guild = 1
     user = 2
 
 
 class IntegrationType(Enum):
-    """The application's integration type."""
+    """
+    The integration type for an application.
+
+    .. versionadded:: 2.6
+
+    Attributes
+    ----------
+    guild_install:
+        The integration is added to a guild.
+    user_install:
+        The integration is added to a user account.
+    """
 
     guild_install = 0
     user_install = 1
 
 
 class InteractionContextType(Enum):
-    """The interaction's context type"""
+    """The context where an interaction occurs.
+
+    .. versionadded:: 2.6
+
+    Attributes
+    ----------
+    guild:
+        The interaction is in a guild.
+    bot_dm:
+        The interaction is in the bot's own DM channel with the user.
+    private_channel:
+        The interaction is in a private DM or group DM channel.
+    """
 
     guild = 0
     bot_dm = 1
@@ -1138,15 +3144,32 @@ class InteractionContextType(Enum):
 
 
 class PollLayoutType(Enum):
-    """The poll's layout type."""
+    """
+    Represents a poll's layout type.
+
+    .. versionadded:: 2.6
+
+    Attributes
+    ----------
+    default:
+        Represents the default layout.
+    """
 
     default = 1
 
 
 class VoiceChannelEffectAnimationType(Enum):
-    """Voice channel effect animation type.
+    """
+    Represents the type of animation for a voice channel effect.
 
     .. versionadded:: 2.7
+
+    Attributes
+    ----------
+    premium:
+        The animation is a premium effect.
+    basic:
+        The animation is a basic effect.
     """
 
     premium = 0
@@ -1154,14 +3177,41 @@ class VoiceChannelEffectAnimationType(Enum):
 
 
 class MessageReferenceType(Enum):
-    """The type of the message reference object"""
+    """
+    The type of reference this message used.
+
+    Attributes
+    ----------
+    default:
+        The default type of reference, used by replies.
+    forward:
+        A reference used to point to a snapshot of a message at a point in time.
+    reply:
+        Alias for :attr:`default`.
+
+        .. versionadded:: 2.9
+    """
 
     default = 0
     forward = 1
+    reply = default
 
 
 class SubscriptionStatus(Enum):
-    """The status of a subscription."""
+    """
+    Represents a subscription's status.
+
+    .. versionadded:: 2.7
+
+    Attributes
+    ----------
+    active:
+        The subscription is active and is scheduled to renew.
+    ending:
+        The subscription is active but will not renew.
+    inactive:
+        The subscription is inactive and the subscription owner is not being charged.
+    """
 
     active = 0
     inactive = 1
@@ -1169,7 +3219,23 @@ class SubscriptionStatus(Enum):
 
 
 class ThreadArchiveDuration(IntEnum):
-    """The time set until a thread is automatically archived."""
+    """
+    Represents the time before a thread is archived.
+    The values of these members are the archival durations in minutes.
+
+    .. versionadded:: 2.7
+
+    Attributes
+    ----------
+    one_hour:
+        Indicates that the thread will be archived after 1 hour of inactivity.
+    one_day:
+        Indicates that the thread will be archived after 1 day of inactivity.
+    three_days:
+        Indicates that the thread will be archived after 3 days of inactivity.
+    one_week:
+        Indicates that the thread will be archived after 1 week of inactivity.
+    """
 
     one_hour = 60
     one_day = 1440
@@ -1178,7 +3244,18 @@ class ThreadArchiveDuration(IntEnum):
 
 
 class SeparatorSpacingSize(Enum):
-    """A separator component's spacing size."""
+    """
+    Represents the padding size around a separator component.
+
+    .. versionadded:: 2.7
+
+    Attributes
+    ----------
+    small:
+        The separator uses small padding.
+    large:
+        The separator uses large padding.
+    """
 
     small = 1
     large = 2
@@ -1188,7 +3265,18 @@ class SeparatorSpacingSize(Enum):
 
 
 class SelectDefaultValueType(Enum):
-    """Represents the default value type of a select menu."""
+    """
+    Represents the default value type of a select menu.
+
+    Attributes
+    ----------
+    channel:
+        The default value is a channel.
+    role:
+        The default value is a role.
+    user:
+        The default value is a user.
+    """
 
     channel = "channel"
     role = "role"
@@ -1198,39 +3286,39 @@ class SelectDefaultValueType(Enum):
 class RoleType(IntEnum):
     """Represents the type of role.
 
-    This is NOT provided by Discord but is rather computed from :attr:`Role.tags`.
+    This is NOT provided by Discord but is rather computed from :attr:`~discord.Role.tags`.
 
     .. versionadded:: 2.8
 
     Attributes
     ----------
-    NORMAL: :class:`int`
+    NORMAL:
         The role is a normal role.
-    APPLICATION: :class:`int`
+    APPLICATION:
         The role is an application (bot) role.
-    BOOSTER: :class:`int`
+    BOOSTER:
         The role is a guild's booster role.
-    GUILD_PRODUCT: :class:`int`
+    GUILD_PRODUCT:
         The role is a guild product role.
 
         .. note::
             This is not possible to determine at times because role tags seem to be missing altogether, notably when
             a guild product role is fetched.
-            In such cases :attr:`Role.type` will be :attr:`RoleType.NORMAL` and :attr:`Role.tags` will be :obj:`None`.
-    PREMIUM_SUBSCRIPTION_BASE: :class:`int`
+            In such cases :attr:`~discord.Role.type` will be :attr:`NORMAL` and :attr:`~discord.Role.tags` will be :obj:`None`.
+    PREMIUM_SUBSCRIPTION_BASE:
         The role is a base subscription role.
 
         .. note::
-            This is not possible to determine currently, will be :attr:`.INTEGRATION` if it's a base subscription.
-    PREMIUM_SUBSCRIPTION_TIER: :class:`int`
+            This is not possible to determine currently, will be :attr:`INTEGRATION` if it's a base subscription.
+    PREMIUM_SUBSCRIPTION_TIER:
         The role is a subscription role.
-    DRAFT_PREMIUM_SUBSCRIPTION_TIER: :class:`int`
+    DRAFT_PREMIUM_SUBSCRIPTION_TIER:
         The role is a draft subscription role.
-    INTEGRATION: :class:`int`
+    INTEGRATION:
         The role is an integration role, such as Twitch or YouTube, or a base subscription role.
-    CONNECTION: :class:`int`
+    CONNECTION:
         The role is a guild connections role.
-    UNKNOWN: :class:`int`
+    UNKNOWN:
         The role type is unknown.
     """
 
@@ -1247,7 +3335,20 @@ class RoleType(IntEnum):
 
 
 class ApplicationEventWebhookStatus(Enum):
-    """Represents the application event webhook status."""
+    """
+    Represents the application event webhook status.
+
+    .. versionadded:: 2.8
+
+    Attributes
+    ----------
+    disabled:
+        The application webhook is disabled.
+    enabled:
+        The application webhook is enabled.
+    disabled_by_discord:
+        The application webhook is disabled by Discord.
+    """
 
     disabled = 1
     enabled = 2
@@ -1255,6 +3356,21 @@ class ApplicationEventWebhookStatus(Enum):
 
 
 class InviteTargetUsersJobStatusCode(Enum):
+    """
+    The status of the asynchronous processing of a users CSV file for updating target users.
+
+    Attributes
+    ----------
+    unspecified:
+        The default value.
+    processing:
+        The job is still being processed.
+    completed:
+        The job has been completes successfully.
+    failed:
+        The job has failed.
+    """
+
     unspecified = 0
     processing = 1
     completed = 2
@@ -1262,6 +3378,25 @@ class InviteTargetUsersJobStatusCode(Enum):
 
 
 class SharedClientThemeBaseType(Enum):
+    """
+    The base theme mode of a :class:`~discord.SharedClientTheme`.
+
+    .. versionadded:: 2.9
+
+    Attributes
+    ----------
+    unset:
+        No explicit base theme. Treated as :attr:`dark` by Discord.
+    dark:
+        The dark base theme.
+    light:
+        The light base theme.
+    darker:
+        The darker base theme.
+    midnight:
+        The midnight base theme.
+    """
+
     unset = 0
     dark = 1
     light = 2
@@ -1270,17 +3405,22 @@ class SharedClientThemeBaseType(Enum):
 
 
 class FileType(Enum):
-    """Represents the allowed file types in an attachment option or component. The types are subject to change based on what is supported on Discord clients.
+    """
+    Represents the allowed file types in an attachment option or component.
+
+    .. note::
+
+        The file extensions that are accepted under each type category may be changed by Discord without warning.
 
     .. versionadded:: 2.9
 
     Attributes
     ----------
-    image: :class:`str`
+    image:
         Allow image files. This includes ``.png``, ``.gif``, ``.jpg``, ``.jpeg``, ``.jfif``, ``.webp``, and ``.avif``.
-    video: :class:`str`
+    video:
         Allow video files. This includes ``.mp4``, ``.mov``, ``.qt``, and ``.webm``.
-    audio: :class:`str`
+    audio:
         Allow audio files. This includes ``.mp3``, ``.m4a``, ``.wav``, ``.ogg``, ``.opus``, and ``.flac``.
     """
 

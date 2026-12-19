@@ -70,7 +70,7 @@ from .permissions import PermissionOverwrite, Permissions
 from .soundboard import PartialSoundboardSound, SoundboardSound
 from .stage_instance import StageInstance
 from .threads import Thread
-from .utils import MISSING
+from .utils import MISSING, warn_deprecated
 
 __all__ = (
     "TextChannel",
@@ -2422,8 +2422,12 @@ class VoiceChannel(discord.abc.Messageable, VocalGuildChannel):
 
         Parameters
         ----------
-        activity: :class:`discord.EmbeddedActivity` | :class:`int`
+        activity: :class:`EmbeddedActivity` | :class:`int`
             The activity to create an invite for which can be an application id as well.
+
+            .. deprecated:: 2.9
+
+                Passing an :class:`EmbeddedActivity`.
         max_age: :class:`int`
             How long the invite should last in seconds. If it's 0 then the invite
             doesn't expire. Defaults to ``0``.
@@ -2454,6 +2458,7 @@ class VoiceChannel(discord.abc.Messageable, VocalGuildChannel):
         """
 
         if isinstance(activity, EmbeddedActivity):
+            warn_deprecated("Passing EmbeddedActivity", since="2.9", removed="3.0")
             activity = activity.value
 
         elif not isinstance(activity, int):

@@ -59,6 +59,9 @@ extensions = [
     "sphinx_copybutton",
     "sphinxext.opengraph",
     "sphinx_autodoc_typehints",
+    "remove_license_module_doc",
+    "rewrite_display_names",
+    "alias_enums",
 ]
 
 always_document_param_types = True
