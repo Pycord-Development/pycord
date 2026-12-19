@@ -2,6 +2,9 @@ from docutils import nodes
 from sphinx import addnodes
 from sphinx.application import Sphinx
 
+# rewrites the class display names to show as just `discord.{class}`
+# useful when using automodule, as the classes are available under the discord namespace,
+# but will be documented as being under (example) discord.enums
 to_rewrite = ("discord.enums.",)
 
 
