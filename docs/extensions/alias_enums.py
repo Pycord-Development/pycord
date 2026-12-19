@@ -2,10 +2,11 @@ from sphinx.application import Sphinx
 from sphinx.domains.python import PythonDomain
 
 # A majority of the library references enums by just class name.
-# Since they have been moved to technically be under `discord.enums.` 
+# Since they have been moved to technically be under `discord.enums.`
 # in the documentation (due to the use of automodule), to avoid
 # touching every file to update enum types,
 # we just point failed lookups to `discord.enums.`
+
 
 def _alias_targets(target: str) -> list[str]:
     if target == "discord.enums" or target.startswith("discord.enums."):
