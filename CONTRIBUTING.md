@@ -72,8 +72,8 @@ manage to have scope creep and it's probably good to go. It would be incredibly 
 is consistent to that found in the project. This project follows PEP-8 guidelines (mostly) with a
 column limit of 120.
 
-In addition, it is required that you use our pull request template. 
-Removing the template will result in your pull request being closed and locked.
+In addition, it is required that you use our pull request template. Removing the template will
+result in your pull request being closed and locked.
 
 ## Use of "type: ignore" comments
 
@@ -94,16 +94,16 @@ By submitting a pull request, you agree to and accept the following:
 
 As we squash all pull requests, there is no hard requirement to follow a commit convention.
 
-We do, however, require all pull request titles to follow the 
-[conventional commits](https://www.conventionalcommits.org/en/v1.0.0/) style. 
-Optionally, the [gitmoji](https://gitmoji.dev) style guide would make your pull look more 
-lively and different to others.
+We do, however, require all pull request titles to follow the
+[conventional commits](https://www.conventionalcommits.org/en/v1.0.0/) style. Optionally, the
+[gitmoji](https://gitmoji.dev) style guide would make your pull look more lively and different to
+others.
 
 ## AI Usage Policy
 
-Every contribution or communication must have a responsible human who is accountable for that 
-contribution and reviews it for submission, and must transparently disclose any non-trivial use
-of automations, including but not limited to LLM‐based AI tools.
+Every contribution or communication must have a responsible human who is accountable for that
+contribution and reviews it for submission, and must transparently disclose any non-trivial use of
+automations, including but not limited to LLM‐based AI tools.
 
 The use of LLMs or AI tools by new contributors is highly discouraged, and will likely result in the
 direct closure of your issue or pull request.
@@ -112,7 +112,8 @@ More details are visible below.
 
 ### Disclosure
 
-The use of LLMs or other AI tools must be disclosed at all times. Disclosure is required for **any** interaction or contribution including, but not limited to, the following:
+The use of LLMs or other AI tools must be disclosed at all times. Disclosure is required for **any**
+interaction or contribution including, but not limited to, the following:
 
 - Modifying code
 - Modifying documentation
@@ -125,15 +126,14 @@ of disclosure should be in the body of issues and pull requests.
 
 ### Accountability
 
-If you submit a contribution, you are responsible for it, regardless on the use of any automated 
-tooling. Before submission, it is required that you understand what your contribution does, and
-that it is correct. You are also responsible for ensuring
+If you submit a contribution, you are responsible for it, regardless on the use of any automated
+tooling. Before submission, it is required that you understand what your contribution does, and that
+it is correct. You are also responsible for ensuring
 
-When using output from automated tools in contributions, you **must** establish confidence in 
-that output. This should be done through manual review of the output, or additional automation
-(such as unit tests). "Vibe coding" without review is not permitted. When using automation to 
-verify output, the verification tooling used is also subject to our AI Usage policy, including
-disclosure.
+When using output from automated tools in contributions, you **must** establish confidence in that
+output. This should be done through manual review of the output, or additional automation (such as
+unit tests). "Vibe coding" without review is not permitted. When using automation to verify output,
+the verification tooling used is also subject to our AI Usage policy, including disclosure.
 
 Furthermore, as outlined earlier in §"Licensing," by submitting a pull request, you agree that you
 hold the copyright on your contribution, and that you understand how your submitted code works and
@@ -141,8 +141,8 @@ are able to explain its purpose, behavior, and impact when requested.
 
 ### Use of LLM Output in Prose
 
-Prose in comments, issues, pull request descriptions, reviews, and commit message bodies must
-not contain LLM output. Manually selected quotes of relevant code, discussion, or documentation are 
+Prose in comments, issues, pull request descriptions, reviews, and commit message bodies must not
+contain LLM output. Manually selected quotes of relevant code, discussion, or documentation are
 exempt from this.
 
 If you are not a native English speaker, using LLMs or other AI tools for translation is
@@ -150,54 +150,51 @@ discouraged. It can distort your intended meaning and make a human-written contr
 AI-generated. Please use a non-LLM-based translation tool such as [DeepL](https://deepl.com)
 instead.
 
-AI agents are explicitly prohibited from automatically making comments, opening 
-pull requests, issues, or otherwise communicating in our repository with no exceptions.
+AI agents are explicitly prohibited from automatically making comments, opening pull requests,
+issues, or otherwise communicating in our repository with no exceptions.
 
 ### Exemptions
 
 The following are fully or partially exempt from our AI policy:
 
-* Use of standard deterministic editor/IDE/formatter/text transformation tooling to produce 
-  changes that the author manually reviews and understands is exempt, 
-  including inline "auto‐completion" (even if LLM‐based) of short, rote snippets of 
-  text that do not contribute anything beyond boilerplate the author would have written anyway.
+- Use of standard deterministic editor/IDE/formatter/text transformation tooling to produce changes
+  that the author manually reviews and understands is exempt, including inline "auto‐completion"
+  (even if LLM‐based) of short, rote snippets of text that do not contribute anything beyond
+  boilerplate the author would have written anyway.
 
-* Use of standard community automation is exempt, such as `renovate`, or other 
-  maintainer‐approved bots that run update scripts.
+- Use of standard community automation is exempt, such as `renovate`, or other maintainer‐approved
+  bots that run update scripts.
 
-* Use of AI tools for research, testing, debugging, or private review (for feedback on code 
-  or prose writing) is out of scope, if no substantial amount of their output is included in 
-  the resulting contribution.
-  However, if these tools had a significant technical influence on your contribution, you are 
-  still responsible for it per the Accountability section, and are expected to disclose this 
+- Use of AI tools for research, testing, debugging, or private review (for feedback on code or prose
+  writing) is out of scope, if no substantial amount of their output is included in the resulting
+  contribution. However, if these tools had a significant technical influence on your contribution,
+  you are still responsible for it per the Accountability section, and are expected to disclose this
   where relevant.
 
-* Use of machine translation is exempt from the requirement to understand the translated output,
-  and from the ban in the ["Use of LLM output in prose" section above](#use-of-llm-output-in-prose).
-  However, the requirements of appropriate confidence in the original text, responsibility, 
-  and disclosure still apply, and you are encouraged to additionally include the original 
-  untranslated contribution.
+- Use of machine translation is exempt from the requirement to understand the translated output, and
+  from the ban in the ["Use of LLM output in prose" section above](#use-of-llm-output-in-prose).
+  However, the requirements of appropriate confidence in the original text, responsibility, and
+  disclosure still apply, and you are encouraged to additionally include the original untranslated
+  contribution.
 
-* Use of automation in a contribution clearly marked as not being ready for merge 
-  (e.g. a draft pull request) is exempt from the requirement for full self‐review, as long as 
-  some amount of review has been done and it is expected that the requirements will be met by 
-  the time it is marked as ready.
+- Use of automation in a contribution clearly marked as not being ready for merge (e.g. a draft pull
+  request) is exempt from the requirement for full self‐review, as long as some amount of review has
+  been done and it is expected that the requirements will be met by the time it is marked as ready.
   This does not waive any other requirement.
 
-* Use of automated tools to develop upstream dependencies is not in scope.
+- Use of automated tools to develop upstream dependencies is not in scope.
 
-* Any form of automation (including LLMs) may be used to generate the subject (first line) 
-  or trailers (e.g. `Changelog: ...`, `Assisted-by: ...`) of a commit message.
-  Disclosure of this is not required.
-
+- Any form of automation (including LLMs) may be used to generate the subject (first line) or
+  trailers (e.g. `Changelog: ...`, `Assisted-by: ...`) of a commit message. Disclosure of this is
+  not required.
 
 ### Enforcement
 
-If you believe that someone is using automation without appropriate disclosure and review, 
-you can politely ask them if that’s the case and point them to this policy as appropriate. 
-Please assume good faith and remain civil; it’s not always possible to determine, 
-and it is more likely that someone overlooked this policy than deliberately violated it.
+If you believe that someone is using automation without appropriate disclosure and review, you can
+politely ask them if that’s the case and point them to this policy as appropriate. Please assume
+good faith and remain civil; it’s not always possible to determine, and it is more likely that
+someone overlooked this policy than deliberately violated it.
 
-If a contribution is clearly in violation of the policy, it can be closed or hidden, 
-preferably after informing the contributor of the policy. Repeated violations are grounds 
-for further moderation action, such as a temporary or permanent ban from our organization.
+If a contribution is clearly in violation of the policy, it can be closed or hidden, preferably
+after informing the contributor of the policy. Repeated violations are grounds for further
+moderation action, such as a temporary or permanent ban from our organization.
