@@ -31,12 +31,20 @@ import threading
 import time
 from collections.abc import Callable, Coroutine
 from operator import itemgetter
-from typing import TYPE_CHECKING, Any, Generic, Literal, Protocol, cast, overload
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Generic,
+    Literal,
+    Protocol,
+    TypeVarTuple,
+    cast,
+    overload,
+)
 
 import davey
 import nacl.secret
 from nacl.exceptions import CryptoError
-from typing_extensions import TypeVarTuple, Unpack
 
 from discord.utils import log_future_exception
 
@@ -63,11 +71,11 @@ if TYPE_CHECKING:
 Ts = TypeVarTuple("Ts")
 
 
-class AfterCallback(Protocol, Generic[Unpack[Ts]]):
+class AfterCallback(Protocol, Generic[*Ts]):
     def __call__(
         self,
         sink: Sink,
-        *args: Unpack[Ts],
+        *args: *Ts,
     ) -> Coroutine[Any, Any, Any] | Any: ...
 
 
@@ -80,7 +88,7 @@ def is_rtcp(data: bytes) -> bool:
     return 200 <= data[1] <= 204
 
 
-class AudioReader(Generic[Unpack[Ts]]):
+class AudioReader(Generic[*Ts]):
     @overload
     def __init__(
         self: AudioReader[()],
@@ -109,8 +117,8 @@ class AudioReader(Generic[Unpack[Ts]]):
         sink: Sink,
         client: VoiceClient,
         *,
-        after: AfterCallback[Unpack[Ts]],
-        args: tuple[Unpack[Ts]],
+        after: AfterCallback[*Ts],
+        args: tuple[*Ts],
         start: bool = False,
     ) -> None: ...
 
@@ -119,8 +127,8 @@ class AudioReader(Generic[Unpack[Ts]]):
         sink: Sink,
         client: VoiceClient,
         *,
-        after: AfterCallback[Unpack[Ts]] | None = None,
-        args: tuple[Unpack[Ts]] | None = None,
+        after: AfterCallback[*Ts] | None = None,
+        args: tuple[*Ts] | None = None,
         start: bool = False,
     ) -> None:
         if after is not None and not callable(
@@ -132,11 +140,11 @@ class AudioReader(Generic[Unpack[Ts]]):
 
         self.sink: Sink = sink
         self.client: VoiceClient = client
-        self._after: tuple[AfterCallback[Unpack[Ts]], tuple[Unpack[Ts]]] | None = None
+        self._after: tuple[AfterCallback[*Ts], tuple[*Ts]] | None = None
         if after is not None:
             self._after = (
                 after,
-                args if args is not None else cast("tuple[Unpack[Ts]]", ()),
+                args if args is not None else cast("tuple[*Ts]", ()),
             )
 
         self.sink.init(client)
@@ -148,7 +156,7 @@ class AudioReader(Generic[Unpack[Ts]]):
         self.decryptor: PacketDecryptor = PacketDecryptor(
             client.mode, bytes(client.secret_key), client
         )
-        self.speaking_timer: SpeakingTimer[Unpack[Ts]] = SpeakingTimer(self)
+        self.speaking_timer: SpeakingTimer[*Ts] = SpeakingTimer(self)
         self.keep_alive: UDPKeepAlive = UDPKeepAlive(client)
 
         if start:
@@ -429,14 +437,14 @@ class PacketDecryptor:
         return header + result
 
 
-class SpeakingTimer(threading.Thread, Generic[Unpack[Ts]]):
-    def __init__(self, reader: AudioReader[Unpack[Ts]]) -> None:
+class SpeakingTimer(threading.Thread, Generic[*Ts]):
+    def __init__(self, reader: AudioReader[*Ts]) -> None:
         super().__init__(
             daemon=True,
             name=f"voice-receiver-speaking-timer:{id(self):#x}",
         )
 
-        self.reader: AudioReader[Unpack[Ts]] = reader
+        self.reader: AudioReader[*Ts] = reader
         self.client: VoiceClient = reader.client
         self.speaking_timeout_delay: float = 0.2
         self.last_speaking_state: dict[int, bool] = {}
