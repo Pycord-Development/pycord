@@ -31,7 +31,6 @@ from appinfo import InviteApplication
 
 from .guild import (
     GuildFeature,
-    GuildPreview,
     GuildTrait,
     GuildVisibilityLevel,
     InviteGuild,
@@ -41,11 +40,10 @@ from .snowflake import Snowflake
 
 if TYPE_CHECKING:
     from .activity import GameActivity
-    from .appinfo import PartialApplicationInfo
     from .channel import PartialChannel
     from .role import PartialRole
     from .scheduled_events import ScheduledEvent
-    from .user import PartialUser, User
+    from .user import User
 
 InviteTargetType = Literal[
     1,  # STREAM
