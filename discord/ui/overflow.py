@@ -287,9 +287,10 @@ class OverflowMenu(ViewItem[V_co]):
     callback: None = None
 
 
-# this is not an actual component (it has no type), but stores actual components with callbacks
-# so we can't just use the discord model
-# but it is made to closely mimic an item
+# This is not an actual component (it has no type), 
+# but it stores actual components with callbacks.
+# Thus, we can't just use the Item subclass, 
+# but it is made to closely mimic an Item.
 class OverflowMenuGroup:
     """Represents a UI Overflow Menu group.
 
@@ -365,7 +366,7 @@ class OverflowMenuGroup:
         Parameters
         ----------
         item: :class:`~discord.ui.MenuActionItem`
-            The gallery item to add to the gallery.
+            The menu action item to add to the overflow group.
 
         Raises
         ------
@@ -558,7 +559,7 @@ class MenuActionItem(ViewItem[V_co]):
     Parameters
     ----------
     style: :class:`MenuActionItemStyle`
-        The style of the item.
+        The style of the item. Defaults to :attr:`MenuActionItemStyle.default`.
     custom_id: :class:`str` | :obj:`None`
         The ID of the item that gets received during an interaction.
         If this item is for a URL, it does not have a custom ID.
@@ -566,7 +567,7 @@ class MenuActionItem(ViewItem[V_co]):
         The URL this item sends you to.
     label: :class:`str` | :obj:`None`
         The label of the item, if any.
-    emoji: :class:`.PartialEmoji` | :class:`GuildEmoji` | :class:`AppEmoji` | :class:`str` | :obj:`None`
+    emoji: :class:`PartialEmoji` | :class:`GuildEmoji` | :class:`AppEmoji` | :class:`str` | :obj:`None`
         The emoji of the item, if available.
     id: :class:`int` | :obj:`None`
         The item's ID.

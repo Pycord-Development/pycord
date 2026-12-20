@@ -224,7 +224,7 @@ class MenuActionItemComponent(BaseComponent):
     type: Literal[26]
     custom_id: NotRequired[str]
     label: str
-    style: MenuActionItemStyle
+    style: NotRequired[MenuActionItemStyle]
     description: NotRequired[str]
     url: NotRequired[str]
     emoji: NotRequired[PartialEmoji]

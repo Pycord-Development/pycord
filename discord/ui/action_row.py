@@ -155,11 +155,10 @@ class ActionRow(ViewItem[V]):
 
         if not isinstance(item, (Select, Button, OverflowMenu)):
             raise TypeError(
-                f"expected Select, Button, or OverflowMenu, not {type(item)!r}"
+                f"expected Select, Button, or OverflowMenu, not {item.__class__!r}"
             )
-        item = cast("ViewItem[V]", item)
         if item.row:
-            raise ValueError(f"{type(item)!r}.row is not supported in ActionRow")
+            raise ValueError(f"{item.__class__!r}.row is not supported in ActionRow")
         if self.width + item.width > 5:
             raise ValueError("Not enough space left on this ActionRow")
 

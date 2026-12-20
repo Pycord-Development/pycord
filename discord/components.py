@@ -2020,7 +2020,7 @@ class MenuActionItem(Component):
         The custom ID of the menu action item that gets received during an interaction.
     label: :class:`str`
         The label for the menu action item.
-    style: :class:`MenuActionItemStyle`
+    style: :class:`MenuActionItemStyle` | :obj:`None`
         The style of this menu action item.
     description: :class:`str` | :obj:`None`
         The description for the menu action item.
@@ -2053,7 +2053,7 @@ class MenuActionItem(Component):
         self.id: int | None = data.get("id")
         self.custom_id: str | None = data.get("custom_id")
         self.label: str = data["label"]
-        self.style: MenuActionItemStyle = try_enum(MenuActionItemStyle, data["style"])
+        self.style: MenuActionItemStyle | None = try_enum(MenuActionItemStyle, style) if (style := data.get("style")) else None
         self.description: str | None = data.get("description")
         self.url: str | None = data.get("url")
         self.emoji: PartialEmoji | None = (
@@ -2068,9 +2068,11 @@ class MenuActionItem(Component):
         payload: MenuActionItemComponentPayload = {
             "type": self.type.value,
             "label": self.label,
-            "style": self.style.value,
             "disabled": self.disabled,
         }
+        if self.style is not None:
+            payload["style"] = self.style.value
+
         if self.custom_id is not None:
             payload["custom_id"] = self.custom_id
 
