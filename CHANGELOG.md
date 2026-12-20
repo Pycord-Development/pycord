@@ -51,6 +51,8 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
 - Added `animated` parameter to `Asset.with_format` and `Asset.replace`.
   ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
+- Added support for `Thumbnail.size`.
+  ([#3504](https://github.com/Pycord-Development/pycord/pull/3504))
 
 ### Changed
 
