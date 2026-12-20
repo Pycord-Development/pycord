@@ -43,10 +43,16 @@ These changes are available on the `master` branch, but have not yet been releas
 - Added support for Discord DAVE (Audio & Video E2EE) for voice-receive related features and
   refactored the voice-reception system.
   ([#3159](https://github.com/Pycord-Development/pycord/pull/3159))
+- Added `ScheduledEventEntityMetadata` class, added missing attributes and API-aligned parameters to
+  `ScheduledEvent`, `Guild.create_scheduled_event`, and `ScheduledEvent.edit`, and added `use_cache`
+  to `ScheduledEvent.subscribers()`.
+  ([#3025](https://github.com/Pycord-Development/pycord/pull/3025))
 - Added AVIF support to `Asset` formats.
   ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
 - Added `animated` parameter to `Asset.with_format` and `Asset.replace`.
   ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
+- Added support for `Thumbnail.size`.
+  ([#3504](https://github.com/Pycord-Development/pycord/pull/3504))
 
 ### Changed
 
@@ -99,6 +105,8 @@ These changes are available on the `master` branch, but have not yet been releas
 - Fix `ctx.command.qualified_name` returning only the parent `SlashCommandGroup` name instead of the
   full subcommand path when accessed inside `cog_check`.
   ([#3363](https://github.com/Pycord-Development/pycord/pull/3363))
+- Fixed `ScheduledEvent` subscriber count not being kept in sync correctly.
+  ([#3025](https://github.com/Pycord-Development/pycord/pull/3025))
 - Fixed animated assets converted to WebP or AVIF always being served as static images.
   ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
 
@@ -108,6 +116,9 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3313](https://github.com/Pycord-Development/pycord/pull/3313))
 - Deprecated the `VoiceRegion` enum in favor of `Guild.fetch_voice_regions()`.
   ([#3347](https://github.com/Pycord-Development/pycord/pull/3347))
+- Deprecated `ScheduledEventLocation`, and several `ScheduledEvent` attributes and related methods'
+  parameters in favor of their API-aligned names.
+  ([#3025](https://github.com/Pycord-Development/pycord/pull/3025))
 
 ### Removed
 
