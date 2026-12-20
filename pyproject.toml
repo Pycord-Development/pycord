@@ -35,6 +35,7 @@ dynamic = ["version"]
 dependencies = [
     "aiohttp>=3.13.2,<4.0",
     "typing_extensions>=4.14.0,<5",
+    "yarl>=1.18.0,<2"
 ]
 
 [tool.uv]
@@ -43,7 +44,7 @@ exclude-newer = "4 days"
 
 [project.optional-dependencies]
 speed = [
-    "msgspec~=0.22.0",
+    "msgspec~=0.23.0",
     "aiohttp[speedups]",
 ]
 voice = [
@@ -61,7 +62,7 @@ Funding = "https://patreon.com/pycord"
 
 [dependency-groups]
 dev = [
-    "pylint~=4.1.3",
+    "pylint~=4.2.0",
     "coverage~=7.10",
     "pre-commit==4.7.0",
     "codespell==2.4.3",
@@ -93,7 +94,7 @@ docs = [
     "sphinxext-opengraph==0.13.0",
     "sphinx-copybutton==0.5.2",
     "furo==2025.12.19",
-    "sphinx-autodoc-typehints==3.17.8",
+    "sphinx-autodoc-typehints==3.17.9",
     "sphinx-intl==2.4.0",
     "typing_extensions==4.16.0",
     # used by scripts/docs_json_exporter.py to parse the built HTML

@@ -195,7 +195,7 @@ class EmbedMedia:  # Thumbnail, Image, Video
         return self
 
     def __repr__(self) -> str:
-        return f"<EmbedMedia url={self.url!r} proxy_url={self.proxy_url!r}> height={self.height!r} width={self.width!r}>"
+        return f"<EmbedMedia url={self.url!r} proxy_url={self.proxy_url!r} height={self.height!r} width={self.width!r}>"
 
 
 class EmbedProvider:
