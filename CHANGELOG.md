@@ -66,6 +66,8 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3347](https://github.com/Pycord-Development/pycord/pull/3347))
 - The build backend used is now `hatchling` instead of `setuptools`.
   ([#3364](https://github.com/Pycord-Development/pycord/pull/3364))
+- `Attachment.expires_at` and `Attachment.issued_at` now return timezone-aware datetime objects
+  instead of naive ones. ([#3400](https://github.com/Pycord-Development/pycord/pull/3400))
 
 ### Fixed
 

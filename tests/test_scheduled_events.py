@@ -86,12 +86,8 @@ def test_parse_external_event() -> None:
     assert event.channel_id is None
     assert event.entity_metadata is not None
     assert event.entity_metadata.location == "Paris"
-    assert event.start_time == datetime.datetime(
-        2026, 12, 8, 10, tzinfo=datetime.timezone.utc
-    )
-    assert event.end_time == datetime.datetime(
-        2026, 12, 8, 12, tzinfo=datetime.timezone.utc
-    )
+    assert event.start_time == datetime.datetime(2026, 12, 8, 10, tzinfo=datetime.UTC)
+    assert event.end_time == datetime.datetime(2026, 12, 8, 12, tzinfo=datetime.UTC)
 
 
 def test_parse_voice_event() -> None:

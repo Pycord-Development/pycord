@@ -26,9 +26,9 @@ DEALINGS IN THE SOFTWARE.
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
-from typing import ClassVar, Generic, TypeVar, cast, overload
+from typing import ClassVar, Generic, Self, TypeVar, cast, overload
 
-from typing_extensions import Self, override
+from typing_extensions import override
 
 from .enums import UserFlags
 
