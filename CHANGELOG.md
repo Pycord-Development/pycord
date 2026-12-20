@@ -12,6 +12,8 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Added
 
+- Added support for **Python 3.15**.
+  ([#3400](https://github.com/Pycord-Development/pycord/pull/3400))
 - Added support for editing a guild's safety alerts channel.
   ([#3534](https://github.com/Pycord-Development/pycord/pull/3534))
 - Added the ability to fetch and cache voice channel status and start time on demand, and at
@@ -25,6 +27,8 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3328](https://github.com/Pycord-Development/pycord/pull/3328))
 - Added `SlashCommandGroup.add_command`.
   ([#3346](https://github.com/Pycord-Development/pycord/pull/3346))
+- Added `typing` context manager for Bridge `Context`s.
+  ([#3251](https://github.com/Pycord-Development/pycord/pull/3251))
 - Added `AuditLogAction.channel_position_update` and `AuditLogAction.role_position_update`.
   ([#3415](https://github.com/Pycord-Development/pycord/pull/3415))
 - Added `Guild.fetch_voice_regions()` method to retrieve the currently available voice regions for
@@ -53,6 +57,8 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
 - Added `animated` parameter to `Asset.with_format` and `Asset.replace`.
   ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
+- Added support for `Thumbnail.size`.
+  ([#3504](https://github.com/Pycord-Development/pycord/pull/3504))
 
 ### Changed
 
@@ -64,6 +70,8 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3347](https://github.com/Pycord-Development/pycord/pull/3347))
 - The build backend used is now `hatchling` instead of `setuptools`.
   ([#3364](https://github.com/Pycord-Development/pycord/pull/3364))
+- `Attachment.expires_at` and `Attachment.issued_at` now return timezone-aware datetime objects
+  instead of naive ones. ([#3400](https://github.com/Pycord-Development/pycord/pull/3400))
 
 ### Fixed
 
@@ -122,6 +130,8 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Removed
 
+- ⚠️ **Removed support for Python 3.10.**
+  ([#3400](https://github.com/Pycord-Development/pycord/pull/3400))
 - Removed support for `pip install py-cord[docs]` and the `docs` extra.
   ([#3364](https://github.com/Pycord-Development/pycord/pull/3364))
 
