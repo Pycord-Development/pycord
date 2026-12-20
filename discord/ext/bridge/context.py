@@ -30,7 +30,6 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Any, Self, overload
 
 from discord.commands import ApplicationContext
-from discord.context_managers import Typing
 from discord.interactions import Interaction, InteractionMessage
 from discord.message import Message
 from discord.webhook import WebhookMessage
@@ -39,6 +38,7 @@ from ..commands import Context
 
 if TYPE_CHECKING:
     from types import TracebackType
+    from discord.context_managers import Typing
 
     from .core import BridgeExtCommand, BridgeSlashCommand
 
