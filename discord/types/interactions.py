@@ -25,7 +25,7 @@ DEALINGS IN THE SOFTWARE.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Literal, TypedDict
+from typing import TYPE_CHECKING, Literal, NotRequired, TypedDict
 
 from .snowflake import Snowflake
 
@@ -41,8 +41,6 @@ if TYPE_CHECKING:
     from .poll import CreatePoll
     from .role import Role
     from .user import User
-
-from typing import NotRequired, TypedDict
 
 ApplicationCommandType = Literal[
     1,  # CHAT_INPUT

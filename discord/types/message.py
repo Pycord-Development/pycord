@@ -48,8 +48,6 @@ if TYPE_CHECKING:
 if TYPE_CHECKING:
     from .interactions import InteractionMetadata, MessageInteraction
 
-from typing import NotRequired, TypedDict
-
 
 class ChannelMention(TypedDict):
     id: Snowflake
