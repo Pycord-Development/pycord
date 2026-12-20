@@ -2377,6 +2377,7 @@ source = { editable = "." }
 dependencies = [
     { name = "aiohttp" },
     { name = "typing-extensions" },
+    { name = "yarl" },
 ]
 
 [package.optional-dependencies]
@@ -2449,6 +2450,7 @@ requires-dist = [
     { name = "msgspec", marker = "extra == 'speed'", specifier = "~=0.23.0" },
     { name = "pynacl", marker = "extra == 'voice'", specifier = ">=1.6.2,<1.7" },
     { name = "typing-extensions", specifier = ">=4.14.0,<5" },
+    { name = "yarl", specifier = ">=1.18.0,<2" },
 ]
 provides-extras = ["speed", "voice"]
 
