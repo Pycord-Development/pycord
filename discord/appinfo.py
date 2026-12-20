@@ -598,15 +598,11 @@ class IntegrationTypesConfig:
     def __init__(
         self,
         *,
-        guild: AppInstallParams | None,
-        user: AppInstallParams | None,
-        guild_installation_enabled: bool,
-        user_installation_enabled: bool,
+        guild: AppInstallParams | None = utils.MISSING,
+        user: AppInstallParams | None = utils.MISSING,
     ) -> None:
         self.guild: AppInstallParams | None = guild
         self.user: AppInstallParams | None = user
-        self._guild_installation_enabled: bool = guild_installation_enabled
-        self._user_installation_enabled: bool = user_installation_enabled
 
     @staticmethod
     def _decode_ctx(
@@ -634,19 +630,13 @@ class IntegrationTypesConfig:
             return None
         guild_ctx = None
         user_ctx = None
-        _guild_installation_enabled = False
-        _user_installation_enabled = False
         if "0" in data:
             guild_ctx = cls._decode_ctx(data["0"])
-            _guild_installation_enabled = True
         if "1" in data:
             user_ctx = cls._decode_ctx(data["1"])
-            _user_installation_enabled = True
         return cls(
-            guild=guild_ctx,
-            user=user_ctx,
-            guild_installation_enabled=_guild_installation_enabled,
-            user_installation_enabled=_user_installation_enabled,
+            guild=guild_ctx or utils.MISSING,
+            user=user_ctx or utils.MISSING,
         )
 
     @staticmethod
@@ -674,8 +664,8 @@ class IntegrationTypesConfig:
         payload: dict[
             ApplicationIntegrationType, ApplicationIntegrationTypeConfiguration | None
         ] = {}
-        if self._guild_installation_enabled:
+        if self.guild is not utils.MISSING:
             payload["0"] = self._encode_install_params(self.guild)
-        if self._user_installation_enabled:
+        if self.user is not utils.MISSING:
             payload["1"] = self._encode_install_params(self.user)
         return payload
