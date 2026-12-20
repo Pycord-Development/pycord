@@ -23,7 +23,7 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3209](https://github.com/Pycord-Development/pycord/pull/3209))
 - Added `Member.vr_status` property.
   ([#3328](https://github.com/Pycord-Development/pycord/pull/3328))
-- Added `SlashCommandGroup.add_command`.
+- Added `SlashCommandGroup.add_command()`.
   ([#3346](https://github.com/Pycord-Development/pycord/pull/3346))
 - Added `typing` context manager for Bridge `Context`s.
   ([#3251](https://github.com/Pycord-Development/pycord/pull/3251))
@@ -38,7 +38,7 @@ These changes are available on the `master` branch, but have not yet been releas
 - Added `ChannelFlags.channel_obfuscated` and `GuildChannel.obfuscated`.
   ([#3134](https://github.com/Pycord-Development/pycord/pull/3134))
   ([#3352](https://github.com/Pycord-Development/pycord/pull/3352))
-- Added `Embed.components` and `DesignerView.from_embed`.
+- Added `Embed.components` and `DesignerView.from_embed()`.
   ([#3443](https://github.com/Pycord-Development/pycord/pull/3443))
 - Added support for spoiler channels.
   ([#3252](https://github.com/Pycord-Development/pycord/pull/3252))
@@ -48,19 +48,19 @@ These changes are available on the `master` branch, but have not yet been releas
   refactored the voice-reception system.
   ([#3159](https://github.com/Pycord-Development/pycord/pull/3159))
 - Added `ScheduledEventEntityMetadata` class, added missing attributes and API-aligned parameters to
-  `ScheduledEvent`, `Guild.create_scheduled_event`, and `ScheduledEvent.edit`, and added `use_cache`
-  to `ScheduledEvent.subscribers()`.
+  `ScheduledEvent`, `Guild.create_scheduled_event()`, and `ScheduledEvent.edit()`, and added
+  `use_cache` to `ScheduledEvent.subscribers()`.
   ([#3025](https://github.com/Pycord-Development/pycord/pull/3025))
 - Added AVIF support to `Asset` formats.
   ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
-- Added `animated` parameter to `Asset.with_format` and `Asset.replace`.
+- Added `animated` parameter to `Asset.with_format()` and `Asset.replace()`.
   ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
 - Added support for `Thumbnail.size`.
   ([#3504](https://github.com/Pycord-Development/pycord/pull/3504))
 
 ### Changed
 
-- Simplified and optimized the `utils.get()` function.
+- Simplified and optimised the `utils.get()` function.
   ([#3283](https://github.com/Pycord-Development/pycord/pull/3283))
 - Changed `Label.set_radio_group()` and `Label.set_file_upload()` to no longer accept a nullable
   `required` value. ([#3337](https://github.com/Pycord-Development/pycord/pull/3337))
@@ -89,7 +89,7 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3325](https://github.com/Pycord-Development/pycord/pull/3325))
 - Fixed `ScheduledEvent.subscriber_count` being incremented instead of decremented when a user
   leaves the event. ([#3387](https://github.com/Pycord-Development/pycord/pull/3387))
-- Fixed the type of `send_notification` in the `StageChannel.create_instance()`.
+- Fixed the type of `send_notification` in `StageChannel.create_instance()`.
   ([#3273](https://github.com/Pycord-Development/pycord/pull/3273))
 - Fixed the type of `sync_permissions` in the overload of `VoiceChannel.edit()` and
   `StageChannel.edit()`. ([#3273](https://github.com/Pycord-Development/pycord/pull/3273))
@@ -120,10 +120,10 @@ These changes are available on the `master` branch, but have not yet been releas
 
 - Deprecated `Invite.id` in favour of `Invite.code`.
   ([#3313](https://github.com/Pycord-Development/pycord/pull/3313))
-- Deprecated the `VoiceRegion` enum in favor of `Guild.fetch_voice_regions()`.
+- Deprecated the `VoiceRegion` enum in favour of `Guild.fetch_voice_regions()`.
   ([#3347](https://github.com/Pycord-Development/pycord/pull/3347))
 - Deprecated `ScheduledEventLocation`, and several `ScheduledEvent` attributes and related methods'
-  parameters in favor of their API-aligned names.
+  parameters in favour of their API-aligned names.
   ([#3025](https://github.com/Pycord-Development/pycord/pull/3025))
 
 ### Removed
