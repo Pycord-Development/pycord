@@ -12,6 +12,7 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Added
 
+- Added support for **Python 3.15**. ([#3400](https://github.com/Pycord-Development/pycord/pull/3400))
 - Added the ability to fetch and cache voice channel status and start time on demand, and at
   startup. ([#3210](https://github.com/Pycord-Development/pycord/pull/3210))
 - Added `voice_start_time` to `VoiceChannel` and `StageChannel`, as well as the corresponding
@@ -126,6 +127,8 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Removed
 
+- ⚠️ **Removed support for Python 3.10.**
+  ([#3400](https://github.com/Pycord-Development/pycord/pull/3400))
 - Removed support for `pip install py-cord[docs]` and the `docs` extra.
   ([#3364](https://github.com/Pycord-Development/pycord/pull/3364))
 
