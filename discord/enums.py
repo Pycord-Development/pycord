@@ -1180,8 +1180,6 @@ class ThreadArchiveDuration(IntEnum):
     three_days = 4320
     one_week = 10080
 
-    __str__ = _Enum.__str__
-
 
 class SeparatorSpacingSize(Enum):
     """A separator component's spacing size."""
@@ -1250,8 +1248,6 @@ class RoleType(IntEnum):
     INTEGRATION = 7
     CONNECTION = 8
     UNKNOWN = 9
-
-    __str__ = _Enum.__str__
 
 
 class ApplicationEventWebhookStatus(Enum):
