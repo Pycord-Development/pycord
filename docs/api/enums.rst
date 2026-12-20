@@ -2768,4 +2768,3 @@ of :class:`enum.Enum`.
     .. attribute:: link
 
         Represents the link style.
-

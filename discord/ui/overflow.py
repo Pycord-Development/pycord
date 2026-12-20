@@ -45,7 +45,7 @@ from .item import ItemCallbackType, ViewItem
 __all__ = ("MenuActionItem", "OverflowMenu", "OverflowMenuGroup", "action_item")
 
 if TYPE_CHECKING:
-    from typing_extensions import Self
+    from typing import Self
 
     from ..types.components import (
         MenuActionItemComponent as MenuActionItemComponentPayload,

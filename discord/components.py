@@ -26,9 +26,9 @@ DEALINGS IN THE SOFTWARE.
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import TYPE_CHECKING, Any, ClassVar, Literal, TypeVar, overload
+from typing import TYPE_CHECKING, Any, ClassVar, Literal, Self, TypeVar, overload
 
-from typing_extensions import Self, override
+from typing_extensions import override
 
 from .asset import AssetMixin
 from .colour import Colour
