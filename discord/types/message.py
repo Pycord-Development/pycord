@@ -25,9 +25,7 @@ DEALINGS IN THE SOFTWARE.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Literal, TypedDict
-
-from typing_extensions import NotRequired
+from typing import TYPE_CHECKING, Literal, NotRequired, TypedDict
 
 if TYPE_CHECKING:
     from .appinfo import ApplicationInfo
@@ -46,6 +44,11 @@ if TYPE_CHECKING:
     from .snowflake import Snowflake
     from .sticker import StickerItem
     from .user import User
+
+if TYPE_CHECKING:
+    from .interactions import InteractionMetadata, MessageInteraction
+
+from typing import NotRequired, TypedDict
 
 
 class ChannelMention(TypedDict):

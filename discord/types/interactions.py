@@ -42,7 +42,7 @@ if TYPE_CHECKING:
     from .role import Role
     from .user import User
 
-from typing_extensions import NotRequired
+from typing import NotRequired, TypedDict
 
 ApplicationCommandType = Literal[
     1,  # CHAT_INPUT
