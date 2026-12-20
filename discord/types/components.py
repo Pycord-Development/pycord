@@ -25,7 +25,7 @@ DEALINGS IN THE SOFTWARE.
 
 from __future__ import annotations
 
-from typing import Literal, Union
+from typing import Literal
 
 from typing_extensions import NotRequired, TypedDict
 
@@ -40,6 +40,7 @@ ButtonStyle = Literal[1, 2, 3, 4, 5, 6]
 InputTextStyle = Literal[1, 2]
 SeparatorSpacingSize = Literal[1, 2]
 SelectDefaultValueType = Literal["channel", "role", "user"]
+ThumbnailSize = Literal[0, 1, 2, 3, 4]
 
 
 class BaseComponent(TypedDict):
@@ -127,6 +128,7 @@ class ThumbnailComponent(BaseComponent):
     media: UnfurledMediaItem
     description: NotRequired[str]
     spoiler: NotRequired[bool]
+    size: NotRequired[ThumbnailSize]
 
 
 class MediaGalleryItem(TypedDict):
@@ -174,6 +176,7 @@ class FileUploadComponent(BaseComponent):
     max_values: NotRequired[int]
     min_values: NotRequired[int]
     required: NotRequired[bool]
+    file_types: NotRequired[list[str]]
 
 
 class RadioGroupOption(TypedDict):
@@ -212,45 +215,45 @@ class CheckboxComponent(BaseComponent):
     default: NotRequired[bool]
 
 
-Component = Union[
-    ActionRow,
-    ButtonComponent,
-    SelectMenu,
-    InputText,
-    TextDisplayComponent,
-    SectionComponent,
-    ThumbnailComponent,
-    MediaGalleryComponent,
-    FileComponent,
-    SeparatorComponent,
-    ContainerComponent,
-    LabelComponent,
-    FileUploadComponent,
-    RadioGroupComponent,
-    CheckboxGroupComponent,
-    CheckboxComponent,
-]
+Component = (
+    ActionRow
+    | ButtonComponent
+    | SelectMenu
+    | InputText
+    | TextDisplayComponent
+    | SectionComponent
+    | ThumbnailComponent
+    | MediaGalleryComponent
+    | FileComponent
+    | SeparatorComponent
+    | ContainerComponent
+    | LabelComponent
+    | FileUploadComponent
+    | RadioGroupComponent
+    | CheckboxGroupComponent
+    | CheckboxComponent
+)
 
-AllowedActionRowComponents = Union[ButtonComponent, InputText, SelectMenu]
+AllowedActionRowComponents = ButtonComponent | InputText | SelectMenu
 
-AllowedSectionAccessories = Union[ThumbnailComponent, ButtonComponent]
+AllowedSectionAccessories = ThumbnailComponent | ButtonComponent
 
-AllowedSectionComponents = Union[TextDisplayComponent]
+AllowedSectionComponents = TextDisplayComponent
 
-AllowedContainerComponents = Union[
-    ActionRow,
-    TextDisplayComponent,
-    MediaGalleryComponent,
-    FileComponent,
-    SeparatorComponent,
-    SectionComponent,
-]
+AllowedContainerComponents = (
+    ActionRow
+    | TextDisplayComponent
+    | MediaGalleryComponent
+    | FileComponent
+    | SeparatorComponent
+    | SectionComponent
+)
 
-AllowedLabelComponents = Union[
-    SelectMenu,
-    InputText,
-    FileUploadComponent,
-    RadioGroupComponent,
-    CheckboxComponent,
-    CheckboxGroupComponent,
-]
+AllowedLabelComponents = (
+    SelectMenu
+    | InputText
+    | FileUploadComponent
+    | RadioGroupComponent
+    | CheckboxComponent
+    | CheckboxGroupComponent
+)

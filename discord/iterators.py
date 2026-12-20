@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import asyncio
 import datetime
+import warnings
 from collections.abc import AsyncIterator, Awaitable, Callable, Generator
 from typing import (
     TYPE_CHECKING,
@@ -75,7 +76,7 @@ if TYPE_CHECKING:
 
 T = TypeVar("T")
 OT = TypeVar("OT")
-_Func = Callable[[T], Union[OT, Awaitable[OT]]]
+_Func = Callable[[T], OT | Awaitable[OT]]
 
 OLDEST_OBJECT = Object(id=0)
 
@@ -321,14 +322,14 @@ class HistoryIterator(_AsyncIterator["Message"]):
         Messageable class to retrieve message history from.
     limit: :class:`int`
         Maximum number of messages to retrieve
-    before: Optional[Union[:class:`abc.Snowflake`, :class:`datetime.datetime`]]
+    before: :class:`abc.Snowflake` | :class:`datetime.datetime` | :obj:`None`
         Message before which all messages must be.
-    after: Optional[Union[:class:`abc.Snowflake`, :class:`datetime.datetime`]]
+    after: :class:`abc.Snowflake` | :class:`datetime.datetime` | :obj:`None`
         Message after which all messages must be.
-    around: Optional[Union[:class:`abc.Snowflake`, :class:`datetime.datetime`]]
+    around: :class:`abc.Snowflake` | :class:`datetime.datetime` | :obj:`None`
         Message around which all messages must be. Limit max 101. Note that if
         limit is an even number, this will return at most limit+1 messages.
-    oldest_first: Optional[:class:`bool`]
+    oldest_first: :class:`bool` | :obj:`None`
         If set to ``True``, return messages in oldest->newest order. Defaults to
         ``True`` if `after` is specified, otherwise ``False``.
     """
@@ -585,9 +586,9 @@ class GuildIterator(_AsyncIterator["Guild"]):
         The client to retrieve the guilds from.
     limit: :class:`int`
         Maximum number of guilds to retrieve.
-    before: Optional[Union[:class:`abc.Snowflake`, :class:`datetime.datetime`]]
+    before: :class:`abc.Snowflake` | :class:`datetime.datetime` | :obj:`None`
         Object before which all guilds must be.
-    after: Optional[Union[:class:`abc.Snowflake`, :class:`datetime.datetime`]]
+    after: :class:`abc.Snowflake` | :class:`datetime.datetime` | :obj:`None`
         Object after which all guilds must be.
     with_counts: :class:`bool`
         Whether to include member count information in guilds. This fills the
@@ -897,6 +898,7 @@ class ScheduledEventSubscribersIterator(_AsyncIterator[Union["User", "Member"]])
         with_member: bool = False,
         before: datetime.datetime | int | None = None,
         after: datetime.datetime | int | None = None,
+        use_cache: bool = False,
     ):
         if isinstance(before, datetime.datetime):
             before = Object(id=time_snowflake(before, high=False))
@@ -908,6 +910,14 @@ class ScheduledEventSubscribersIterator(_AsyncIterator[Union["User", "Member"]])
         self.with_member = with_member
         self.before = before
         self.after = after
+        self.use_cache = use_cache
+
+        if use_cache and not with_member:
+            warnings.warn(
+                "use_cache=True only yields cached members; as_member=False is ignored.",
+                UserWarning,
+                stacklevel=2,
+            )
 
         self.subscribers = asyncio.Queue()
         self.get_subscribers = self.event._state.http.get_scheduled_event_users
@@ -947,12 +957,33 @@ class ScheduledEventSubscribersIterator(_AsyncIterator[Union["User", "Member"]])
 
         return User(state=self.event._state, data=user)
 
+    async def _fill_from_cache(self):
+        """Fill subscribers queue from cached user IDs."""
+        cached_user_ids = list(self.event._cached_subscribers)
+        remaining = self.limit
+
+        for user_id in cached_user_ids:
+            if remaining is not None and remaining <= 0:
+                break
+            member = self.event.guild.get_member(user_id)
+            if member:
+                await self.subscribers.put(member)
+                if remaining is not None:
+                    remaining -= 1
+
+        self.limit = 0
+
     async def fill_subs(self):
         if not self._get_retrieve():
             return
 
+        if self.use_cache:
+            await self._fill_from_cache()
+            return
+
         before = self.before.id if self.before else None
         after = self.after.id if self.after else None
+
         data = await self.get_subscribers(
             guild_id=self.event.guild.id,
             event_id=self.event.id,
@@ -966,7 +997,7 @@ class ScheduledEventSubscribersIterator(_AsyncIterator[Union["User", "Member"]])
         if data_length < self.retrieve:
             self.limit = 0
         elif data_length > 0:
-            if self.limit:
+            if self.limit is not None:
                 self.limit -= self.retrieve
             self.after = Object(id=int(data[-1]["user_id"]))
 

@@ -30,7 +30,7 @@ from typing import TYPE_CHECKING, ClassVar, TypeVar
 
 from ..components import Section as SectionComponent
 from ..components import _component_factory
-from ..enums import ComponentType
+from ..enums import ComponentType, ThumbnailSize
 from ..utils import find, get
 from .button import Button
 from .item import ItemCallbackType, ViewItem
@@ -61,11 +61,11 @@ class Section(ViewItem[V]):
         The initial items contained in this section, up to 3.
         Currently only supports :class:`~discord.ui.TextDisplay`.
         Sections must have at least 1 item before being sent.
-    accessory: Optional[:class:`ViewItem`]
+    accessory: :class:`ViewItem` | :obj:`None`
         The section's accessory. This is displayed in the top right of the section.
         Currently only supports :class:`~discord.ui.Button` and :class:`~discord.ui.Thumbnail`.
         Sections must have an accessory attached before being sent.
-    id: Optional[:class:`int`]
+    id: :class:`int` | :obj:`None`
         The section's ID.
 
     Attributes
@@ -171,7 +171,7 @@ class Section(ViewItem[V]):
 
         Parameters
         ----------
-        item: Union[:class:`ViewItem`, :class:`int`, :class:`str`]
+        item: :class:`ViewItem` | :class:`int` | :class:`str`
             The item, item ``id``, or item ``custom_id`` to remove from the section.
         """
 
@@ -193,12 +193,12 @@ class Section(ViewItem[V]):
 
         Parameters
         ----------
-        id: Union[:class:`str`, :class:`int`]
+        id: :class:`str` | :class:`int`
             The id or custom_id of the item to get.
 
         Returns
         -------
-        Optional[:class:`ViewItem`]
+        :class:`ViewItem` | :obj:`None`
             The item with the matching ``id`` if it exists.
         """
         if not id:
@@ -216,7 +216,7 @@ class Section(ViewItem[V]):
         ----------
         content: :class:`str`
             The content of the text display.
-        id: Optional[:class:`int`]
+        id: :class:`int` | :obj:`None`
             The text display's ID.
 
         Raises
@@ -262,6 +262,7 @@ class Section(ViewItem[V]):
         *,
         description: str | None = None,
         spoiler: bool = False,
+        size: ThumbnailSize = ThumbnailSize.large_responsive,
         id: int | None = None,
     ) -> Self:
         """Sets a :class:`Thumbnail` with the provided URL as the section's :attr:`accessory`.
@@ -270,15 +271,22 @@ class Section(ViewItem[V]):
         ----------
         url: :class:`str`
             The url of the thumbnail.
-        description: Optional[:class:`str`]
+        description: :class:`str` | :obj:`None`
             The thumbnail's description, up to 1024 characters.
-        spoiler: Optional[:class:`bool`]
+        spoiler: :class:`bool` | :obj:`None`
             Whether the thumbnail has the spoiler overlay. Defaults to ``False``.
-        id: Optional[:class:`int`]
+        size: :class:`ThumbnailSize`
+            The size and scaling behavior of the thumbnail. Defaults to :attr:`~discord.ThumbnailSize.large_responsive`.
+
+            .. versionadded:: 2.9
+
+        id: :class:`int` | :obj:`None`
             The thumbnail's ID.
         """
 
-        thumbnail = Thumbnail(url, description=description, spoiler=spoiler, id=id)
+        thumbnail = Thumbnail(
+            url, description=description, spoiler=spoiler, size=size, id=id
+        )
 
         return self.set_accessory(thumbnail)
 
@@ -310,7 +318,7 @@ class Section(ViewItem[V]):
 
         Parameters
         ----------
-        exclusions: Optional[List[:class:`ViewItem`]]
+        exclusions: List[:class:`ViewItem`] | :obj:`None`
             A list of items in `self.items` to not disable from the view.
         """
         for item in self.walk_items():
@@ -327,7 +335,7 @@ class Section(ViewItem[V]):
 
         Parameters
         ----------
-        exclusions: Optional[List[:class:`ViewItem`]]
+        exclusions: List[:class:`ViewItem`] | :obj:`None`
             A list of items in `self.items` to not enable from the view.
         """
         for item in self.walk_items():

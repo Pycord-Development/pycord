@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import asyncio
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, Any, Union, overload
+from typing import TYPE_CHECKING, Any, overload
 
 from typing_extensions import Self
 
@@ -250,16 +250,16 @@ class BridgeExtContext(BridgeContext, Context):
 
         Parameters
         ----------
-        delay: Optional[:class:`float`]
+        delay: :class:`float` | :obj:`None`
             If provided, the number of seconds to wait before deleting the message.
-        reason: Optional[:class:`str`]
+        reason: :class:`str` | :obj:`None`
             The reason for deleting the message. Shows up on the audit log.
         """
         if self._original_response_message:
             await self._original_response_message.delete(delay=delay, reason=reason)
 
 
-Context = Union[BridgeExtContext, BridgeApplicationContext]
+Context = BridgeExtContext | BridgeApplicationContext
 """
 A Union class for either :class:`BridgeExtContext` or :class:`BridgeApplicationContext`.
 Can be used as a type hint for Context for bridge commands.
