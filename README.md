@@ -16,7 +16,7 @@ Python.
 ![Discord server invite](https://img.shields.io/discord/881207955029110855?label=discord&style=for-the-badge&logo=discord&color=5865F2&logoColor=white)
 ![GitHub Sponsors](https://img.shields.io/github/sponsors/Pycord-Development?style=for-the-badge)
 
-# Key Features
+## Key Features
 
 - Modern Pythonic API using `async` and `await`.
 - Proper rate limit handling.
@@ -25,7 +25,7 @@ Python.
 
 <!-- start-installing -->
 
-# Installing
+## Installing
 
 **Pycord supports Python 3.11 - 3.15.**
 
@@ -76,7 +76,7 @@ more information.
 
 <!-- continue-main -->
 
-## Optional Dependencies
+### Optional Dependencies
 
 - [davey](https://pypi.org/project/davey/), [PyNaCl](https://pypi.org/project/PyNaCl/) (for voice
   support)
@@ -90,7 +90,7 @@ via your preferred package manager (e.g. `apt`, `dnf`, etc) BEFORE running the a
 - libffi-dev (or `libffi-devel` on some systems)
 - python-dev (e.g. `python3.11-dev` for Python 3.11)
 
-# Quick Example
+## Quick Example
 
 ```py
 import discord
@@ -114,7 +114,7 @@ You can find more code examples in the [examples](examples/) directory.
 > [!WARNING]
 > Make sure you do not reveal your bot token to anyone as it grants access to your bot.
 
-# Useful Links
+## Useful Links
 
 - [Documentation](https://docs.pycord.dev/en/master/index.html)
 - [Official Guide](https://guide.pycord.dev)
@@ -122,7 +122,7 @@ You can find more code examples in the [examples](examples/) directory.
 - [Official Discord Developers Server](https://discord.gg/discord-developers)
 - [SonoLink, a high-performance Lavalink v4 wrapper for Python](https://github.com/sonolink/sonolink)
 
-# Translations
+## Translations
 
 ![Translation Status](https://badges.awesome-crowdin.com/translation-200034237-5.png)
 
