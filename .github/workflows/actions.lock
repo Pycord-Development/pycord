@@ -5,7 +5,7 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/codeql.yml':
         - 'actions/checkout@v7.0.1'
-        - 'github/codeql-action@v4.39.6'
+        - 'github/codeql-action@v4.39.7'
     '.github/workflows/docs-checks.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/github-script@v9.0.0'
@@ -39,7 +39,7 @@ workflows:
         - 'actions/setup-python@v7.1.0'
         - 'pycord-development/execute-whitelist-action@v2.3.0'
         - 'pypa/gh-action-pypi-publish@v1.14.3'
-        - 'softprops/action-gh-release@v3.0.5'
+        - 'softprops/action-gh-release@v3.1.0'
     '.github/workflows/todo-checks.yml':
         - 'actions/checkout@v7.0.1'
         - 'ribtoks/tdg-github-action@v0.4.16-beta'
@@ -94,9 +94,9 @@ dependencies:
         commit: 'sha1-c056ce8775da27bb0648edc1b2164349b2a25cc0'
         owner_id: 861398
         repo_id: 258521306
-    'github/codeql-action@v4.39.6':
-        ref: 'v4.39.6'
-        commit: 'sha1-819595899d1cfe1cc8699600736abce75d59edb3'
+    'github/codeql-action@v4.39.7':
+        ref: 'v4.39.7'
+        commit: 'sha1-536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
         owner_id: 9919
         repo_id: 259445878
     'gregsdennis/dependencies-action@v1.4.3':
@@ -123,8 +123,8 @@ dependencies:
         repo_id: 264255061
         uses:
             - 'actions/setup-go@v6'
-    'softprops/action-gh-release@v3.0.5':
-        ref: 'v3.0.5'
-        commit: 'sha1-88b783939ccdbabad21b9a37510aed7fad5f2e60'
+    'softprops/action-gh-release@v3.1.0':
+        ref: 'v3.1.0'
+        commit: 'sha1-b8fc24e13ab96efed5a0dd7ec0e96411a26065e3'
         owner_id: 2242
         repo_id: 204253808
