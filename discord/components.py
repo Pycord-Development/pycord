@@ -2053,7 +2053,11 @@ class MenuActionItem(Component):
         self.id: int | None = data.get("id")
         self.custom_id: str | None = data.get("custom_id")
         self.label: str = data["label"]
-        self.style: MenuActionItemStyle | None = try_enum(MenuActionItemStyle, style) if (style := data.get("style")) else None
+        self.style: MenuActionItemStyle | None = (
+            try_enum(MenuActionItemStyle, style)
+            if (style := data.get("style"))
+            else None
+        )
         self.description: str | None = data.get("description")
         self.url: str | None = data.get("url")
         self.emoji: PartialEmoji | None = (

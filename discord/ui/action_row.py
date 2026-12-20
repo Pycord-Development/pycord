@@ -26,7 +26,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
 from functools import partial
-from typing import TYPE_CHECKING, ClassVar, Literal, TypeVar, cast, overload
+from typing import TYPE_CHECKING, ClassVar, Literal, TypeVar, overload
 
 from ..components import ActionRow as ActionRowComponent
 from ..components import SelectDefaultValue, SelectOption

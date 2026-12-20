@@ -287,9 +287,9 @@ class OverflowMenu(ViewItem[V_co]):
     callback: None = None
 
 
-# This is not an actual component (it has no type), 
+# This is not an actual component (it has no type),
 # but it stores actual components with callbacks.
-# Thus, we can't just use the Item subclass, 
+# Thus, we can't just use the Item subclass,
 # but it is made to closely mimic an Item.
 class OverflowMenuGroup:
     """Represents a UI Overflow Menu group.
