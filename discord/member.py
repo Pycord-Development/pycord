@@ -811,7 +811,8 @@ class Member(discord.abc.Messageable, _UserTag):
         for r in self.roles:
             base.value |= r.permissions.value
 
-        if base.administrator:
+        # Pylint doesn't know how to interpret flag_value.__get__
+        if base.administrator:  # pylint: disable=using-constant-test
             return Permissions.all()
 
         return base
@@ -1110,7 +1111,7 @@ class Member(discord.abc.Messageable, _UserTag):
         """|coro|
 
         Applies a timeout to a member in the guild for a set duration. A shortcut method for :meth:`~.timeout`, and
-        equivalent to ``timeout(until=datetime.utcnow() + duration, reason=reason)``.
+        equivalent to ``timeout(until=datetime.datetime.now(datetime.UTC) + duration, reason=reason)``.
 
         You must have the :attr:`~Permissions.moderate_members` permission to
         timeout a member.

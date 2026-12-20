@@ -12,7 +12,7 @@ authors = [
     { name = "Pycord Development" }
 ]
 description = "A Python wrapper for the Discord API"
-requires-python = ">=3.10, <3.15"
+requires-python = ">=3.11, <3.16"
 license = "MIT"
 license-files = ["LICENSE"]
 classifiers = [
@@ -20,11 +20,11 @@ classifiers = [
     "Intended Audience :: Developers",
     "Natural Language :: English",
     "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Internet",
     "Topic :: Software Development :: Libraries",
     "Topic :: Software Development :: Libraries :: Python Modules",
@@ -35,6 +35,7 @@ dynamic = ["version", "readme"]
 dependencies = [
     "aiohttp>=3.13.2,<4.0",
     "typing_extensions>=4.14.0,<5",
+    "yarl>=1.18.0,<2"
 ]
 
 [tool.uv]
@@ -43,7 +44,7 @@ exclude-newer = "4 days"
 
 [project.optional-dependencies]
 speed = [
-    "msgspec~=0.22.0",
+    "msgspec~=0.23.0",
     "aiohttp[speedups]",
 ]
 voice = [
@@ -88,7 +89,7 @@ replacement = '**\1**:'
 
 [dependency-groups]
 dev = [
-    "pylint~=4.1.3",
+    "pylint~=4.2.0",
     "coverage~=7.10",
     "pre-commit==4.7.0",
     "codespell==2.4.3",
@@ -98,15 +99,15 @@ dev = [
     "mdformat==1.0",
     "mdformat-gfm==1.0",
     "mdformat-gfm-alerts==2.1",
-    "black==26.10.1",
+    "black==26.12.0",
     "basedpyright~=1.40.2",
     { include-group = "test" },
     { include-group = "tox" },
 ]
 tox = [
-    "tox~=4.65",
-    "tox-gh>=1.8.0,<2",
-    "tox-uv>=1.36.0,<2",
+    "tox~=4.69",
+    "tox-gh>=1.9.9,<2",
+    "tox-uv>=1.39.3,<2",
 ]
 test = [
     "pytest~=9.2.0",
@@ -120,7 +121,7 @@ docs = [
     "sphinxext-opengraph==0.13.0",
     "sphinx-copybutton==0.5.2",
     "furo==2025.12.19",
-    "sphinx-autodoc-typehints==3.17.5",
+    "sphinx-autodoc-typehints==3.17.9",
     "sphinx-intl==2.4.0",
     "typing_extensions==4.16.0",
     # used by scripts/docs_json_exporter.py to parse the built HTML
@@ -158,31 +159,97 @@ include = [
 ]
 
 [tool.black]
-target-version = ['py310', 'py311', 'py312', 'py313', 'py314']
+target-version = ['py311', 'py312', 'py313', 'py314', 'py315']
 
 [tool.isort]
 profile = "black"
 
 [tool.pylint.main]
-extension-pkg-whitelist = [
-    "pydantic",
-    "ujson"
+py-version = "3.11"
+ignore-patterns = ["_version\\.py"]
+load-plugins = [
+    "pylint.extensions.comparison_placement",
+    "pylint.extensions.consider_refactoring_into_while_condition",
+    "pylint.extensions.dict_init_mutate",
+    "pylint.extensions.dunder",
+    "pylint.extensions.empty_comment",
+    "pylint.extensions.for_any_all",
+    "pylint.extensions.overlapping_exceptions",
 ]
-py-version = "3.10"
+
+[tool.pylint.dunder]
+good-dunder-names = ["__members__"]
 
 [tool.pylint.messages_control]
+# Allowlist so we only have messages not already covered by type checkers or by black/isort/pre-commit/codespell etc...
+disable = ["all"]
 enable = [
-    "bad-indentation",
-    "line-too-long"
+    # whole checkers:
+    "bad-chained-comparison", "dataclass", "lambda-expressions", "logging", "modified_iteration",
+    "nested_min_max", "newstyle", "nonascii-checker", "threading", "unicode_checker",
+    "unnecessary-dunder-call", "unnecessary_ellipsis",
+    # extensions
+    "comparison-placement", "consider_refactoring_into_while", "dict-init-mutate", "dunder",
+    "empty-comment", "consider-using-any-or-all", "overlap-except",
+    # pragma hygiene
+    "bad-inline-option", "deprecated-pragma", "unrecognized-inline-option", "use-symbolic-message-instead",
+    "useless-suppression",
+    # basic
+    "assert-on-string-literal", "bad-reversed-sequence", "break-in-finally", "comparison-of-constants",
+    "comparison-with-callable", "comparison-with-itself", "confusing-with-statement",
+    "contextmanager-generator-missing-cleanup", "continue-in-finally", "dangerous-default-value",
+    "duplicate-key", "duplicate-value", "empty-docstring", "eval-used", "exec-used", "init-is-generator",
+    "literal-comparison", "lost-exception", "misplaced-format-function", "missing-module-docstring",
+    "missing-parentheses-for-call-in-test", "nan-comparison", "nonexistent-operator",
+    "pointless-exception-statement", "pointless-string-statement", "redeclared-assigned-name",
+    "return-in-finally", "return-in-init", "self-assigning-variable", "singleton-comparison",
+    "unidiomatic-typecheck", "unnecessary-pass", "useless-else-on-loop", "using-constant-test",
+    # classes
+    "access-member-before-definition", "implicit-flag-alias", "invalid-slots", "invalid-slots-object",
+    "no-classmethod-decorator", "no-staticmethod-decorator", "property-with-parameters",
+    "redefined-slots-in-subclass", "single-string-used-for-slots", "super-without-brackets",
+    "unexpected-special-method-signature", "useless-object-inheritance", "useless-parent-delegation",
+    # exceptions
+    "bare-except", "binary-op-exception", "broad-exception-raised", "duplicate-except",
+    "misplaced-bare-raise", "notimplemented-raised", "raising-format-tuple", "try-except-raise",
+    "wrong-exception-operation",
+    # imports
+    "consider-using-from-import", "misplaced-future", "reimported", "shadowed-import",
+    # match
+    "bare-name-capture-pattern", "match-class-bind-self", "match-class-positional-attributes",
+    "multiple-class-sub-patterns", "too-many-positional-sub-patterns",
+    # method_args
+    "missing-timeout",
+    # refactoring
+    "chained-comparison", "condition-evals-to-constant", "consider-iterating-dictionary",
+    "consider-merging-isinstance", "consider-swap-variables", "consider-using-dict-comprehension",
+    "consider-using-dict-items", "consider-using-enumerate", "consider-using-generator", "consider-using-get",
+    "consider-using-in", "consider-using-join", "consider-using-max-builtin", "consider-using-min-builtin",
+    "consider-using-set-comprehension", "consider-using-sys-exit", "consider-using-ternary",
+    "no-else-break", "no-else-continue", "redefined-argument-from-local", "simplifiable-condition",
+    "simplifiable-if-expression", "simplifiable-if-statement", "simplify-boolean-expression",
+    "stop-iteration-return", "super-with-arguments", "trailing-comma-tuple", "unnecessary-comprehension",
+    "unnecessary-dict-index-lookup", "unnecessary-list-index-lookup", "unnecessary-negation",
+    "use-a-generator", "use-dict-literal", "use-implicit-booleaness-not-comparison",
+    "use-implicit-booleaness-not-comparison-to-string", "use-implicit-booleaness-not-len", "use-list-literal",
+    "use-maxsplit-arg", "use-sequence-for-iteration", "use-yield-from", "useless-return",
+    # stdlib (deprecated-* left to basedpyright's reportDeprecated)
+    "bad-open-mode", "bad-thread-instantiation", "boolean-datetime", "forgotten-debug-statement",
+    "invalid-envvar-default", "invalid-envvar-value", "method-cache-max-size-none", "redundant-unittest-assert",
+    "shallow-copy-environ", "singledispatch-method", "singledispatchmethod-function",
+    "subprocess-popen-preexec-fn", "subprocess-run-check", "unspecified-encoding",
+    # string (anomalous-backslash / implicit-str-concat left to basedpyright)
+    "anomalous-unicode-escape-in-string", "bad-format-character", "bad-format-string", "bad-format-string-key",
+    "bad-str-strip-call", "bad-string-format-type", "duplicate-string-formatting-argument",
+    "f-string-without-interpolation", "format-combined-specification", "format-needs-mapping",
+    "format-string-without-interpolation", "invalid-format-index", "missing-format-argument-key",
+    "missing-format-attribute", "missing-format-string-key", "mixed-format-string", "too-few-format-args",
+    "too-many-format-args", "truncated-format-string", "unused-format-string-argument",
+    "unused-format-string-key",
+    # variables
+    "global-at-module-level", "global-variable-not-assigned", "global-variable-undefined",
+    "possibly-unused-variable", "self-cls-assignment", "unbalanced-dict-unpacking", "undefined-loop-variable",
 ]
-disable = [
-    "protected-access",
-    "fixme"
-]
-
-[tool.pylint.format]
-indent-string = '    '
-max-line-length = 120
 
 [tool.pytest]
 asyncio_mode = "auto"
@@ -190,7 +257,7 @@ asyncio_default_fixture_loop_scope = "function"
 
 [tool.tox]
 requires = [{ replace = "ref", of = ["dependency-groups", "tox"], extend = true }]
-env_list = ["3.14", "3.13", "3.12", "3.11", "3.10", "3.14-novoice"]
+env_list = ["3.15", "3.14", "3.13", "3.12", "3.11", "3.15-novoice"]
 
 [tool.tox.env_run_base]
 description = "run unit tests"
@@ -200,7 +267,7 @@ uv_sync_flags = ["--frozen"]
 dependency_groups = ["test"]
 extras = ["voice"]
 
-[tool.tox.env."3.14-novoice"]
+[tool.tox.env."3.15-novoice"]
 description = "run import and warning tests without the voice extra"
 commands = [[
     "pytest",
@@ -211,14 +278,14 @@ extras = []
 
 # GitHub actions
 [tool.tox.gh.python]
-"3.14" = ["3.14", "3.14-novoice"]
+"3.15" = ["3.15", "3.15-novoice"]
+"3.14" = ["3.14"]
 "3.13" = ["3.13"]
 "3.12" = ["3.12"]
 "3.11" = ["3.11"]
-"3.10" = ["3.10"]
 
 [tool.basedpyright]
-pythonVersion = "3.10"
+pythonVersion = "3.11"
 typeCheckingMode = "all"
 # reportAny = false # Occurs too often in pycord internals to leave it off, false positives are very rare
 reportPrivateUsage = false

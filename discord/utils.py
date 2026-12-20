@@ -52,7 +52,9 @@ from collections.abc import (
     Mapping,
     Sequence,
 )
+from concurrent.futures import Future
 from inspect import isawaitable as _isawaitable
+from inspect import iscoroutinefunction as _iscoroutinefunction
 from inspect import signature as _signature
 from operator import attrgetter
 from typing import (
@@ -61,6 +63,8 @@ from typing import (
     ForwardRef,
     Generic,
     Literal,
+    LiteralString,
+    ParamSpec,
     Protocol,
     TypeVar,
     Union,
@@ -158,8 +162,6 @@ class _MissingSentinel:
 MISSING: Any = _MissingSentinel()
 
 if TYPE_CHECKING:
-    from typing import ParamSpec
-
     from .abc import Snowflake
     from .commands.context import AutocompleteContext
     from .commands.options import OptionChoice
@@ -179,6 +181,8 @@ else:
 T = TypeVar("T")
 T_co = TypeVar("T_co", covariant=True)
 _Iter = Iterator[T] | AsyncIterator[T]
+_MC_P = ParamSpec("_MC_P")
+_MC_T = TypeVar("_MC_T")
 
 
 class CachedSlotProperty(Generic[T, T_co]):
@@ -460,7 +464,7 @@ def snowflake_time(id: int) -> datetime.datetime:
         An aware datetime in UTC representing the creation time of the snowflake.
     """
     timestamp = ((id >> 22) + DISCORD_EPOCH) / 1000
-    return datetime.datetime.fromtimestamp(timestamp, tz=datetime.timezone.utc)
+    return datetime.datetime.fromtimestamp(timestamp, tz=datetime.UTC)
 
 
 def time_snowflake(dt: datetime.datetime, high: bool = False) -> int:
@@ -800,7 +804,7 @@ def _all_subclasses(cls: type) -> set[type]:
 
 
 def _unique(iterable: Iterable[T]) -> list[T]:
-    return [x for x in dict.fromkeys(iterable)]
+    return list(dict.fromkeys(iterable))
 
 
 def _get_as_snowflake(data: Any, key: str) -> int | None:
@@ -853,7 +857,7 @@ def _parse_ratelimit_header(request: Any, *, use_clock: bool = False) -> float:
     reset_after: str | None = request.headers.get("X-Ratelimit-Reset-After")
     if not use_clock and reset_after:
         return float(reset_after)
-    utc = datetime.timezone.utc
+    utc = datetime.UTC
     now = datetime.datetime.now(utc)
     reset = datetime.datetime.fromtimestamp(
         float(request.headers["X-Ratelimit-Reset"]), utc
@@ -861,7 +865,11 @@ def _parse_ratelimit_header(request: Any, *, use_clock: bool = False) -> float:
     return (reset - now).total_seconds()
 
 
-async def maybe_coroutine(f, *args, **kwargs):
+async def maybe_coroutine(
+    f: Callable[_MC_P, _MC_T | Awaitable[_MC_T]],
+    *args: _MC_P.args,
+    **kwargs: _MC_P.kwargs,
+) -> _MC_T:
     value = f(*args, **kwargs)
     if _isawaitable(value):
         return await value
@@ -885,7 +893,7 @@ async def sane_wait_for(futures, *, timeout):
     )
 
     if len(pending) != 0:
-        raise asyncio.TimeoutError()
+        raise TimeoutError()
 
     return done
 
@@ -901,7 +909,7 @@ def get_slots(cls: type[Any]) -> Iterator[str]:
 def compute_timedelta(dt: datetime.datetime):
     if dt.tzinfo is None:
         dt = dt.astimezone()
-    now = datetime.datetime.now(datetime.timezone.utc)
+    now = datetime.datetime.now(datetime.UTC)
     return max((dt - now).total_seconds(), 0)
 
 
@@ -939,7 +947,7 @@ def utcnow() -> datetime.datetime:
     :class:`datetime.datetime`
         The current aware datetime in UTC.
     """
-    return datetime.datetime.now(datetime.timezone.utc)
+    return datetime.datetime.now(datetime.UTC)
 
 
 def valid_icon_size(size: int) -> bool:
@@ -1244,13 +1252,13 @@ def _chunk(iterator: Iterator[T], max_size: int) -> Iterator[list[T]]:
 async def _atake(it: AsyncIterator[T], n: int) -> AsyncIterator[T]:
     for _ in range(n):
         try:
-            yield await it.__anext__()
+            yield await anext(it)
         except StopAsyncIteration:
             return
 
 
 async def _achunk(iterator: AsyncIterator[T], max_size: int) -> AsyncIterator[list[T]]:
-    it = iterator.__aiter__()
+    it = aiter(iterator)
     while chunk := [x async for x in _atake(it, max_size)]:
         yield chunk
 
@@ -1313,7 +1321,7 @@ def evaluate_annotation(
     if implicit_str and isinstance(tp, str):
         if tp in cache:
             return cache[tp]
-        evaluated = eval(tp, globals, locals)
+        evaluated = eval(tp, globals, locals)  # pylint: disable=eval-used
         cache[tp] = evaluated
         return evaluate_annotation(evaluated, globals, locals, cache)
 
@@ -1515,7 +1523,7 @@ def basic_autocomplete(
 
         if callable(_values):
             _values = _values(ctx)
-        if asyncio.iscoroutine(_values):
+        if _isawaitable(_values):
             _values = await _values
 
         if filter is None:
@@ -1526,7 +1534,7 @@ def basic_autocomplete(
 
             gen = (val for val in _values if _filter(ctx, val))
 
-        elif asyncio.iscoroutinefunction(filter):
+        elif _iscoroutinefunction(filter):
             gen = (val for val in _values if await filter(ctx, val))
 
         elif callable(filter):
@@ -1594,13 +1602,13 @@ voice_dependency_warning_emitted = False
 def get_missing_voice_dependencies() -> tuple[str, ...]:
     missing: list[str] = []
     try:
-        import nacl.secret
-        import nacl.utils
+        import nacl.secret  # pyright: ignore[reportUnusedImport]
+        import nacl.utils  # pyright: ignore[reportUnusedImport]
     except ImportError:
         missing.append("PyNaCl")
 
     try:
-        import davey
+        import davey  # pyright: ignore[reportUnusedImport]
     except ImportError:
         missing.append("davey")
     return tuple(missing)
@@ -1643,3 +1651,20 @@ def _get_event_loop() -> asyncio.AbstractEventLoop:
             asyncio.set_event_loop(loop)
         return loop
     return asyncio.get_event_loop()
+
+
+def log_future_exception(
+    f: Future[Any],  # pyright: ignore[reportExplicitAny]
+    log: logging.Logger,
+    message: LiteralString,
+    *args: object,
+) -> None:
+    def callback(f: Future[object]) -> None:
+        if not f.cancelled() and (exc := f.exception()) is not None:
+            log.exception(
+                message,
+                *args,
+                exc_info=exc,
+            )
+
+    f.add_done_callback(callback)
