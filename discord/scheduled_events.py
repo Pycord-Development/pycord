@@ -123,7 +123,7 @@ class ScheduledEventLocation:
         return str(self.value) if self.value else ""
 
     @property
-    def type(self) -> ScheduledEventLocationType:
+    def type(self) -> ScheduledEventLocationType | None:
         """The type of location."""
         if isinstance(self.value, str):
             return ScheduledEventLocationType.external
@@ -131,7 +131,7 @@ class ScheduledEventLocation:
             return ScheduledEventLocationType.stage_instance
         elif self.value.__class__.__name__ == "VoiceChannel":
             return ScheduledEventLocationType.voice
-        return ScheduledEventLocationType.voice
+        return None
 
 
 class ScheduledEventEntityMetadata:
@@ -425,6 +425,11 @@ class ScheduledEvent(Hashable):
             The new name of the event (1-100 characters).
         description: :class:`str`
             The new description of the event (1-1000 characters).
+        location: :class:`.ScheduledEventLocation`
+            The location of the event.
+
+            .. deprecated:: 2.9
+                Use ``entity_type`` and ``entity_metadata`` instead.
         status: :class:`ScheduledEventStatus`
             The status of the event. It is recommended, however,
             to use :meth:`.start`, :meth:`.complete`, and
@@ -449,6 +454,7 @@ class ScheduledEvent(Hashable):
             The cover image of the scheduled event.
         cover: :class:`bytes` | :obj:`None`
             The cover image of the scheduled event.
+
             .. deprecated:: 2.7
                 Use the ``image`` parameter instead.
 
@@ -491,7 +497,13 @@ class ScheduledEvent(Hashable):
                         _suppress_deprecation=True,
                     )
                 if entity_type is MISSING:
-                    entity_type = location.type
+                    resolved_type = location.type
+                    if resolved_type is None:
+                        raise TypeError(
+                            "entity_type could not be resolved. Pass entity_type explicitly "
+                            + "or provide a location with a resolvable type."
+                        )
+                    entity_type = resolved_type
                 if location.type == ScheduledEventLocationType.external:
                     entity_metadata = ScheduledEventEntityMetadata(str(location))
                 else:
@@ -528,23 +540,26 @@ class ScheduledEvent(Hashable):
         if end_time is not MISSING:
             payload["scheduled_end_time"] = end_time.isoformat()
 
-        if (
-            entity_type is not MISSING
-            and entity_type == ScheduledEventLocationType.external
-        ):
-            if entity_metadata is MISSING or entity_metadata is None:
+        resolved_entity_type = (
+            self.entity_type if entity_type is MISSING else entity_type
+        )
+        if resolved_entity_type == ScheduledEventLocationType.external:
+            if entity_metadata is None or (
+                entity_type is not MISSING and entity_metadata is MISSING
+            ):
                 raise ValidationError(
                     "entity_metadata with a location is required when entity_type is external."
                 )
-            if not entity_metadata.location:
+            if entity_metadata is not MISSING and not entity_metadata.location:
                 raise ValidationError(
                     "entity_metadata.location cannot be empty for external events."
                 )
 
-            if end_time is MISSING and self.end_time is None:
-                raise ValidationError("end_time is required for external events.")
+            if entity_type is not MISSING:
+                if end_time is MISSING and self.end_time is None:
+                    raise ValidationError("end_time is required for external events.")
 
-            payload["channel_id"] = None
+                payload["channel_id"] = None
 
         if payload:
             data = await self._state.http.edit_scheduled_event(

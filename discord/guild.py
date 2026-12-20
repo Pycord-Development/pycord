@@ -4642,9 +4642,18 @@ class Guild(Hashable):
         channel: :class:`VoiceChannel` | :class:`StageChannel` | :class:`Object`
             The channel to host STAGE_INSTANCE or VOICE events in.
             Use :class:`Object` if you only have the channel's ID.
+        location: :class:`ScheduledEventLocation`
+            The location of where the event is happening.
+
+            .. deprecated:: 2.9
+                Use ``entity_type`` with ``entity_metadata`` or ``channel`` instead.
         privacy_level: :class:`ScheduledEventPrivacyLevel`
             The privacy level of the event. Currently, the only possible value
             is :attr:`ScheduledEventPrivacyLevel.guild_only`, which is default.
+
+            .. deprecated:: 2.9
+                Omit this parameter, it always defaults to
+                :attr:`ScheduledEventPrivacyLevel.guild_only`.
         reason: :class:`str` | :obj:`None`
             The reason to show in the audit log.
         image: :class:`bytes` | :obj:`None`
@@ -4683,10 +4692,10 @@ class Guild(Hashable):
                 else:
                     channel = location.value
 
-        if entity_type is MISSING:
+        if entity_type is MISSING or entity_type is None:
             raise TypeError(
                 "entity_type could not be resolved. Pass entity_type explicitly "
-                "or provide a location with a resolvable type."
+                + "or provide a location with a resolvable type."
             )
 
         if privacy_level is not MISSING:
