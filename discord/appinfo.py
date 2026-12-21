@@ -591,8 +591,6 @@ class IntegrationTypesConfig:
     __slots__: tuple[str, ...] = (
         "guild",
         "user",
-        "_guild_installation_enabled",
-        "_user_installation_enabled",
     )
 
     def __init__(
