@@ -27,7 +27,7 @@ repos:
         exclude: \.(po|pot|yml|yaml)$
         args: [--py311-plus]
   - repo: https://github.com/PyCQA/isort
-    rev: 9.0.2
+    rev: 10.0.0b4
     hooks:
       - id: isort
         exclude: \.(po|pot|yml|yaml)$
