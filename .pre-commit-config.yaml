@@ -21,11 +21,11 @@ repos:
   #          - --remove-duplicate-keys
   #          - --remove-unused-variables
   - repo: https://github.com/asottile/pyupgrade
-    rev: v3.21.2
+    rev: v3.22.0
     hooks:
       - id: pyupgrade
         exclude: \.(po|pot|yml|yaml)$
-        args: [--py310-plus]
+        args: [--py311-plus]
   - repo: https://github.com/PyCQA/isort
     rev: 9.0.2
     hooks:
@@ -89,7 +89,7 @@ repos:
           - mdformat-gfm==1.0.0
           - mdformat-gfm-alerts==2.1.0
   - repo: https://github.com/DanielNoord/pydocstringformatter
-    rev: v1.0.0
+    rev: v1.0.1
     hooks:
       - id: pydocstringformatter
         exclude: \.(po|pot|yml|yaml)$

@@ -2329,6 +2329,7 @@ class Guild(Hashable):
         preferred_locale: str = MISSING,
         rules_channel: TextChannel | None = MISSING,
         public_updates_channel: TextChannel | None = MISSING,
+        safety_alerts_channel: TextChannel | None = MISSING,
         premium_progress_bar_enabled: bool = MISSING,
         disable_invites: bool = MISSING,
         discoverable: bool = MISSING,
@@ -2350,6 +2351,9 @@ class Guild(Hashable):
 
         .. versionchanged:: 2.0
             The newly updated guild is returned.
+
+        .. versionchanged:: 2.9
+            The `safety_alerts_channel` keyword-only parameter was added.
 
         Parameters
         ----------
@@ -2404,6 +2408,12 @@ class Guild(Hashable):
             The new channel that is used for public updates from Discord. This is only available to
             guilds that contain ``PUBLIC`` in :attr:`Guild.features`. Could be ``None`` for no
             public updates channel.
+        safety_alerts_channel: :class:`TextChannel` | :obj:`None`
+            The new channel where admins and moderators of Community guilds receive safety alerts from Discord.
+            This is only available to guilds that contain ``COMMUNITY`` in :attr:`Guild.features`.
+            Could be ``None`` for no safety alerts channel.
+
+            .. versionadded:: 2.9
         premium_progress_bar_enabled: :class:`bool`
             Whether the guild should have premium progress bar enabled.
         disable_invites: :class:`bool`
@@ -2501,6 +2511,12 @@ class Guild(Hashable):
                 fields["public_updates_channel_id"] = public_updates_channel
             else:
                 fields["public_updates_channel_id"] = public_updates_channel.id
+
+        if safety_alerts_channel is not MISSING:
+            if safety_alerts_channel is None:
+                fields["safety_alerts_channel_id"] = safety_alerts_channel
+            else:
+                fields["safety_alerts_channel_id"] = safety_alerts_channel.id
 
         if verification_level is not MISSING:
             if not isinstance(verification_level, VerificationLevel):
@@ -4289,7 +4305,7 @@ class Guild(Hashable):
 
         Raises
         ------
-        asyncio.TimeoutError
+        TimeoutError
             The query timed out waiting for the members.
         ValueError
             Invalid parameters were passed to the function
