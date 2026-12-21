@@ -721,7 +721,7 @@ class Embed:
         url: :class:`str`
             The source URL for the image. Only HTTP(S) is supported.
         description: :class:`str` | :obj:`None`
-            The alt text for this image. If omitted or :obj:`None`, no alt text is sent.
+            The alt text for this image.
         """
 
         if url is None:
