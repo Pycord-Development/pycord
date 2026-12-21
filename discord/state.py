@@ -83,52 +83,51 @@ if TYPE_CHECKING:
     from .http import HTTPClient
     from .message import MessageableChannel
     from .types.activity import Activity as ActivityPayload
-    from .types.activity import PartialPresenceUpdate as PartialPresenceUpdatePayload
     from .types.automod import AutoModRule as AutoModRulePayload
     from .types.channel import Channel as ChannelPayload
     from .types.channel import DMChannel as DMChannelPayload
     from .types.channel import StageInstance as StageInstancePayload
-    from .types.channel import (
-        VoiceChannelEffectSendEvent as VoiceChannelEffectSendEventPayload,
-    )
+    from .types.channel import Thread as ThreadPayload
     from .types.emoji import Emoji as EmojiPayload
     from .types.emoji import PartialEmoji as PartialEmojiPayload
+    from .types.events import (
+        AuditLogEntryCreateEvent,
+    )
+    from .types.events import (
+        AutoModActionExecutionEvent as AutoModActionExecutionEventPayload,
+    )
+    from .types.events import BulkMessageDeleteEvent as BulkMessageDeletePayload
+    from .types.events import GatewayInviteEvent as GatewayInviteEventPayload
+    from .types.events import GuildMemberRemoveEvent as GuildMemberRemoveEventPayload
     from .types.events import GuildMemberUpdateEvent
+    from .types.events import MessageDeleteEvent as MessageDeletePayload
+    from .types.events import MessagePollVoteEvent as MessagePollVoteEventPayload
+    from .types.events import PresenceUpdateEvent as PresenceUpdateEventPayload
+    from .types.events import ReactionAddEvent as ReactionAddEventPayload
+    from .types.events import ThreadDeleteEvent as ThreadDeletePayload
+    from .types.events import (
+        ThreadMembersUpdateEvent as ThreadMembersUpdateEventPayload,
+    )
+    from .types.events import TypingStartEvent as TypingStartEventPayload
+    from .types.events import (
+        VoiceChannelEffectSendEvent as VoiceChannelEffectSendEventPayload,
+    )
+    from .types.events import (
+        VoiceChannelStartTimeUpdateEvent as VoiceChannelStartTimeUpdateEventPayload,
+    )
+    from .types.events import (
+        VoiceChannelStatusUpdateEvent as VoiceChannelStatusUpdateEventPayload,
+    )
+    from .types.events import VoiceServerUpdateEvent as VoiceServerUpdateEventPayload
     from .types.guild import Guild as GuildPayload
     from .types.interactions import Interaction as InteractionPayload
-    from .types.invite import GatewayInvite as GatewayInvitePayload
-    from .types.member import MemberUpdateEvent
     from .types.message import Message as MessagePayload
     from .types.monetization import Entitlement as EntitlementPayload
     from .types.monetization import Subscription as SubscriptionPayload
     from .types.poll import Poll as PollPayload
-    from .types.raw_models import (
-        AuditLogEntryEvent,
-    )
-    from .types.raw_models import (
-        AutoModActionExecutionEvent as AutoModActionExecutionEventPayload,
-    )
-    from .types.raw_models import BulkMessageDeleteEvent as BulkMessageDeletePayload
-    from .types.raw_models import MemberRemoveEvent as MemberRemoveEventPayload
-    from .types.raw_models import MessageDeleteEvent as MessageDeletePayload
-    from .types.raw_models import MessagePollVoteEvent as MessagePollVoteEventPayload
-    from .types.raw_models import ReactionActionEvent as ReactionActionEventPayload
-    from .types.raw_models import ThreadDeleteEvent as ThreadDeletePayload
-    from .types.raw_models import (
-        ThreadMembersUpdateEvent as ThreadMembersUpdateEventPayload,
-    )
-    from .types.raw_models import TypingEvent as TypingEventPayload
-    from .types.raw_models import (
-        VoiceChannelStartTimeUpdateEvent as VoiceChannelStartTimeUpdateEventPayload,
-    )
-    from .types.raw_models import (
-        VoiceChannelStatusUpdateEvent as VoiceChannelStatusUpdateEventPayload,
-    )
     from .types.scheduled_events import ScheduledEvent as ScheduledEventPayload
     from .types.sticker import GuildSticker as GuildStickerPayload
-    from .types.threads import Thread as ThreadPayload
     from .types.user import User as UserPayload
-    from .types.voice import VoiceServerUpdate as VoiceServerUpdatePayload
     from .types.voice import VoiceState as VoiceStatePayload
     from .voice import VoiceProtocol
 
@@ -704,7 +703,9 @@ class ConnectionState:
         )
 
     def _get_guild_channel(
-        self, data: MessagePayload | TypingEventPayload, guild_id: int | None = None
+        self,
+        data: MessagePayload | TypingStartEventPayload,
+        guild_id: int | None = None,
     ) -> tuple[Channel | Thread | None, Guild | None]:
         channel_id = int(data["channel_id"])
         if key := (guild_id or data.get("guild_id")):
@@ -999,7 +1000,7 @@ class ConnectionState:
         if "components" in data and self._view_store.is_message_tracked(raw.message_id):
             self._view_store.update_from_message(raw.message_id, data["components"])
 
-    def parse_message_reaction_add(self, data: ReactionActionEventPayload) -> None:
+    def parse_message_reaction_add(self, data: ReactionAddEventPayload) -> None:
         emoji = data["emoji"]
         emoji_id = utils._get_as_snowflake(emoji, "id")
         if not emoji["name"]:
@@ -1161,7 +1162,7 @@ class ConnectionState:
 
         self.dispatch("interaction", interaction)
 
-    def parse_presence_update(self, data: PartialPresenceUpdatePayload) -> None:
+    def parse_presence_update(self, data: PresenceUpdateEventPayload) -> None:
         guild_id = utils._get_as_snowflake(data, "guild_id")
         # guild_id won't be None here
         guild = self._get_guild(guild_id)
@@ -1197,11 +1198,11 @@ class ConnectionState:
         if ref:
             ref._update(data)
 
-    def parse_invite_create(self, data: GatewayInvitePayload) -> None:
+    def parse_invite_create(self, data: GatewayInviteEventPayload) -> None:
         invite = Invite.from_gateway(state=self, data=data)
         self.dispatch("invite_create", invite)
 
-    def parse_invite_delete(self, data: GatewayInvitePayload) -> None:
+    def parse_invite_delete(self, data: GatewayInviteEventPayload) -> None:
         invite = Invite.from_gateway(state=self, data=data)
         self.dispatch("invite_delete", invite)
 
@@ -1512,7 +1513,7 @@ class ConnectionState:
 
         self.dispatch("member_join", member)
 
-    def parse_guild_member_remove(self, data: MemberRemoveEventPayload) -> None:
+    def parse_guild_member_remove(self, data: GuildMemberRemoveEventPayload) -> None:
         user = self.store_user(data["user"])
         raw = RawMemberRemoveEvent(data, user)
 
@@ -1760,7 +1761,9 @@ class ConnectionState:
         self._remove_guild(guild)
         self.dispatch("guild_remove", guild)
 
-    def parse_guild_audit_log_entry_create(self, data: AuditLogEntryEvent) -> None:
+    def parse_guild_audit_log_entry_create(
+        self, data: AuditLogEntryCreateEvent
+    ) -> None:
         guild = self._get_guild(int(data["guild_id"]))
         if guild is None:
             _log.debug(
@@ -2188,7 +2191,7 @@ class ConnectionState:
                     data["user_id"],
                 )
 
-    def parse_voice_server_update(self, data: VoiceServerUpdatePayload) -> None:
+    def parse_voice_server_update(self, data: VoiceServerUpdateEventPayload) -> None:
         key_id = int(data["guild_id"])
 
         vc = self._get_voice_client(key_id)
@@ -2268,7 +2271,7 @@ class ConnectionState:
                 data["guild_id"],
             )
 
-    def parse_typing_start(self, data: TypingEventPayload) -> None:
+    def parse_typing_start(self, data: TypingStartEventPayload) -> None:
         raw = RawTypingEvent(data)
 
         member_data = data.get("member")
