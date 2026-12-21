@@ -39,13 +39,12 @@ from typing import (
     Any,
     Generic,
     Literal,
+    Self,
     TypeVar,
     Union,
     get_args,
     get_origin,
 )
-
-from typing_extensions import Self
 
 from ..channel import PartialMessageable, _threaded_guild_channel_factory
 from ..enums import Enum as DiscordEnum
@@ -83,9 +82,7 @@ __all__ = (
 )
 
 if TYPE_CHECKING:
-    from typing import Concatenate, ParamSpec
-
-    from typing_extensions import Never
+    from typing import Concatenate, Never, ParamSpec
 
     from .. import Permissions
     from ..bot import C
@@ -498,7 +495,7 @@ class ApplicationCommand(_BaseCommand, Generic[CogT, P, T]):
             The coroutine passed is not actually a coroutine.
         """
 
-        if not asyncio.iscoroutinefunction(coro):
+        if not inspect.iscoroutinefunction(coro):
             raise TypeError("The error handler must be a coroutine.")
 
         self.on_error = coro
@@ -527,7 +524,7 @@ class ApplicationCommand(_BaseCommand, Generic[CogT, P, T]):
         TypeError
             The coroutine passed is not actually a coroutine.
         """
-        if not asyncio.iscoroutinefunction(coro):
+        if not inspect.iscoroutinefunction(coro):
             raise TypeError("The pre-invoke hook must be a coroutine.")
 
         self._before_invoke = coro
@@ -552,7 +549,7 @@ class ApplicationCommand(_BaseCommand, Generic[CogT, P, T]):
         TypeError
             The coroutine passed is not actually a coroutine.
         """
-        if not asyncio.iscoroutinefunction(coro):
+        if not inspect.iscoroutinefunction(coro):
             raise TypeError("The post-invoke hook must be a coroutine.")
 
         self._after_invoke = coro
@@ -731,7 +728,7 @@ class SlashCommand(ApplicationCommand):
 
     def __init__(self, func: Callable, *args, **kwargs) -> None:
         super().__init__(func, **kwargs)
-        if not asyncio.iscoroutinefunction(func):
+        if not inspect.iscoroutinefunction(func):
             raise TypeError("Callback must be a coroutine.")
         self.callback = func
 
@@ -922,11 +919,9 @@ class SlashCommand(ApplicationCommand):
         return options
 
     def _is_typing_union(self, annotation):
-        return getattr(annotation, "__origin__", None) is Union or type(
-            annotation
-        ) is getattr(
-            types, "UnionType", Union
-        )  # type: ignore
+        return getattr(annotation, "__origin__", None) is Union or isinstance(
+            annotation, types.UnionType
+        )
 
     def _is_typing_optional(self, annotation):
         return self._is_typing_union(annotation) and type(None) in annotation.__args__  # type: ignore
@@ -1475,7 +1470,9 @@ class SlashCommandGroup(ApplicationCommand):
         """
 
         if self.parent is not None:
-            raise Exception("A subcommand group cannot be added to a subcommand group")
+            raise ClientException(
+                "A subcommand group cannot be added to a subcommand group"
+            )
 
         sub_command_group = SlashCommandGroup(
             name, description, guild_ids, parent=self, **kwargs
@@ -1525,6 +1522,32 @@ class SlashCommandGroup(ApplicationCommand):
             return group
 
         return inner
+
+    async def prepare(self, ctx: ApplicationContext) -> None:
+        # Resolve down to the actual leaf subcommand
+        leaf, data = self, ctx.interaction.data
+        while isinstance(leaf, SlashCommandGroup):
+            data = data["options"][0]
+            leaf = find(lambda x: x.name == data["name"], leaf.subcommands)
+
+        ctx.command = leaf
+
+        if not await self.can_run(ctx):
+            raise CheckFailure(
+                f"The check functions for the command {self.name} failed"
+            )
+
+        if self._max_concurrency is not None:
+            # For this application, context can be duck-typed as a Message
+            await self._max_concurrency.acquire(ctx)  # type: ignore # ctx instead of non-existent message
+
+        try:
+            self._prepare_cooldowns(ctx)
+            await self.call_before_hooks(ctx)
+        except:
+            if self._max_concurrency is not None:
+                await self._max_concurrency.release(ctx)  # type: ignore # ctx instead of non-existent message
+            raise
 
     async def _invoke(self, ctx: ApplicationContext) -> None:
         option = ctx.interaction.data["options"][0]
@@ -1678,7 +1701,7 @@ class ContextMenuCommand(ApplicationCommand):
 
     def __init__(self, func: Callable, *args, **kwargs) -> None:
         super().__init__(func, **kwargs)
-        if not asyncio.iscoroutinefunction(func):
+        if not inspect.iscoroutinefunction(func):
             raise TypeError("Callback must be a coroutine.")
         self.callback = func
 
@@ -1722,7 +1745,7 @@ class ContextMenuCommand(ApplicationCommand):
         try:
             next(params)
         except StopIteration:
-            cmd = "user" if type(self) == UserCommand else "message"
+            cmd = "user" if isinstance(self, UserCommand) else "message"
             raise ClientException(
                 f'Callback for {self.name} command is missing "{cmd}" parameter.'
             )

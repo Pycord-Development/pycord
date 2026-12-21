@@ -28,12 +28,14 @@ from __future__ import annotations
 import copy
 import datetime
 import unicodedata
+import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import (
     TYPE_CHECKING,
     Any,
     ClassVar,
+    Literal,
     NamedTuple,
     TypeVar,
     cast,
@@ -68,9 +70,15 @@ from .enums import (
     VoiceRegion,
     try_enum,
 )
-from .errors import ClientException, HTTPException, InvalidArgument, InvalidData
+from .errors import (
+    ClientException,
+    HTTPException,
+    InvalidArgument,
+    InvalidData,
+    ValidationError,
+)
 from .file import File
-from .flags import SystemChannelFlags
+from .flags import ChannelFlags, SystemChannelFlags
 from .incidents import IncidentsData
 from .integrations import Integration, _integration_factory
 from .invite import Invite
@@ -88,13 +96,17 @@ from .onboarding import Onboarding
 from .permissions import PermissionOverwrite
 from .raw_models import ChannelInfo
 from .role import Role, RoleColours
-from .scheduled_events import ScheduledEvent, ScheduledEventLocation
+from .scheduled_events import (
+    ScheduledEvent,
+    ScheduledEventEntityMetadata,
+    ScheduledEventLocation,
+)
 from .soundboard import SoundboardSound
 from .stage_instance import StageInstance
 from .sticker import GuildSticker
 from .threads import Thread, ThreadMember
 from .user import User
-from .utils import _D, _FETCHABLE
+from .utils import _D, _FETCHABLE, warn_deprecated
 from .welcome_screen import WelcomeScreen, WelcomeScreenChannel
 from .widget import Widget
 
@@ -103,8 +115,6 @@ __all__ = ("BanEntry", "Guild", "GuildRoleCounts", "VoiceServerRegion")
 MISSING = utils.MISSING
 
 if TYPE_CHECKING:
-    import datetime
-
     from .abc import Snowflake, SnowflakeTime
     from .channel import (
         CategoryChannel,
@@ -1462,6 +1472,9 @@ class Guild(Hashable):
         elif not isinstance(overwrites, dict):
             raise InvalidArgument("overwrites parameter expects a dict.")
 
+        if "flags" in options:
+            options["flags"] = options.pop("flags").value
+
         perms = []
         for target, perm in overwrites.items():
             if not isinstance(perm, PermissionOverwrite):
@@ -1493,6 +1506,40 @@ class Guild(Hashable):
             **options,
         )
 
+    @overload
+    async def create_text_channel(
+        self,
+        name: str,
+        *,
+        reason: str | None = ...,
+        category: CategoryChannel | None = ...,
+        position: int = ...,
+        topic: str = ...,
+        slowmode_delay: int = ...,
+        nsfw: bool = ...,
+        overwrites: dict[Role | Member, PermissionOverwrite] = ...,
+        default_thread_slowmode_delay: int | None = ...,
+        default_auto_archive_duration: int = ...,
+        spoiler: Literal[False] = ...,
+    ) -> TextChannel: ...
+
+    @overload
+    async def create_text_channel(
+        self,
+        name: str,
+        *,
+        reason: str | None = ...,
+        category: CategoryChannel | None = ...,
+        position: int = ...,
+        topic: str = ...,
+        slowmode_delay: int = ...,
+        nsfw: Literal[False] = ...,
+        overwrites: dict[Role | Member, PermissionOverwrite] = ...,
+        default_thread_slowmode_delay: int | None = ...,
+        default_auto_archive_duration: int = ...,
+        spoiler: bool = ...,
+    ) -> TextChannel: ...
+
     async def create_text_channel(
         self,
         name: str,
@@ -1506,6 +1553,7 @@ class Guild(Hashable):
         overwrites: dict[Role | Member, PermissionOverwrite] = MISSING,
         default_thread_slowmode_delay: int | None = MISSING,
         default_auto_archive_duration: int = MISSING,
+        spoiler: bool = MISSING,
     ) -> TextChannel:
         """|coro|
 
@@ -1545,6 +1593,10 @@ class Guild(Hashable):
             A value of `0` disables slowmode. The maximum value possible is `21600`.
         nsfw: :class:`bool`
             Whether the channel is marked as NSFW.
+
+            .. note::
+                Passing both this and ``spoiler`` as ``True`` will mark the channel as NSFW and ignore the spoiler flag.
+
         reason: :class:`str` | :obj:`None`
             The reason for creating this channel. Shows up on the audit log.
 
@@ -1557,6 +1609,13 @@ class Guild(Hashable):
             The default auto archive duration in minutes for threads created in this channel.
 
             .. versionadded:: 2.7
+        spoiler: :class:`bool`
+            Whether the channel is marked as a spoiler channel.
+
+            .. versionadded:: 2.9
+
+            .. note::
+                Passing both this and ``nsfw`` as ``True`` will mark the channel as NSFW and ignore the spoiler flag.
 
         Returns
         -------
@@ -1612,6 +1671,16 @@ class Guild(Hashable):
         if default_auto_archive_duration is not MISSING:
             options["default_auto_archive_duration"] = default_auto_archive_duration
 
+        if spoiler is not MISSING:
+            options["flags"] = ChannelFlags(is_spoiler_channel=spoiler)
+
+        if nsfw and spoiler:
+            warnings.warn(
+                "The NSFW setting is mutually exclusive with the spoiler setting. "
+                "The channel will be created as an NSFW channel.",
+                stacklevel=2,
+            )
+
         data = await self._create_channel(
             name,
             overwrites=overwrites,
@@ -1625,6 +1694,42 @@ class Guild(Hashable):
         # temporarily add to the cache
         self._channels[channel.id] = channel
         return channel
+
+    @overload
+    async def create_voice_channel(
+        self,
+        name: str,
+        *,
+        reason: str | None = ...,
+        category: CategoryChannel | None = ...,
+        position: int = ...,
+        bitrate: int = ...,
+        user_limit: int = ...,
+        rtc_region: VoiceRegion | None = ...,
+        video_quality_mode: VideoQualityMode = ...,
+        overwrites: dict[Role | Member, PermissionOverwrite] = ...,
+        slowmode_delay: int = ...,
+        nsfw: bool = ...,
+        spoiler: Literal[False] = ...,
+    ) -> VoiceChannel: ...
+
+    @overload
+    async def create_voice_channel(
+        self,
+        name: str,
+        *,
+        reason: str | None = ...,
+        category: CategoryChannel | None = ...,
+        position: int = ...,
+        bitrate: int = ...,
+        user_limit: int = ...,
+        rtc_region: VoiceRegion | None = ...,
+        video_quality_mode: VideoQualityMode = ...,
+        overwrites: dict[Role | Member, PermissionOverwrite] = ...,
+        slowmode_delay: int = ...,
+        nsfw: Literal[False] = ...,
+        spoiler: bool = ...,
+    ) -> VoiceChannel: ...
 
     async def create_voice_channel(
         self,
@@ -1640,6 +1745,7 @@ class Guild(Hashable):
         overwrites: dict[Role | Member, PermissionOverwrite] = MISSING,
         slowmode_delay: int = MISSING,
         nsfw: bool = MISSING,
+        spoiler: bool = MISSING,
     ) -> VoiceChannel:
         """|coro|
 
@@ -1689,6 +1795,17 @@ class Guild(Hashable):
 
             .. versionadded:: 2.7
 
+            .. note::
+                Passing both this and ``spoiler`` as ``True`` will mark the channel as NSFW and ignore the spoiler flag.
+
+        spoiler: :class:`bool`
+            Whether the channel is marked as a spoiler channel.
+
+            .. versionadded:: 2.9
+
+            .. note::
+                Passing both this and ``nsfw`` as ``True`` will mark the channel as NSFW and ignore the spoiler flag.
+
         Returns
         -------
         :class:`VoiceChannel`
@@ -1724,6 +1841,16 @@ class Guild(Hashable):
 
         if nsfw is not MISSING:
             options["nsfw"] = nsfw
+
+        if spoiler is not MISSING:
+            options["flags"] = ChannelFlags(is_spoiler_channel=spoiler)
+
+        if nsfw and spoiler:
+            warnings.warn(
+                "The NSFW setting is mutually exclusive with the spoiler setting. "
+                "The channel will be created as an NSFW channel.",
+                stacklevel=2,
+            )
 
         data = await self._create_channel(
             name,
@@ -1868,6 +1995,46 @@ class Guild(Hashable):
         self._channels[channel.id] = channel
         return channel
 
+    @overload
+    async def create_forum_channel(
+        self,
+        name: str,
+        *,
+        reason: str | None = ...,
+        category: CategoryChannel | None = ...,
+        position: int = ...,
+        topic: str = ...,
+        slowmode_delay: int = ...,
+        nsfw: bool = ...,
+        overwrites: dict[Role | Member, PermissionOverwrite] = ...,
+        default_reaction_emoji: GuildEmoji | int | str = ...,
+        available_tags: list[ForumTag] = ...,
+        default_sort_order: SortOrder | None = ...,
+        default_thread_slowmode_delay: int | None = ...,
+        default_auto_archive_duration: int = ...,
+        spoiler: Literal[False] = ...,
+    ) -> ForumChannel: ...
+
+    @overload
+    async def create_forum_channel(
+        self,
+        name: str,
+        *,
+        reason: str | None = ...,
+        category: CategoryChannel | None = ...,
+        position: int = ...,
+        topic: str = ...,
+        slowmode_delay: int = ...,
+        nsfw: Literal[False] = ...,
+        overwrites: dict[Role | Member, PermissionOverwrite] = ...,
+        default_reaction_emoji: GuildEmoji | int | str = ...,
+        available_tags: list[ForumTag] = ...,
+        default_sort_order: SortOrder | None = ...,
+        default_thread_slowmode_delay: int | None = ...,
+        default_auto_archive_duration: int = ...,
+        spoiler: bool = ...,
+    ) -> ForumChannel: ...
+
     async def create_forum_channel(
         self,
         name: str,
@@ -1884,6 +2051,7 @@ class Guild(Hashable):
         default_sort_order: SortOrder | None = MISSING,
         default_thread_slowmode_delay: int | None = MISSING,
         default_auto_archive_duration: int = MISSING,
+        spoiler: bool = MISSING,
     ) -> ForumChannel:
         """|coro|
 
@@ -1923,6 +2091,10 @@ class Guild(Hashable):
             A value of ``0`` disables slowmode. The maximum value possible is ``21600``.
         nsfw: :class:`bool`
             Whether the channel is marked as NSFW.
+
+            .. note::
+                Passing both this and ``spoiler`` as ``True`` will mark the channel as NSFW and ignore the spoiler flag.
+
         reason: :class:`str` | :obj:`None`
             The reason for creating this channel. Shows up on the audit log.
         default_reaction_emoji: :class:`GuildEmoji` | :class:`int` | :class:`str` | :obj:`None`
@@ -1951,6 +2123,13 @@ class Guild(Hashable):
             The default auto archive duration in minutes for threads created in this channel.
 
             .. versionadded:: 2.7
+        spoiler: :class:`bool`
+            Whether the channel is marked as a spoiler channel.
+
+            .. versionadded:: 2.9
+
+            .. note::
+                Passing both this and ``nsfw`` as ``True`` will mark the channel as NSFW and ignore the spoiler flag.
 
         Returns
         -------
@@ -2013,6 +2192,16 @@ class Guild(Hashable):
 
         if default_auto_archive_duration is not MISSING:
             options["default_auto_archive_duration"] = default_auto_archive_duration
+
+        if spoiler is not MISSING:
+            options["flags"] = ChannelFlags(is_spoiler_channel=spoiler)
+
+        if nsfw and spoiler:
+            warnings.warn(
+                "The NSFW setting is mutually exclusive with the spoiler setting. "
+                "The channel will be created as an NSFW channel.",
+                stacklevel=2,
+            )
 
         if default_reaction_emoji is not MISSING:
             if isinstance(
@@ -2140,6 +2329,7 @@ class Guild(Hashable):
         preferred_locale: str = MISSING,
         rules_channel: TextChannel | None = MISSING,
         public_updates_channel: TextChannel | None = MISSING,
+        safety_alerts_channel: TextChannel | None = MISSING,
         premium_progress_bar_enabled: bool = MISSING,
         disable_invites: bool = MISSING,
         discoverable: bool = MISSING,
@@ -2161,6 +2351,9 @@ class Guild(Hashable):
 
         .. versionchanged:: 2.0
             The newly updated guild is returned.
+
+        .. versionchanged:: 2.9
+            The `safety_alerts_channel` keyword-only parameter was added.
 
         Parameters
         ----------
@@ -2215,6 +2408,12 @@ class Guild(Hashable):
             The new channel that is used for public updates from Discord. This is only available to
             guilds that contain ``PUBLIC`` in :attr:`Guild.features`. Could be ``None`` for no
             public updates channel.
+        safety_alerts_channel: :class:`TextChannel` | :obj:`None`
+            The new channel where admins and moderators of Community guilds receive safety alerts from Discord.
+            This is only available to guilds that contain ``COMMUNITY`` in :attr:`Guild.features`.
+            Could be ``None`` for no safety alerts channel.
+
+            .. versionadded:: 2.9
         premium_progress_bar_enabled: :class:`bool`
             Whether the guild should have premium progress bar enabled.
         disable_invites: :class:`bool`
@@ -2312,6 +2511,12 @@ class Guild(Hashable):
                 fields["public_updates_channel_id"] = public_updates_channel
             else:
                 fields["public_updates_channel_id"] = public_updates_channel.id
+
+        if safety_alerts_channel is not MISSING:
+            if safety_alerts_channel is None:
+                fields["safety_alerts_channel_id"] = safety_alerts_channel
+            else:
+                fields["safety_alerts_channel_id"] = safety_alerts_channel.id
 
         if verification_level is not MISSING:
             if not isinstance(verification_level, VerificationLevel):
@@ -4100,7 +4305,7 @@ class Guild(Hashable):
 
         Raises
         ------
-        asyncio.TimeoutError
+        TimeoutError
             The query timed out waiting for the members.
         ValueError
             Invalid parameters were passed to the function
@@ -4300,11 +4505,15 @@ class Guild(Hashable):
                 if not event.get("creator", None)
                 else self.get_member(event.get("creator_id"))
             )
-            result.append(
-                ScheduledEvent(
-                    state=self._state, guild=self, creator=creator, data=event
-                )
+            scheduled_event = ScheduledEvent(
+                state=self._state, guild=self, creator=creator, data=event
             )
+            old_event = self._scheduled_events.get(scheduled_event.id)
+            if old_event is not None:
+                scheduled_event._cached_subscribers = (
+                    old_event._cached_subscribers.copy()
+                )
+            result.append(scheduled_event)
 
         self._scheduled_events_from_list(result)
         return result
@@ -4355,10 +4564,9 @@ class Guild(Hashable):
         )
 
         old_event = self._scheduled_events.get(event.id)
-        if old_event:
-            self._scheduled_events[event.id] = event
-        else:
-            self._add_scheduled_event(event)
+        if old_event is not None:
+            event._cached_subscribers = old_event._cached_subscribers.copy()
+        self._add_scheduled_event(event)
 
         return event
 
@@ -4377,6 +4585,7 @@ class Guild(Hashable):
         """
         return self._scheduled_events.get(event_id)
 
+    @overload
     async def create_scheduled_event(
         self,
         *,
@@ -4384,13 +4593,52 @@ class Guild(Hashable):
         description: str = MISSING,
         start_time: datetime.datetime,
         end_time: datetime.datetime = MISSING,
-        location: str | int | VoiceChannel | StageChannel | ScheduledEventLocation,
+        location: (
+            str | int | VoiceChannel | StageChannel | ScheduledEventLocation
+        ) = MISSING,
         privacy_level: ScheduledEventPrivacyLevel = ScheduledEventPrivacyLevel.guild_only,
+        reason: str | None = None,
+        image: bytes = MISSING,
+    ) -> ScheduledEvent | None: ...
+
+    @overload
+    async def create_scheduled_event(
+        self,
+        *,
+        name: str,
+        description: str = MISSING,
+        start_time: datetime.datetime,
+        end_time: datetime.datetime = MISSING,
+        entity_type: ScheduledEventLocationType = MISSING,
+        entity_metadata: ScheduledEventEntityMetadata | None = MISSING,
+        channel: VoiceChannel | StageChannel | Object = MISSING,
+        privacy_level: ScheduledEventPrivacyLevel = MISSING,
+        reason: str | None = None,
+        image: bytes = MISSING,
+    ) -> ScheduledEvent | None: ...
+
+    async def create_scheduled_event(
+        self,
+        *,
+        name: str,
+        description: str = MISSING,
+        start_time: datetime.datetime,
+        end_time: datetime.datetime = MISSING,
+        location: (
+            str | int | VoiceChannel | StageChannel | ScheduledEventLocation
+        ) = MISSING,
+        entity_type: ScheduledEventLocationType = MISSING,
+        entity_metadata: ScheduledEventEntityMetadata | None = MISSING,
+        channel: VoiceChannel | StageChannel | Object = MISSING,
+        privacy_level: ScheduledEventPrivacyLevel = MISSING,
         reason: str | None = None,
         image: bytes = MISSING,
     ) -> ScheduledEvent | None:
         """|coro|
         Creates a scheduled event.
+
+        For EXTERNAL events, ``entity_metadata`` with a location and ``end_time`` are required.
+        For STAGE_INSTANCE or VOICE events, ``channel`` is required.
 
         Parameters
         ----------
@@ -4402,12 +4650,26 @@ class Guild(Hashable):
             A datetime object of when the scheduled event is supposed to start.
         end_time: :class:`datetime.datetime` | :obj:`None`
             A datetime object of when the scheduled event is supposed to end.
+            Required for EXTERNAL events.
+        entity_type: :class:`ScheduledEventLocationType`
+            The type of scheduled event (STAGE_INSTANCE, VOICE, or EXTERNAL).
+        entity_metadata: :class:`ScheduledEventEntityMetadata` | :obj:`None`
+            The entity metadata (required for EXTERNAL events with a location).
+        channel: :class:`VoiceChannel` | :class:`StageChannel` | :class:`Object`
+            The channel to host STAGE_INSTANCE or VOICE events in.
+            Use :class:`Object` if you only have the channel's ID.
         location: :class:`ScheduledEventLocation`
             The location of where the event is happening.
+
+            .. deprecated:: 2.9
+                Use ``entity_type`` with ``entity_metadata`` or ``channel`` instead.
         privacy_level: :class:`ScheduledEventPrivacyLevel`
             The privacy level of the event. Currently, the only possible value
-            is :attr:`ScheduledEventPrivacyLevel.guild_only`, which is default,
-            so there is no need to change this parameter.
+            is :attr:`ScheduledEventPrivacyLevel.guild_only`, which is default.
+
+            .. deprecated:: 2.9
+                Omit this parameter, it always defaults to
+                :attr:`ScheduledEventPrivacyLevel.guild_only`.
         reason: :class:`str` | :obj:`None`
             The reason to show in the audit log.
         image: :class:`bytes` | :obj:`None`
@@ -4424,33 +4686,77 @@ class Guild(Hashable):
             You do not have the Manage Events permission.
         HTTPException
             The operation failed.
+        ValidationError
+            Invalid parameters for the event type.
         """
-        payload: dict[str, str | int] = {
+        if location is MISSING and entity_type is MISSING:
+            raise TypeError("Either location or entity_type must be provided.")
+
+        if location is not MISSING:
+            warn_deprecated("location", "entity_metadata", "2.9", "3.0")
+            if entity_metadata is MISSING:
+                if not isinstance(location, ScheduledEventLocation):
+                    location = ScheduledEventLocation(
+                        state=self._state,
+                        value=location,
+                        _suppress_deprecation=True,
+                    )
+                if entity_type is MISSING:
+                    entity_type = location.type
+                if location.type == ScheduledEventLocationType.external:
+                    entity_metadata = ScheduledEventEntityMetadata(str(location))
+                else:
+                    channel = location.value
+
+        if entity_type is MISSING or entity_type is None:
+            raise TypeError(
+                "entity_type could not be resolved. Pass entity_type explicitly "
+                + "or provide a location with a resolvable type."
+            )
+
+        if privacy_level is not MISSING:
+            warn_deprecated("privacy_level", since="2.9")
+            resolved_privacy_level = privacy_level
+        else:
+            resolved_privacy_level = ScheduledEventPrivacyLevel.guild_only
+
+        payload: dict[str, str | int | None] = {
             "name": name,
             "scheduled_start_time": start_time.isoformat(),
-            "privacy_level": int(privacy_level),
+            "entity_type": int(entity_type),
+            "privacy_level": int(resolved_privacy_level),
         }
-
-        if not isinstance(location, ScheduledEventLocation):
-            location = ScheduledEventLocation(state=self._state, value=location)
-
-        payload["entity_type"] = location.type.value
-
-        if location.type == ScheduledEventLocationType.external:
-            payload["channel_id"] = None
-            payload["entity_metadata"] = {"location": location.value}
-        else:
-            payload["channel_id"] = location.value.id
-            payload["entity_metadata"] = None
-
-        if description is not MISSING:
-            payload["description"] = description
 
         if end_time is not MISSING:
             payload["scheduled_end_time"] = end_time.isoformat()
 
+        if description is not MISSING:
+            payload["description"] = description
+
         if image is not MISSING:
             payload["image"] = utils._bytes_to_base64_data(image)
+
+        if entity_type == ScheduledEventLocationType.external:
+            if entity_metadata is MISSING or entity_metadata is None:
+                raise ValidationError(
+                    "entity_metadata with a location is required for external events."
+                )
+            if not entity_metadata.location:
+                raise ValidationError(
+                    "entity_metadata.location cannot be empty for external events."
+                )
+            if end_time is MISSING:
+                raise ValidationError("end_time is required for external events.")
+
+            payload["channel_id"] = None
+            payload["entity_metadata"] = entity_metadata.to_payload()
+        else:
+            if channel is MISSING:
+                raise ValidationError(
+                    "channel is required for stage_instance and voice events."
+                )
+
+            payload["channel_id"] = channel.id
 
         data = await self._state.http.create_scheduled_event(
             guild_id=self.id, reason=reason, **payload

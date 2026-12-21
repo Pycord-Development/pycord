@@ -2697,3 +2697,48 @@ of :class:`enum.Enum`.
     .. attribute:: read_only
 
         Represents the team read only role.
+
+.. class:: FileType
+    Represents the allowed file types in an attachment option or component. The types are subject to change based on what is supported on Discord clients.
+
+    .. versionadded:: 2.9
+
+    .. attribute:: image
+
+        Allow image files. This includes ``.png``, ``.gif``, ``.jpg``, ``.jpeg``, ``.jfif``, ``.webp``, and ``.avif`` file extensions.
+
+    .. attribute:: video
+
+        Allow video files. This includes ``.mp4``, ``.mov``, ``.qt``, and ``.webm`` file extensions.
+
+    .. attribute:: audio
+
+        Allow audio files. This includes ``.mp3``, ``.m4a``, ``.wav``, ``.ogg``, ``.opus``, and ``.flac`` file extensions.
+
+
+.. class:: ThumbnailSize
+    :canonical: discord.enums.ThumbnailSize
+
+    Represents the size and scaling of a :class:`~discord.ui.Thumbnail` component.
+
+    .. versionadded:: 2.9
+
+    .. attribute:: large_responsive
+
+        A large thumbnail that reduces to :attr:`medium` if necessary.
+
+    .. attribute:: large
+
+        A large thumbnail.
+
+    .. attribute:: medium_responsive
+
+        A medium thumbnail that reduces to :attr:`small` if necessary.
+
+    .. attribute:: medium
+
+        A medium thumbnail.
+
+    .. attribute:: small
+
+        A small thumbnail.

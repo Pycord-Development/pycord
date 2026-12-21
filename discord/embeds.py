@@ -26,9 +26,9 @@ DEALINGS IN THE SOFTWARE.
 from __future__ import annotations
 
 import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Self
 
-from typing_extensions import Self, override
+from typing_extensions import override
 
 from . import utils
 from .colour import Colour
@@ -203,7 +203,7 @@ class EmbedMedia:  # Thumbnail, Image, Video
 
     @override
     def __repr__(self) -> str:
-        return f"<EmbedMedia url={self.url!r} proxy_url={self.proxy_url!r}> height={self.height!r} width={self.width!r}>"
+        return f"<EmbedMedia url={self.url!r} proxy_url={self.proxy_url!r} height={self.height!r} width={self.width!r}>"
 
 
 class EmbedProvider:
@@ -1063,11 +1063,11 @@ class Embed:
         if self._timestamp is not None:
             if self._timestamp.tzinfo:
                 result["timestamp"] = self._timestamp.astimezone(
-                    tz=datetime.timezone.utc
+                    tz=datetime.UTC
                 ).isoformat()
             else:
                 result["timestamp"] = self._timestamp.replace(
-                    tzinfo=datetime.timezone.utc
+                    tzinfo=datetime.UTC
                 ).isoformat()
 
         # add in the raw attributes

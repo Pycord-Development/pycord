@@ -25,9 +25,7 @@ DEALINGS IN THE SOFTWARE.
 
 from __future__ import annotations
 
-from typing import Literal
-
-from typing_extensions import NotRequired, TypedDict
+from typing import Literal, NotRequired, TypedDict
 
 from ..enums import SortOrder
 from ..flags import ChannelFlags
@@ -97,7 +95,7 @@ class ForumChannel(_BaseGuildChannel, _TextChannelOptional):
     available_tags: NotRequired[list[ForumTag] | None]
     default_reaction_emoji: NotRequired[DefaultReaction | None]
     default_sort_order: NotRequired[SortOrder | None]
-    flags: ChannelFlags
+    flags: int
 
 
 class NewsChannel(_BaseGuildChannel, _TextChannelOptional):
