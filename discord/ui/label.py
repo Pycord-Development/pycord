@@ -523,7 +523,7 @@ class Label(ModalItem[M]):
         :meth:`set_item` method, instead.
 
         .. versionadded:: 2.9
-        
+
         Parameters
         ----------
         custom_id: :class:`str` | :obj:`None`

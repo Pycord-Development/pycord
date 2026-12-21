@@ -75,9 +75,9 @@ class Container(ViewItem[V]):
         The initial items in this container.
     colour: :class:`Colour` | :class:`int` | :obj:`None`
         The accent colour of the container. Also has aliases ``color``, ``accent_colour``, and ``accent_color``.
-        
+
         .. versionchanged:: 2.9
-        
+
             Added ``accent_colour`` and ``accent_color`` as aliases.
     spoiler: :class:`bool` | :obj:`None`
         Whether this container has the spoiler overlay.
