@@ -626,15 +626,17 @@ class IntegrationTypesConfig:
     ) -> IntegrationTypesConfig | None:
         if data is None:
             return None
-        guild_ctx = None
-        user_ctx = None
         if "0" in data:
             guild_ctx = cls._decode_ctx(data["0"])
+        else:
+            guild_ctx = utils.MISSING
         if "1" in data:
             user_ctx = cls._decode_ctx(data["1"])
+        else:
+            user_ctx = utils.MISSING
         return cls(
-            guild=guild_ctx or utils.MISSING,
-            user=user_ctx or utils.MISSING,
+            guild=guild_ctx,
+            user=user_ctx,
         )
 
     @staticmethod
