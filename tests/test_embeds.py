@@ -41,7 +41,7 @@ FOOTER_ICON = "https://cdn.discordapp.com/embed/avatars/3.png"
 IMAGE_URL = "https://cdn.discordapp.com/embed/avatars/0.png"
 THUMBNAIL_URL = "https://cdn.discordapp.com/embed/avatars/1.png"
 COLOUR = 0x8A2BE2
-TIMESTAMP = datetime.datetime(2026, 1, 2, 3, 4, 5, 678000, tzinfo=datetime.timezone.utc)
+TIMESTAMP = datetime.datetime(2026, 1, 2, 3, 4, 5, 678000, tzinfo=datetime.UTC)
 FIELDS = [
     ("Inline 1", "a", True),
     ("Inline 2", "b", True),
