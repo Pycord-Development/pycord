@@ -73,6 +73,8 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3364](https://github.com/Pycord-Development/pycord/pull/3364))
 - `Attachment.expires_at` and `Attachment.issued_at` now return timezone-aware datetime objects
   instead of naive ones. ([#3400](https://github.com/Pycord-Development/pycord/pull/3400))
+- Changed how `Embed.from_dict()` works internally, which may cause embed subclasses with custom
+  constructors to break. ([#3446](https://github.com/Pycord-Development/pycord/pull/3446)
 
 ### Fixed
 
