@@ -33,14 +33,17 @@ import logging
 import sys
 import traceback
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Coroutine, Generator, Mapping
+from collections.abc import Callable, Generator, Hashable, Mapping
 from typing import (
     TYPE_CHECKING,
     Any,
     Literal,
+    TypeAlias,
     TypedDict,
     TypeVar,
 )
+
+from typing_extensions import override
 
 from .client import Client
 from .cog import CogMixin
@@ -59,6 +62,7 @@ from .errors import CheckFailure, DiscordException
 from .interactions import Interaction
 from .shard import AutoShardedClient
 from .types.interactions import ApplicationCommand as ApplicationCommandPayload
+from .types.interactions import ApplicationCommandOption
 from .user import User
 from .utils import MISSING, async_all, find, get
 
@@ -72,8 +76,6 @@ if TYPE_CHECKING:
     from .permissions import Permissions
 
 C = TypeVar("C", bound=MessageCommand | SlashCommand | UserCommand)
-CoroFunc = Callable[..., Coroutine[Any, Any, Any]]
-CFT = TypeVar("CFT", bound=CoroFunc)
 
 __all__ = (
     "ApplicationCommandMixin",
@@ -82,6 +84,172 @@ __all__ = (
 )
 
 _log = logging.getLogger(__name__)
+
+
+class DefaultComparison:
+    """
+    Comparison rule for when there are multiple default values that should be considered equivalent when comparing 2 objects.
+    Allows for a custom check to be passed for further control over equality.
+
+    Attributes
+    ----------
+    _defaults: :class:`tuple`[object, ...]
+        The values that should be considered equivalent to each other
+    _callback: Callable[[object, object], bool]
+        A callable that will do additional comparison on the objects if neither are a default value.
+        Defaults to a `==` comparison.
+        It should accept local and remote command objects as arguments and return True if they should be considered equivalent
+        and False otherwise.
+    """
+
+    def __init__(
+        self,
+        defaults: tuple[object, ...],
+        callback: Callable[[object, object], bool] = lambda x, y: x == y,
+    ):
+        self._defaults: tuple[object, ...] = defaults
+        self._callback: Callable[[object, object], bool] = callback
+
+    def _check_defaults(self, local: object, remote: object) -> bool | None:
+        defaults = (local in self._defaults) + (remote in self._defaults)
+        if defaults == 2:
+            # Both are COMMAND_DEFAULTS, so they can be counted as the same
+            return True
+        elif defaults == 0:
+            # Neither are COMMAND_DEFAULTS so the callback has to be used
+            return None
+        else:
+            # Only one is a default, so the command must be out of sync
+            return False
+
+    def check(self, local: object, remote: object) -> bool:
+        """
+        Compares the local and remote objects.
+
+        Returns
+        -------
+        bool
+            True if local and remote are deemed to be equivalent. False otherwise.
+        """
+        if (rtn := self._check_defaults(local, remote)) is not None:
+            return rtn
+        else:
+            return self._callback(local, remote)
+
+
+class DefaultSetComparison(DefaultComparison):
+    """This subclass should be used when the attribute is an Iterable in normal usage, and the order does not matter."""
+
+    @override
+    def check(
+        self,
+        local: MISSING | None | set[object] | list[Hashable],
+        remote: MISSING | None | set[object] | list[Hashable],
+    ) -> bool:
+        """Convert the passed elements to sets if possible, otherwise pass them as is. This relies on the fact that None and discord.MISSING are not converted to sets."""
+        if isinstance(local, list):
+            local = set(local)
+        if isinstance(remote, list):
+            remote = set(remote)
+        return super().check(local, remote)
+
+
+NestedComparison: TypeAlias = dict[str, "NestedComparison | DefaultComparison"]
+
+
+def _compare_defaults(
+    obj: Mapping[str, object] | object,
+    match: Mapping[str, object] | object,
+    schema: NestedComparison,
+) -> bool:
+    if not isinstance(match, Mapping) or not isinstance(obj, Mapping):
+        return obj == match
+    for field, comparison in schema.items():
+        remote = match.get(field, MISSING)
+        local = obj.get(field, MISSING)
+        if isinstance(comparison, dict):
+            if not _compare_defaults(local, remote, comparison):
+                return False
+        elif isinstance(comparison, DefaultComparison):
+            if not comparison.check(local, remote):
+                return False
+    return True
+
+
+OPTION_DEFAULT_VALUES = ([], MISSING)
+
+
+def _option_comparison_check(local: list[object], remote: list[object]) -> bool:
+    matching = (local in OPTION_DEFAULT_VALUES) + (remote in OPTION_DEFAULT_VALUES)
+    if matching == 2:
+        return True
+    elif matching == 1:
+        return False
+    else:
+        return len(local) == len(remote) and all(
+            _compare_defaults(local[x], remote[x], COMMAND_OPTION_DEFAULTS)
+            for x in range(len(local))
+        )
+
+
+CHOICES_DEFAULT_VALUES = ([], MISSING)
+
+
+def _choices_comparison_check(local: list[object], remote: list[object]) -> bool:
+    matching = (local in CHOICES_DEFAULT_VALUES) + (remote in CHOICES_DEFAULT_VALUES)
+    if matching == 2:
+        return True
+    elif matching == 1:
+        return False
+    else:
+        return len(local) == len(remote) and all(
+            _compare_defaults(local[x], remote[x], OPTIONS_CHOICES_DEFAULTS)
+            for x in range(len(local))
+        )
+
+
+COMMAND_DEFAULTS: NestedComparison = {
+    "type": DefaultComparison((1, MISSING)),
+    "name": DefaultComparison(()),
+    "description": DefaultComparison((MISSING,)),
+    "name_localizations": DefaultComparison((None, {}, MISSING)),
+    "description_localizations": DefaultComparison((None, {}, MISSING)),
+    "options": DefaultComparison(OPTION_DEFAULT_VALUES, _option_comparison_check),
+    "default_member_permissions": DefaultComparison((None, MISSING)),
+    "nsfw": DefaultComparison((False, MISSING)),
+    # integration_types gets set in ApplicationCommandMixin._get_command_defaults
+    "contexts": DefaultSetComparison((None, MISSING)),
+}
+SUBCOMMAND_DEFAULTS: NestedComparison = {
+    "type": DefaultComparison(()),
+    "name": DefaultComparison(()),
+    "description": DefaultComparison(()),
+    "name_localizations": DefaultComparison((None, {}, MISSING)),
+    "description_localizations": DefaultComparison((None, {}, MISSING)),
+    "options": DefaultComparison(OPTION_DEFAULT_VALUES, _option_comparison_check),
+}
+PARENT_SUBCOMMAND_DEFAULTS: NestedComparison = SUBCOMMAND_DEFAULTS.copy()
+del PARENT_SUBCOMMAND_DEFAULTS["options"]
+COMMAND_OPTION_DEFAULTS: NestedComparison = {
+    "type": DefaultComparison(()),
+    "name": DefaultComparison(()),
+    "description": DefaultComparison(()),
+    "name_localizations": DefaultComparison((None, {}, MISSING)),
+    "description_localizations": DefaultComparison((None, {}, MISSING)),
+    "required": DefaultComparison((False, MISSING)),
+    "choices": DefaultComparison(CHOICES_DEFAULT_VALUES, _choices_comparison_check),
+    "channel_types": DefaultComparison(([], MISSING)),
+    "min_value": DefaultComparison((MISSING,)),
+    "max_value": DefaultComparison((MISSING,)),
+    "min_length": DefaultComparison((MISSING,)),
+    "max_length": DefaultComparison((MISSING,)),
+    "autocomplete": DefaultComparison((MISSING, False)),
+}
+OPTIONS_CHOICES_DEFAULTS: NestedComparison = {
+    "name": DefaultComparison(()),
+    "name_localizations": DefaultComparison((None, {}, MISSING)),
+    "value": DefaultComparison(()),
+}
 
 
 class ApplicationCommandMixin(ABC):
@@ -242,6 +410,22 @@ class ApplicationCommandMixin(ABC):
                     return
                 return command
 
+    async def _get_command_defaults(self) -> NestedComparison:
+        app_info = await self._bot.application_info()
+        integration_contexts = app_info.integration_types_config._to_payload().keys()
+
+        if len(integration_contexts) == 0:
+            integration_contexts = {
+                IntegrationType.guild_install.value,
+                IntegrationType.user_install.value,
+            }
+
+        command_defaults = COMMAND_DEFAULTS.copy()
+        command_defaults["integration_types"] = DefaultSetComparison(
+            (MISSING, integration_contexts)
+        )
+        return command_defaults
+
     async def get_desynced_commands(
         self,
         guild_id: int | None = None,
@@ -272,83 +456,47 @@ class ApplicationCommandMixin(ABC):
             respectively contain the command and the action to perform. Other keys may also be present depending on
             the action, including ``id``.
         """
-
         # We can suggest the user to upsert, edit, delete, or bulk upsert the commands
 
-        def _check_command(cmd: ApplicationCommand, match: Mapping[str, Any]) -> bool:
+        updated_command_defaults = await self._get_command_defaults()
+        updated_parent_command_defaults = updated_command_defaults.copy()
+        del updated_parent_command_defaults["options"]
+
+        def _check_command(
+            cmd: ApplicationCommand,
+            match: ApplicationCommandPayload | ApplicationCommandOption,
+        ) -> bool:
+            """Returns True If Commands Are Equivalent"""
             if isinstance(cmd, SlashCommandGroup):
-                if len(cmd.subcommands) != len(match.get("options", [])):
-                    return True
-                for i, subcommand in enumerate(cmd.subcommands):
-                    match_ = next(
-                        (
-                            data
-                            for data in match["options"]
-                            if data["name"] == subcommand.name
-                        ),
-                        MISSING,
+                # Check the fields relevant to the parent command
+                if cmd.parent is None:
+                    parent_equality = _compare_defaults(
+                        cmd.to_dict(), match, updated_parent_command_defaults
                     )
-                    if match_ is not MISSING and _check_command(subcommand, match_):
-                        return True
+                else:
+                    parent_equality = _compare_defaults(
+                        cmd.to_dict(), match, PARENT_SUBCOMMAND_DEFAULTS
+                    )
+                # Return early if the parent commands have a difference
+                if not parent_equality:
+                    return False
+                # Then check the subcommands
+                if len(cmd.subcommands) != len(match.get("options", [])):
+                    return False
+                for i, subcommand in enumerate(cmd.subcommands):
+                    match_ = find(
+                        lambda x: x["name"] == subcommand.name, match["options"]
+                    )
+                    if match_ is None or not _check_command(subcommand, match_):
+                        return False
+                return True
             else:
-                as_dict = cmd.to_dict()
-                to_check = {
-                    "nsfw": None,
-                    "default_member_permissions": None,
-                    "name": None,
-                    "description": None,
-                    "name_localizations": None,
-                    "description_localizations": None,
-                    "options": [
-                        "type",
-                        "name",
-                        "description",
-                        "autocomplete",
-                        "choices",
-                        "name_localizations",
-                        "description_localizations",
-                    ],
-                    "contexts": None,
-                    "integration_types": None,
-                }
-                for check, value in to_check.items():
-                    if isinstance(to_check[check], list):
-                        # We need to do some falsy conversion here
-                        # The API considers False (autocomplete) and [] (choices) to be falsy values
-                        falsy_vals = (False, [])
-                        for opt in value:
-                            cmd_vals = (
-                                [val.get(opt, MISSING) for val in as_dict[check]]
-                                if check in as_dict
-                                else []
-                            )
-                            for i, val in enumerate(cmd_vals):
-                                if val in falsy_vals:
-                                    cmd_vals[i] = MISSING
-                            if match.get(
-                                check, MISSING
-                            ) is not MISSING and cmd_vals != [
-                                val.get(opt, MISSING) for val in match[check]
-                            ]:
-                                # We have a difference
-                                return True
-                    elif (attr := getattr(cmd, check, None)) != (
-                        found := match.get(check)
-                    ):
-                        # We might have a difference
-                        if "localizations" in check and bool(attr) == bool(found):
-                            # unlike other attrs, localizations are MISSING by default
-                            continue
-                        if (
-                            check == "default_permission"
-                            and attr is True
-                            and found is None
-                        ):
-                            # This is a special case
-                            # TODO: Remove for perms v2
-                            continue
-                        return True
-            return False
+                if cmd.parent is None:
+                    return _compare_defaults(
+                        cmd.to_dict(), match, updated_command_defaults
+                    )
+                else:
+                    return _compare_defaults(cmd.to_dict(), match, SUBCOMMAND_DEFAULTS)
 
         return_value: list[_CommandSyncAction] = []
         cmds = self.pending_application_commands.copy()
@@ -379,10 +527,11 @@ class ApplicationCommandMixin(ABC):
         # First let's check if the commands we have locally are the same as the ones on discord
         for cmd in pending:
             match = registered_commands_dict.get(cmd.name)
+            # We don't have this command registered
             if match is None:
-                # We don't have this command registered
                 return_value.append({"command": cmd, "action": "upsert"})
-            elif _check_command(cmd, match):
+            # We have a different version of the command then Discord
+            elif not _check_command(cmd, match):
                 return_value.append(
                     {
                         "command": cmd,
@@ -390,8 +539,8 @@ class ApplicationCommandMixin(ABC):
                         "id": int(registered_commands_dict[cmd.name]["id"]),
                     }
                 )
+            # We have this command registered and it's the same
             else:
-                # We have this command registered but it's the same
                 return_value.append(
                     {"command": cmd, "action": None, "id": int(match["id"])}
                 )
