@@ -71,9 +71,10 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Changed
 
-- `UnfurledMediaItem.flags` now uses `UnfurledMediaItemFlags` instead of `AttachmentFlags`.
-  Use `is_animated` for the media's animation flag; attachment-only flags such as `is_clip`
-  are not available on unfurled media items. ([#3438](https://github.com/Pycord-Development/pycord/pull/3438))
+- `UnfurledMediaItem.flags` now uses `UnfurledMediaItemFlags` instead of `AttachmentFlags`. Use
+  `is_animated` for the media's animation flag; attachment-only flags such as `is_clip` are not
+  available on unfurled media items.
+  ([#3438](https://github.com/Pycord-Development/pycord/pull/3438))
 - Simplified and optimised the `utils.get()` function.
   ([#3283](https://github.com/Pycord-Development/pycord/pull/3283))
 - Changed `Label.set_radio_group()` and `Label.set_file_upload()` to no longer accept a nullable
