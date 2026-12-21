@@ -40,6 +40,14 @@ These changes are available on the `master` branch, but have not yet been releas
 - Added `ChannelFlags.channel_obfuscated` and `GuildChannel.obfuscated`.
   ([#3134](https://github.com/Pycord-Development/pycord/pull/3134))
   ([#3352](https://github.com/Pycord-Development/pycord/pull/3352))
+- Added `UnfurledMediaItemFlags`, `ContentScanningMetadataFlags`, `EmbedFlags`, `EmbedMediaFlags`,
+  and new flags to `AttachmentFlags`.
+  ([#3438](https://github.com/Pycord-Development/pycord/pull/3438))
+- Added `UnfurledMediaItem.placeholder`, `UnfurledMediaItem.placeholder_version`,
+  `UnfurledMediaItem.content_scan_metadata`, and `Embed.flags`.
+  ([#3438](https://github.com/Pycord-Development/pycord/pull/3438))
+- Added `content_type`, `placeholder`, `placeholder_version`, `description`, and `flags` to
+  `EmbedMedia`. ([#3438](https://github.com/Pycord-Development/pycord/pull/3438))
 - Added `Embed.components` and `DesignerView.from_embed()`.
   ([#3443](https://github.com/Pycord-Development/pycord/pull/3443))
 - Added support for spoiler channels.
@@ -63,6 +71,10 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Changed
 
+- `UnfurledMediaItem.flags` now uses `UnfurledMediaItemFlags` instead of `AttachmentFlags`. Use
+  `is_animated` for the media's animation flag; attachment-only flags such as `is_clip` are not
+  available on unfurled media items.
+  ([#3438](https://github.com/Pycord-Development/pycord/pull/3438))
 - Simplified and optimised the `utils.get()` function.
   ([#3283](https://github.com/Pycord-Development/pycord/pull/3283))
 - Changed `Label.set_radio_group()` and `Label.set_file_upload()` to no longer accept a nullable
@@ -111,6 +123,8 @@ These changes are available on the `master` branch, but have not yet been releas
   operands in reverse order. ([#3473](https://github.com/Pycord-Development/pycord/pull/3473))
 - Fixed an issue where stopped views would not be cleaned up.
   ([#3360](https://github.com/Pycord-Development/pycord/pull/3360))
+- Fix the type of `UnfurledMediaItem.attachment_id` possibly being `str`.
+  ([#3438](https://github.com/Pycord-Development/pycord/pull/3438))
 - Fixed `ctx.command.qualified_name` returning only the parent `SlashCommandGroup` name instead of
   the full subcommand path when accessed inside `cog_check`.
   ([#3363](https://github.com/Pycord-Development/pycord/pull/3363))
