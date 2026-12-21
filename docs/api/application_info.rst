@@ -18,6 +18,11 @@ Application Info
 .. autoclass:: AppInstallParams()
     :members:
 
+.. attributetable:: IntegrationTypesConfig
+
+.. autoclass:: IntegrationTypesConfig()
+    :members:
+
 .. attributetable:: Team
 
 .. autoclass:: Team()
