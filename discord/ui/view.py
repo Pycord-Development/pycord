@@ -1057,11 +1057,6 @@ class DesignerView(BaseView):
         if not isinstance(item, ViewItem):
             raise TypeError(f"expected item to be ViewItem, not {item.__class__!r}")
 
-        if isinstance(item.underlying, (SelectComponent, ButtonComponent)):
-            raise ValueError(
-                "cannot add Select or Button to DesignerView directly. Use ActionRow instead."
-            )
-
         from .action_row import ActionRow
         from .container import Container
         from .section import Section
@@ -1072,9 +1067,15 @@ class DesignerView(BaseView):
                 raise ValueError(f"Could not find {into} in view.")
         else:
             parent = into or self
+        
         if not isinstance(parent, (DesignerView, Container, Section, ActionRow)):
             raise TypeError(
                 f"cannot add items into {parent.__class__!r}, expected Container, Section, or ActionRow"
+            )
+
+        if isinstance(item.underlying, (SelectComponent, ButtonComponent) and not isinstance(parent, ActionRow)):
+            raise ValueError(
+                "cannot add Select or Button to DesignerView directly. Use ActionRow instead."
             )
 
         if before is not None or after is not None:

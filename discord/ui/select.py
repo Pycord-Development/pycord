@@ -310,7 +310,7 @@ class Select(ViewItem[V], ModalItem[M], Generic[V, M, ST]):
             required=required,
             default_values=self._handle_default_values(default_values, select_type),
         )
-        if options is not None:
+        if options is not None and select_type is ComponentType.string_select:
             self.options = options
 
     def _generate_underlying(
