@@ -73,8 +73,8 @@ class Container(ViewItem[V]):
     ----------
     *items: :class:`ViewItem`
         The initial items in this container.
-    colour: :class:`Colour` | :class:`int`
-        The accent colour of the container. Aliased to ``color`` as well.
+    colour: :class:`Colour` | :class:`int` | :obj:`None`
+        The accent colour of the container. Also has aliases ``color``, ``accent_colour``, and ``accent_color``.
     spoiler: :class:`bool` | :obj:`None`
         Whether this container has the spoiler overlay.
     id: :class:`int` | :obj:`None`
@@ -140,7 +140,9 @@ class Container(ViewItem[V]):
             type=ComponentType.container,
             id=id or self.id,
             components=[],
-            accent_color=Colour.resolve_value(accent_color or self.colour),
+            accent_color=Colour.resolve_value(
+                accent_color if accent_color is not None else self.colour
+            ),
             spoiler=spoiler if spoiler is not None else self.spoiler,
         )
         for i in self.items:
@@ -370,6 +372,8 @@ class Container(ViewItem[V]):
         self.underlying.accent_color = Colour.resolve_value(value)
 
     color = colour
+    accent_color = colour
+    accent_colour = colour
 
     def is_dispatchable(self) -> bool:
         return any(item.is_dispatchable() for item in self.items)
