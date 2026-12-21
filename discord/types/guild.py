@@ -166,6 +166,7 @@ class Guild(_BaseGuildPreview):
     premium_tier: PremiumTier
     preferred_locale: str
     public_updates_channel_id: Snowflake | None
+    safety_alerts_channel_id: Snowflake | None
     incidents_data: IncidentsData | None
 
 
