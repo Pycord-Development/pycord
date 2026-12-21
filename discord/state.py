@@ -41,6 +41,8 @@ from typing import (
     overload,
 )
 
+from typing_extensions import Unpack, override
+
 from . import utils
 from .activity import BaseActivity
 from .audit_logs import AuditLogEntry
@@ -81,15 +83,52 @@ if TYPE_CHECKING:
     from .http import HTTPClient
     from .message import MessageableChannel
     from .types.activity import Activity as ActivityPayload
+    from .types.automod import AutoModRule as AutoModRulePayload
+    from .types.channel import Channel as ChannelPayload
     from .types.channel import DMChannel as DMChannelPayload
+    from .types.channel import StageInstance as StageInstancePayload
+    from .types.channel import Thread as ThreadPayload
     from .types.emoji import Emoji as EmojiPayload
     from .types.emoji import PartialEmoji as PartialEmojiPayload
+    from .types.events import (
+        AuditLogEntryCreateEvent,
+    )
+    from .types.events import (
+        AutoModActionExecutionEvent as AutoModActionExecutionEventPayload,
+    )
+    from .types.events import BulkMessageDeleteEvent as BulkMessageDeletePayload
+    from .types.events import GatewayInviteEvent as GatewayInviteEventPayload
+    from .types.events import GuildMemberRemoveEvent as GuildMemberRemoveEventPayload
     from .types.events import GuildMemberUpdateEvent
+    from .types.events import MessageDeleteEvent as MessageDeletePayload
+    from .types.events import MessagePollVoteEvent as MessagePollVoteEventPayload
+    from .types.events import PresenceUpdateEvent as PresenceUpdateEventPayload
+    from .types.events import ReactionAddEvent as ReactionAddEventPayload
+    from .types.events import ThreadDeleteEvent as ThreadDeletePayload
+    from .types.events import (
+        ThreadMembersUpdateEvent as ThreadMembersUpdateEventPayload,
+    )
+    from .types.events import TypingStartEvent as TypingStartEventPayload
+    from .types.events import (
+        VoiceChannelEffectSendEvent as VoiceChannelEffectSendEventPayload,
+    )
+    from .types.events import (
+        VoiceChannelStartTimeUpdateEvent as VoiceChannelStartTimeUpdateEventPayload,
+    )
+    from .types.events import (
+        VoiceChannelStatusUpdateEvent as VoiceChannelStatusUpdateEventPayload,
+    )
+    from .types.events import VoiceServerUpdateEvent as VoiceServerUpdateEventPayload
     from .types.guild import Guild as GuildPayload
+    from .types.interactions import Interaction as InteractionPayload
     from .types.message import Message as MessagePayload
+    from .types.monetization import Entitlement as EntitlementPayload
+    from .types.monetization import Subscription as SubscriptionPayload
     from .types.poll import Poll as PollPayload
+    from .types.scheduled_events import ScheduledEvent as ScheduledEventPayload
     from .types.sticker import GuildSticker as GuildStickerPayload
     from .types.user import User as UserPayload
+    from .types.voice import VoiceState as VoiceStatePayload
     from .voice import VoiceProtocol
 
     T = TypeVar("T")
@@ -102,12 +141,12 @@ class ChunkRequest:
         self,
         guild_id: int,
         loop: asyncio.AbstractEventLoop,
-        resolver: Callable[[int], Any],
+        resolver: Callable[[int], Guild | None],
         *,
         cache: bool = True,
     ) -> None:
         self.guild_id: int = guild_id
-        self.resolver: Callable[[int], Any] = resolver
+        self.resolver: Callable[[int], Guild | None] = resolver
         self.loop: asyncio.AbstractEventLoop = loop
         self.cache: bool = cache
         self.nonce: str = os.urandom(16).hex()
@@ -150,12 +189,12 @@ class ChannelInfoRequest:
         self,
         guild_id: int,
         loop: asyncio.AbstractEventLoop,
-        resolver: Callable[[int], Any],
+        resolver: Callable[[int], Guild | None],
         *,
         cache: bool = True,
     ) -> None:
         self.guild_id: int = guild_id
-        self.resolver: Callable[[int], Any] = resolver
+        self.resolver: Callable[[int], Guild | None] = resolver
         self.loop: asyncio.AbstractEventLoop = loop
         self.cache: bool = cache
         self.channel_info: list[ChannelInfo] = []
@@ -172,6 +211,8 @@ class ChannelInfoRequest:
                     # since stage channels can have that, but not status
                     if existing is not None and "voice_start_time" in channel.data:
                         try:
+                            if not isinstance(existing, (StageChannel, VoiceChannel)):
+                                return
                             existing._update_status(
                                 status=channel.status,
                                 voice_start_time=channel.voice_start_time,
@@ -218,7 +259,7 @@ class ConnectionState:
     def __init__(
         self,
         *,
-        dispatch: Callable,
+        dispatch: Callable[[str, Unpack[tuple[Any, ...]]], None],
         handlers: dict[str, Callable],
         hooks: dict[str, Callable],
         http: HTTPClient,
@@ -231,11 +272,11 @@ class ConnectionState:
         if self.max_messages is not None and self.max_messages <= 0:
             self.max_messages = 1000
 
-        self.dispatch: Callable = dispatch
+        self.dispatch: Callable[[str, Unpack[tuple[Any, ...]]], None] = dispatch
         self.handlers: dict[str, Callable] = handlers
         self.hooks: dict[str, Callable] = hooks
         self.shard_count: int | None = None
-        self._ready_task: asyncio.Task | None = None
+        self._ready_task: asyncio.Task[None] | None = None
         self.application_id: int | None = utils._get_as_snowflake(
             options, "application_id"
         )
@@ -260,11 +301,10 @@ class ConnectionState:
                 raise TypeError("activity parameter must derive from BaseActivity.")
 
             activity = activity.to_dict()
-
         status = options.get("status", None)
-        if status:
+        if status and isinstance(status, Status):
             status = "invisible" if status is Status.offline else str(status)
-        intents = options.get("intents", None)
+        intents: Intents | None = options.get("intents", None)
         if intents is None:
             intents = Intents.default()
 
@@ -272,8 +312,7 @@ class ConnectionState:
             raise TypeError(f"intents parameter must be Intent not {type(intents)!r}")
         if not intents.guilds:
             _log.warning(
-                "Guilds intent seems to be disabled. This may cause state related"
-                " issues."
+                "Guilds intent seems to be disabled. This may cause state related issues."
             )
 
         self._chunk_guilds: bool = options.get(
@@ -291,8 +330,7 @@ class ConnectionState:
             cache_flags = MemberCacheFlags.from_intents(intents)
         elif not isinstance(cache_flags, MemberCacheFlags):
             raise TypeError(
-                "member_cache_flags parameter must be MemberCacheFlags not"
-                f" {type(cache_flags)!r}"
+                f"member_cache_flags parameter must be MemberCacheFlags not {type(cache_flags)!r}"
             )
 
         else:
@@ -329,10 +367,10 @@ class ConnectionState:
         self._request_channel_info: bool = self.cache_channel_info
         self._channel_info_requests: dict[int | str, ChannelInfoRequest] = {}
 
-        self.parsers = parsers = {}
+        self.parsers: dict[str, Callable[[dict[Any, Any]], None]] = {}
         for attr, func in inspect.getmembers(self):
             if attr.startswith("parse_"):
-                parsers[attr[6:].upper()] = func
+                self.parsers[attr[6:].upper()] = func
 
         self.clear()
 
@@ -351,14 +389,14 @@ class ConnectionState:
         # using __del__. Testing this for memory leaks led to no discernible leaks,
         # though more testing will have to be done.
         self._users: dict[int, User] = {}
-        self._emojis: dict[int, (GuildEmoji, AppEmoji)] = {}
+        self._emojis: dict[int, GuildEmoji | AppEmoji] = {}
         self._stickers: dict[int, GuildSticker] = {}
         self._guilds: dict[int, Guild] = {}
         self._polls: dict[int, Poll] = {}
         if views:
             self._view_store: ViewStore = ViewStore(self)
         self._modal_store: ModalStore = ModalStore(self)
-        self._voice_clients: dict[int, VoiceProtocol] = {}
+        self._voice_clients: dict[int, VoiceProtocol[Client]] = {}
         self._sounds: dict[int, SoundboardSound] = {}
 
         # LRU of max size 128
@@ -373,7 +411,7 @@ class ConnectionState:
     def process_chunk_requests(
         self, guild_id: int, nonce: str | None, members: list[Member], complete: bool
     ) -> None:
-        removed = []
+        removed: list[int | str] = []
         for key, request in self._chunk_requests.items():
             if request.guild_id == guild_id and request.nonce == nonce:
                 request.add_members(members)
@@ -387,7 +425,7 @@ class ConnectionState:
     def process_info_requests(
         self, guild_id: int, channel_info: list[ChannelInfo]
     ) -> None:
-        removed = []
+        removed: list[int | str] = []
         for key, request in self._channel_info_requests.items():
             if request.guild_id == guild_id:
                 request.parse_response(channel_info)
@@ -424,14 +462,16 @@ class ConnectionState:
         return ret
 
     @property
-    def voice_clients(self) -> list[VoiceProtocol]:
+    def voice_clients(self) -> list[VoiceProtocol[Client]]:
         return list(self._voice_clients.values())
 
-    def _get_voice_client(self, guild_id: int | None) -> VoiceProtocol | None:
+    def _get_voice_client(self, guild_id: int | None) -> VoiceProtocol[Client] | None:
         # the keys of self._voice_clients are ints
-        return self._voice_clients.get(guild_id)  # type: ignore
+        if guild_id is None:
+            return None
+        return self._voice_clients.get(guild_id)
 
-    def _add_voice_client(self, guild_id: int, voice: VoiceProtocol) -> None:
+    def _add_voice_client(self, guild_id: int, voice: VoiceProtocol[Client]) -> None:
         self._voice_clients[guild_id] = voice
 
     def _remove_voice_client(self, guild_id: int) -> None:
@@ -471,11 +511,15 @@ class ConnectionState:
 
     def get_user(self, id: int | None) -> User | None:
         # the keys of self._users are ints
-        return self._users.get(id)  # type: ignore
+        if id is None:
+            return None
+        return self._users.get(id)
 
     def store_emoji(self, guild: Guild, data: EmojiPayload) -> GuildEmoji:
         # the id will be present here
-        emoji_id = int(data["id"])  # type: ignore
+        if data["id"] is None:
+            raise ValueError("Received emoji without id")
+        emoji_id = int(data["id"])
         self._emojis[emoji_id] = emoji = GuildEmoji(guild=guild, state=self, data=data)
         return emoji
 
@@ -484,8 +528,8 @@ class ConnectionState:
     ) -> AppEmoji:
         # the id will be present here
         emoji = AppEmoji(application_id=application_id, state=self, data=data)
-        if self.cache_app_emojis:
-            emoji_id = int(data["id"])  # type: ignore
+        if self.cache_app_emojis and data["id"] is not None:
+            emoji_id = int(data["id"])
             self._emojis[emoji_id] = emoji
         return emoji
 
@@ -516,7 +560,9 @@ class ConnectionState:
 
     def _get_guild(self, guild_id: int | None) -> Guild | None:
         # the keys of self._guilds are ints
-        return self._guilds.get(guild_id)  # type: ignore
+        if guild_id is None:
+            return None
+        return self._guilds.get(guild_id)
 
     def _add_guild(self, guild: Guild) -> None:
         self._guilds[guild.id] = guild
@@ -542,23 +588,39 @@ class ConnectionState:
 
     def get_emoji(self, emoji_id: int | None) -> GuildEmoji | AppEmoji | None:
         # the keys of self._emojis are ints
-        return self._emojis.get(emoji_id)  # type: ignore
+        if not emoji_id:
+            return None
+        return self._emojis.get(emoji_id)
 
     def _remove_emoji(self, emoji: GuildEmoji | AppEmoji) -> None:
         self._emojis.pop(emoji.id, None)
 
     def get_sticker(self, sticker_id: int | None) -> GuildSticker | None:
         # the keys of self._stickers are ints
-        return self._stickers.get(sticker_id)  # type: ignore
+        if not sticker_id:
+            return None
+        return self._stickers.get(sticker_id)
 
     @property
     def polls(self) -> list[Poll]:
         return list(self._polls.values())
 
-    def store_raw_poll(self, poll: PollPayload, raw):
+    def store_raw_poll(
+        self, poll: PollPayload, raw: RawMessageUpdateEvent
+    ) -> Poll | None:
         channel = self.get_channel(raw.channel_id) or PartialMessageable(
             state=self, id=raw.channel_id
         )
+        if isinstance(
+            channel,
+            (
+                CategoryChannel,
+                DMChannel,
+                GroupChannel,
+            ),
+        ):
+            _log.warning("Received poll for an invalid channel")
+            return None
         message = channel.get_partial_message(raw.message_id)
         p = Poll.from_dict(poll, message)
         self._polls[message.id] = p
@@ -567,7 +629,9 @@ class ConnectionState:
     def store_poll(self, poll: Poll, message_id: int):
         self._polls[message_id] = poll
 
-    def get_poll(self, message_id):
+    def get_poll(self, message_id: int) -> Poll | None:
+        if not message_id:
+            return None
         return self._polls.get(message_id)
 
     @property
@@ -575,18 +639,22 @@ class ConnectionState:
         return list(self._private_channels.values())
 
     def _get_private_channel(self, channel_id: int | None) -> PrivateChannel | None:
+        if not channel_id:
+            return None
         try:
             # the keys of self._private_channels are ints
-            value = self._private_channels[channel_id]  # type: ignore
+            value = self._private_channels[channel_id]
         except KeyError:
             return None
         else:
-            self._private_channels[channel_id] = self._private_channels.pop(channel_id)  # type: ignore
+            self._private_channels[channel_id] = self._private_channels.pop(channel_id)
             return value
 
     def _get_private_channel_by_user(self, user_id: int | None) -> DMChannel | None:
+        if not user_id:
+            return None
         # the keys of self._private_channels are ints
-        return self._private_channels_by_user.get(user_id)  # type: ignore
+        return self._private_channels_by_user.get(user_id)
 
     def _add_private_channel(self, channel: PrivateChannel) -> None:
         channel_id = channel.id
@@ -635,16 +703,17 @@ class ConnectionState:
         )
 
     def _get_guild_channel(
-        self, data: MessagePayload, guild_id: int | None = None
-    ) -> tuple[Channel | Thread, Guild | None]:
+        self,
+        data: MessagePayload | TypingStartEventPayload,
+        guild_id: int | None = None,
+    ) -> tuple[Channel | Thread | None, Guild | None]:
         channel_id = int(data["channel_id"])
-        try:
-            guild = self._get_guild(int(guild_id or data["guild_id"]))
-        except KeyError:
+        if key := (guild_id or data.get("guild_id")):
+            guild = self._get_guild(int(key))
+            channel = guild and guild._resolve_channel(channel_id)
+        else:
             channel = DMChannel._from_message(self, channel_id)
             guild = None
-        else:
-            channel = guild and guild._resolve_channel(channel_id)
 
         return channel or PartialMessageable(state=self, id=channel_id), guild
 
@@ -787,7 +856,7 @@ class ConnectionState:
         if self._ready_task is not None:
             self._ready_task.cancel()
 
-        self._ready_state = asyncio.Queue()
+        self._ready_state: asyncio.Queue[Guild] = asyncio.Queue()
         self.clear(views=False)
         self.user = ClientUser(state=self, data=data["user"])
         self.store_user(data["user"])
@@ -817,64 +886,68 @@ class ConnectionState:
         # unsure what the implementation would be like
         pass
 
-    def parse_auto_moderation_rule_create(self, data) -> None:
+    def parse_auto_moderation_rule_create(self, data: AutoModRulePayload) -> None:
         rule = AutoModRule(state=self, data=data)
         self.dispatch("auto_moderation_rule_create", rule)
 
-    def parse_auto_moderation_rule_update(self, data) -> None:
+    def parse_auto_moderation_rule_update(self, data: AutoModRulePayload) -> None:
         # somehow get a 'before' object?
         rule = AutoModRule(state=self, data=data)
         self.dispatch("auto_moderation_rule_update", rule)
 
-    def parse_auto_moderation_rule_delete(self, data) -> None:
+    def parse_auto_moderation_rule_delete(self, data: AutoModRulePayload) -> None:
         rule = AutoModRule(state=self, data=data)
         self.dispatch("auto_moderation_rule_delete", rule)
 
-    def parse_auto_moderation_action_execution(self, data) -> None:
+    def parse_auto_moderation_action_execution(
+        self, data: AutoModActionExecutionEventPayload
+    ) -> None:
         event = AutoModActionExecutionEvent(self, data)
         self.dispatch("auto_moderation_action_execution", event)
 
-    def parse_entitlement_create(self, data) -> None:
+    def parse_entitlement_create(self, data: EntitlementPayload) -> None:
         event = Entitlement(data=data, state=self)
         self.dispatch("entitlement_create", event)
 
-    def parse_entitlement_update(self, data) -> None:
+    def parse_entitlement_update(self, data: EntitlementPayload) -> None:
         event = Entitlement(data=data, state=self)
         self.dispatch("entitlement_update", event)
 
-    def parse_entitlement_delete(self, data) -> None:
+    def parse_entitlement_delete(self, data: EntitlementPayload) -> None:
         event = Entitlement(data=data, state=self)
         self.dispatch("entitlement_delete", event)
 
-    def parse_subscription_create(self, data) -> None:
+    def parse_subscription_create(self, data: SubscriptionPayload) -> None:
         event = Subscription(data=data, state=self)
         self.dispatch("subscription_create", event)
 
-    def parse_subscription_update(self, data) -> None:
+    def parse_subscription_update(self, data: SubscriptionPayload) -> None:
         event = Subscription(data=data, state=self)
         self.dispatch("subscription_update", event)
 
-    def parse_subscription_delete(self, data) -> None:
+    def parse_subscription_delete(self, data: SubscriptionPayload) -> None:
         event = Subscription(data=data, state=self)
         self.dispatch("subscription_delete", event)
 
-    def parse_message_create(self, data) -> None:
+    def parse_message_create(self, data: MessagePayload) -> None:
         channel, _ = self._get_guild_channel(data)
-        # channel would be the correct type here
-        message = Message(channel=channel, data=data, state=self)  # type: ignore
+        message = Message(channel=channel, data=data, state=self)
         self.dispatch("message", message)
         if self._messages is not None:
             self._messages.append(message)
         # we ensure that the channel is either a TextChannel, VoiceChannel, StageChannel, or Thread
-        if channel and channel.__class__ in (
-            TextChannel,
-            VoiceChannel,
-            StageChannel,
-            Thread,
+        if channel and isinstance(
+            channel,
+            (
+                TextChannel,
+                VoiceChannel,
+                StageChannel,
+                Thread,
+            ),
         ):
-            channel.last_message_id = message.id  # type: ignore
+            channel.last_message_id = message.id
 
-    def parse_message_delete(self, data) -> None:
+    def parse_message_delete(self, data: MessageDeletePayload) -> None:
         raw = RawMessageDeleteEvent(data)
         found = self._get_message(raw.message_id)
         raw.cached_message = found
@@ -883,7 +956,7 @@ class ConnectionState:
             self.dispatch("message_delete", found)
             self._messages.remove(found)
 
-    def parse_message_delete_bulk(self, data) -> None:
+    def parse_message_delete_bulk(self, data: BulkMessageDeletePayload) -> None:
         raw = RawBulkMessageDeleteEvent(data)
         if self._messages:
             found_messages = [
@@ -897,9 +970,11 @@ class ConnectionState:
             self.dispatch("bulk_message_delete", found_messages)
             for msg in found_messages:
                 # self._messages won't be None here
-                self._messages.remove(msg)  # type: ignore
+                if self._messages is None:
+                    return
+                self._messages.remove(msg)
 
-    def parse_message_update(self, data) -> None:
+    def parse_message_update(self, data: MessagePayload) -> None:
         old_message = self._get_message(int(data["id"]))
         channel, _ = self._get_guild_channel(data)
         message = Message(channel=channel, data=data, state=self)
@@ -914,15 +989,18 @@ class ConnectionState:
         if old_message is not None:
             self.dispatch("message_edit", old_message, message)
         else:
-            if poll_data := data.get("poll"):
+            poll_data: PollPayload | None = data.get("poll")
+            if poll_data:
                 self.store_raw_poll(poll_data, raw)
 
         if "components" in data and self._view_store.is_message_tracked(raw.message_id):
             self._view_store.update_from_message(raw.message_id, data["components"])
 
-    def parse_message_reaction_add(self, data) -> None:
+    def parse_message_reaction_add(self, data: ReactionAddEventPayload) -> None:
         emoji = data["emoji"]
         emoji_id = utils._get_as_snowflake(emoji, "id")
+        if not emoji["name"]:
+            return
         emoji = PartialEmoji.with_state(
             self, id=emoji_id, animated=emoji.get("animated", False), name=emoji["name"]
         )
@@ -1006,7 +1084,7 @@ class ConnectionState:
                 if reaction:
                     self.dispatch("reaction_clear_emoji", reaction)
 
-    def parse_message_poll_vote_add(self, data) -> None:
+    def parse_message_poll_vote_add(self, data: MessagePollVoteEventPayload) -> None:
         raw = RawMessagePollVoteEvent(data, True)
         guild = self._get_guild(raw.guild_id)
         if guild:
@@ -1025,6 +1103,8 @@ class ConnectionState:
                 if answer.id in counts:
                     counts[answer.id].count += 1
                 else:
+                    if not answer.id:
+                        return
                     counts[answer.id] = PollAnswerCount(
                         {
                             "id": answer.id,
@@ -1037,7 +1117,7 @@ class ConnectionState:
             if answer is not None:
                 self.dispatch("poll_vote_add", poll, user, answer)
 
-    def parse_message_poll_vote_remove(self, data) -> None:
+    def parse_message_poll_vote_remove(self, data: MessagePollVoteEventPayload) -> None:
         raw = RawMessagePollVoteEvent(data, False)
         guild = self._get_guild(raw.guild_id)
         if guild:
@@ -1052,18 +1132,19 @@ class ConnectionState:
         if poll and poll.results:
             answer = poll.get_answer(raw.answer_id)
             counts = poll.results._answer_counts
-            if answer is not None:
-                if answer.id in counts:
-                    counts[answer.id].count -= 1
+            if answer is not None and answer.id in counts:
+                counts[answer.id].count -= 1
         if poll is not None and user is not None:
             answer = poll.get_answer(raw.answer_id)
             if answer is not None:
                 self.dispatch("poll_vote_remove", poll, user, answer)
 
-    def parse_interaction_create(self, data) -> None:
+    def parse_interaction_create(self, data: InteractionPayload) -> None:
         interaction = Interaction(data=data, state=self)
         if data["type"] == 3:  # interaction component
-            custom_id = interaction.data["custom_id"]  # type: ignore
+            if interaction.data is None or "custom_id" not in interaction.data:
+                return
+            custom_id = interaction.data["custom_id"]
             component_type = interaction.data["component_type"]  # type: ignore
             self._view_store.dispatch(component_type, custom_id, interaction)
         if interaction.type == InteractionType.modal_submit:
@@ -1077,7 +1158,7 @@ class ConnectionState:
 
         self.dispatch("interaction", interaction)
 
-    def parse_presence_update(self, data) -> None:
+    def parse_presence_update(self, data: PresenceUpdateEventPayload) -> None:
         guild_id = utils._get_as_snowflake(data, "guild_id")
         # guild_id won't be None here
         guild = self._get_guild(guild_id)
@@ -1105,7 +1186,7 @@ class ConnectionState:
 
         self.dispatch("presence_update", old_member, member)
 
-    def parse_user_update(self, data) -> None:
+    def parse_user_update(self, data: UserPayload) -> None:
         # self.user is *always* cached when this is called
         user: ClientUser = self.user  # type: ignore
         user._update(data)
@@ -1113,15 +1194,15 @@ class ConnectionState:
         if ref:
             ref._update(data)
 
-    def parse_invite_create(self, data) -> None:
+    def parse_invite_create(self, data: GatewayInviteEventPayload) -> None:
         invite = Invite.from_gateway(state=self, data=data)
         self.dispatch("invite_create", invite)
 
-    def parse_invite_delete(self, data) -> None:
+    def parse_invite_delete(self, data: GatewayInviteEventPayload) -> None:
         invite = Invite.from_gateway(state=self, data=data)
         self.dispatch("invite_delete", invite)
 
-    def parse_channel_delete(self, data) -> None:
+    def parse_channel_delete(self, data: ChannelPayload) -> None:
         guild = self._get_guild(utils._get_as_snowflake(data, "guild_id"))
         channel_id = int(data["id"])
         if guild is not None:
@@ -1130,14 +1211,16 @@ class ConnectionState:
                 guild._remove_channel(channel)
                 self.dispatch("guild_channel_delete", channel)
 
-    def parse_channel_update(self, data) -> None:
+    def parse_channel_update(self, data: ChannelPayload) -> None:
         channel_type = try_enum(ChannelType, data.get("type"))
         channel_id = int(data["id"])
         if channel_type is ChannelType.group:
             channel = self._get_private_channel(channel_id)
             old_channel = copy.copy(channel)
             # the channel is a GroupChannel
-            channel._update_group(data)  # type: ignore
+            if not isinstance(channel, GroupChannel) or data["type"] != 3:
+                return
+            channel._update_group(data)
             self.dispatch("private_channel_update", old_channel, channel)
             return
 
@@ -1160,7 +1243,7 @@ class ConnectionState:
                 guild_id,
             )
 
-    def parse_channel_create(self, data) -> None:
+    def parse_channel_create(self, data: ChannelPayload) -> None:
         factory, ch_type = _channel_factory(data["type"])
         if factory is None:
             _log.debug(
@@ -1173,15 +1256,16 @@ class ConnectionState:
         guild = self._get_guild(guild_id)
         if guild is not None:
             # the factory can't be a DMChannel or GroupChannel here
-            channel = factory(guild=guild, state=self, data=data)  # type: ignore
-            guild._add_channel(channel)  # type: ignore
+            channel = factory(guild=guild, state=self, data=data)
+            if not isinstance(channel, GuildChannel):
+                return
+            guild._add_channel(channel)
             self.dispatch("guild_channel_create", channel)
         else:
             _log.debug(
                 "CHANNEL_CREATE referencing an unknown guild ID: %s. Discarding.",
                 guild_id,
             )
-            return
 
     def parse_channel_pins_update(self, data) -> None:
         channel_id = int(data["channel_id"])
@@ -1214,7 +1298,7 @@ class ConnectionState:
         else:
             self.dispatch("guild_channel_pins_update", channel, last_pin)
 
-    def parse_thread_create(self, data) -> None:
+    def parse_thread_create(self, data: ThreadPayload) -> None:
         guild_id = int(data["guild_id"])
         guild: Guild | None = self._get_guild(guild_id)
         if guild is None:
@@ -1228,7 +1312,10 @@ class ConnectionState:
         if not cached_thread:
             thread = Thread(guild=guild, state=guild._state, data=data)
             guild._add_thread(thread)
-            if data.get("newly_created"):
+            if (
+                data.get("newly_created")
+                and "create_timestamp" in data["thread_metadata"]
+            ):
                 thread._add_member(
                     ThreadMember(
                         thread,
@@ -1246,7 +1333,7 @@ class ConnectionState:
         else:
             self.dispatch("thread_join", cached_thread)
 
-    def parse_thread_update(self, data) -> None:
+    def parse_thread_update(self, data: ThreadPayload) -> None:
         guild_id = int(data["guild_id"])
         guild = self._get_guild(guild_id)
         raw = RawThreadUpdateEvent(data)
@@ -1272,7 +1359,7 @@ class ConnectionState:
             raw.thread = thread
         self.dispatch("raw_thread_update", raw)
 
-    def parse_thread_delete(self, data) -> None:
+    def parse_thread_delete(self, data: ThreadDeletePayload) -> None:
         guild_id = int(data["guild_id"])
         guild = self._get_guild(guild_id)
 
@@ -1290,7 +1377,7 @@ class ConnectionState:
         self.dispatch("raw_thread_delete", raw)
 
         if thread is not None:
-            guild._remove_thread(thread)  # type: ignore
+            guild._remove_thread(thread)
             self.dispatch("thread_delete", thread)
 
             if (msg := thread.starting_message) is not None:
@@ -1358,7 +1445,9 @@ class ConnectionState:
         thread.me = member
         thread._add_member(member)
 
-    def parse_thread_members_update(self, data) -> None:
+    def parse_thread_members_update(
+        self, data: ThreadMembersUpdateEventPayload
+    ) -> None:
         guild_id = int(data["guild_id"])
         guild: Guild | None = self._get_guild(guild_id)
         if guild is None:
@@ -1420,7 +1509,7 @@ class ConnectionState:
 
         self.dispatch("member_join", member)
 
-    def parse_guild_member_remove(self, data) -> None:
+    def parse_guild_member_remove(self, data: GuildMemberRemoveEventPayload) -> None:
         user = self.store_user(data["user"])
         raw = RawMemberRemoveEvent(data, user)
 
@@ -1502,7 +1591,7 @@ class ConnectionState:
         guild.emojis = tuple(map(lambda d: self.store_emoji(guild, d), data["emojis"]))  # type: ignore
         self.dispatch("guild_emojis_update", guild, before_emojis, guild.emojis)
 
-    def parse_guild_stickers_update(self, data) -> None:
+    def parse_guild_stickers_update(self, data: GuildStickerPayload) -> None:
         guild = self._get_guild(int(data["guild_id"]))
         if guild is None:
             _log.debug(
@@ -1523,7 +1612,7 @@ class ConnectionState:
         )  # type: ignore
         self.dispatch("guild_stickers_update", guild, before_stickers, guild.stickers)
 
-    def _get_create_guild(self, data):
+    def _get_create_guild(self, data: GuildPayload) -> Guild:
         if data.get("unavailable") is False:
             # GUILD_CREATE with unavailable in the response
             # usually means that the guild has become available
@@ -1536,10 +1625,12 @@ class ConnectionState:
 
         return self._add_guild_from_data(data)
 
-    def is_guild_evicted(self, guild) -> bool:
+    def is_guild_evicted(self, guild: Guild) -> bool:
         return guild.id not in self._guilds
 
-    async def chunk_guild(self, guild, *, wait=True, cache=None):
+    async def chunk_guild(
+        self, guild: Guild, *, wait: bool = True, cache: bool | None = None
+    ):
         # Note: This method makes an API call without timeout, and should be used in
         #       conjunction with `asyncio.wait_for(..., timeout=...)`.
         cache = cache or self.member_cache_flags.joined
@@ -1585,20 +1676,20 @@ class ConnectionState:
             return await request.wait()
         return request.get_future()
 
-    async def _chunk_and_dispatch(self, guild, unavailable):
+    async def _chunk_and_dispatch(self, guild: Guild, unavailable: bool | None):
         try:
             await asyncio.wait_for(self.chunk_guild(guild), timeout=60.0)
         except TimeoutError:
             _log.info("Somehow timed out waiting for chunks.")
 
-        if unavailable is False:
+        if not unavailable:
             self.dispatch("guild_available", guild)
         else:
             self.dispatch("guild_join", guild)
 
-    def parse_guild_create(self, data) -> None:
+    def parse_guild_create(self, data: GuildPayload) -> None:
         unavailable = data.get("unavailable")
-        if unavailable is True:
+        if unavailable:
             # joined a guild with unavailable == True so..
             return
 
@@ -1628,7 +1719,7 @@ class ConnectionState:
         else:
             self.dispatch("guild_join", guild)
 
-    def parse_guild_update(self, data) -> None:
+    def parse_guild_update(self, data: GuildPayload) -> None:
         guild = self._get_guild(int(data["id"]))
         if guild is not None:
             old_guild = copy.copy(guild)
@@ -1640,7 +1731,7 @@ class ConnectionState:
                 data["id"],
             )
 
-    def parse_guild_delete(self, data) -> None:
+    def parse_guild_delete(self, data: GuildPayload) -> None:
         guild = self._get_guild(int(data["id"]))
         if guild is None:
             _log.debug(
@@ -1666,7 +1757,9 @@ class ConnectionState:
         self._remove_guild(guild)
         self.dispatch("guild_remove", guild)
 
-    def parse_guild_audit_log_entry_create(self, data) -> None:
+    def parse_guild_audit_log_entry_create(
+        self, data: AuditLogEntryCreateEvent
+    ) -> None:
         guild = self._get_guild(int(data["guild_id"]))
         if guild is None:
             _log.debug(
@@ -1680,6 +1773,8 @@ class ConnectionState:
         payload = RawAuditLogEntryEvent(data)
         payload.guild = guild
         self.dispatch("raw_audit_log_entry", payload)
+        if not isinstance(payload.user_id, int):
+            return
         user = self.get_user(payload.user_id)
         if user is not None:
             data.pop("guild_id")
@@ -1790,7 +1885,7 @@ class ConnectionState:
         )
         self.process_info_requests(guild_id, channel_info)
 
-    def parse_guild_scheduled_event_create(self, data) -> None:
+    def parse_guild_scheduled_event_create(self, data: ScheduledEventPayload) -> None:
         guild = self._get_guild(int(data["guild_id"]))
         if guild is None:
             _log.debug(
@@ -1802,18 +1897,19 @@ class ConnectionState:
             )
             return
 
-        creator = (
-            None
-            if not data.get("creator", None)
-            else guild.get_member(data.get("creator_id"))
-        )
+        creator = None
+        if data.get("creator"):
+            creator_id = data.get("creator_id")
+            if isinstance(creator_id, int):
+                creator = guild.get_member(creator_id)
+
         scheduled_event = ScheduledEvent(
             state=self, guild=guild, creator=creator, data=data
         )
         guild._add_scheduled_event(scheduled_event)
         self.dispatch("scheduled_event_create", scheduled_event)
 
-    def parse_guild_scheduled_event_update(self, data) -> None:
+    def parse_guild_scheduled_event_update(self, data: ScheduledEventPayload) -> None:
         guild = self._get_guild(int(data["guild_id"]))
         if guild is None:
             _log.debug(
@@ -1825,11 +1921,11 @@ class ConnectionState:
             )
             return
 
-        creator = (
-            None
-            if not data.get("creator", None)
-            else guild.get_member(data.get("creator_id"))
-        )
+        creator = None
+        creator_id = data.get("creator_id")
+        if isinstance(creator_id, int):
+            creator = guild.get_member(creator_id)
+
         old_event = guild.get_scheduled_event(int(data["id"]))
         scheduled_event = ScheduledEvent(
             state=self, guild=guild, creator=creator, data=data
@@ -1839,7 +1935,7 @@ class ConnectionState:
         guild._add_scheduled_event(scheduled_event)
         self.dispatch("scheduled_event_update", old_event, scheduled_event)
 
-    def parse_guild_scheduled_event_delete(self, data) -> None:
+    def parse_guild_scheduled_event_delete(self, data: ScheduledEventPayload) -> None:
         guild = self._get_guild(int(data["guild_id"]))
         if guild is None:
             _log.debug(
@@ -1851,11 +1947,12 @@ class ConnectionState:
             )
             return
 
-        creator = (
-            None
-            if not data.get("creator", None)
-            else guild.get_member(data.get("creator_id"))
-        )
+        creator = None
+        if data.get("creator"):
+            creator_id = data.get("creator_id")
+            if isinstance(creator_id, int):
+                creator = guild.get_member(creator_id)
+
         cached_event = guild.get_scheduled_event(int(data["id"]))
         scheduled_event = ScheduledEvent(
             state=self, guild=guild, creator=creator, data=data
@@ -1996,7 +2093,7 @@ class ConnectionState:
                 data["guild_id"],
             )
 
-    def parse_stage_instance_create(self, data) -> None:
+    def parse_stage_instance_create(self, data: StageInstancePayload) -> None:
         guild = self._get_guild(int(data["guild_id"]))
         if guild is not None:
             stage_instance = StageInstance(guild=guild, state=self, data=data)
@@ -2008,7 +2105,7 @@ class ConnectionState:
                 data["guild_id"],
             )
 
-    def parse_stage_instance_update(self, data) -> None:
+    def parse_stage_instance_update(self, data: StageInstancePayload) -> None:
         guild = self._get_guild(int(data["guild_id"]))
         if guild is not None:
             stage_instance = guild._stage_instances.get(int(data["id"]))
@@ -2032,7 +2129,7 @@ class ConnectionState:
                 data["guild_id"],
             )
 
-    def parse_stage_instance_delete(self, data) -> None:
+    def parse_stage_instance_delete(self, data: StageInstancePayload) -> None:
         guild = self._get_guild(int(data["guild_id"]))
         if guild is not None:
             try:
@@ -2047,12 +2144,14 @@ class ConnectionState:
                 data["guild_id"],
             )
 
-    def parse_voice_state_update(self, data) -> None:
+    def parse_voice_state_update(self, data: VoiceStatePayload) -> None:
         guild = self._get_guild(utils._get_as_snowflake(data, "guild_id"))
         channel_id = utils._get_as_snowflake(data, "channel_id")
         flags = self.member_cache_flags
         # self.user is *always* cached when this is called
-        self_id = self.user.id  # type: ignore
+        if self.user is None:
+            return
+        self_id = self.user.id
         if guild is not None:
             if int(data["user_id"]) == self_id:
                 voice = self._get_voice_client(guild.id)
@@ -2064,7 +2163,7 @@ class ConnectionState:
                             coro, info="Voice Protocol voice state update handler"
                         )
                     )
-            member, before, after = guild._update_voice_state(data, channel_id)  # type: ignore
+            member, before, after = guild._update_voice_state(data, channel_id)
             if member is not None:
                 if flags.voice:
                     if (
@@ -2088,11 +2187,8 @@ class ConnectionState:
                     data["user_id"],
                 )
 
-    def parse_voice_server_update(self, data) -> None:
-        try:
-            key_id = int(data["guild_id"])
-        except KeyError:
-            key_id = int(data["channel_id"])
+    def parse_voice_server_update(self, data: VoiceServerUpdateEventPayload) -> None:
+        key_id = int(data["guild_id"])
 
         vc = self._get_voice_client(key_id)
         payload = RawVoiceServerUpdateEvent(data=data, state=self)
@@ -2104,7 +2200,9 @@ class ConnectionState:
                 )
             )
 
-    def parse_voice_channel_status_update(self, data) -> None:
+    def parse_voice_channel_status_update(
+        self, data: VoiceChannelStatusUpdateEventPayload
+    ) -> None:
         raw = RawVoiceChannelStatusUpdateEvent(data)
         self.dispatch("raw_voice_channel_status_update", raw)
         guild = self._get_guild(int(data["guild_id"]))
@@ -2112,6 +2210,12 @@ class ConnectionState:
         if guild is not None:
             channel = guild.get_channel(channel_id)
             if channel is not None:
+                if not isinstance(channel, VoiceChannel):
+                    _log.debug(
+                        "VOICE_CHANNEL_STATUS_UPDATE referencing a non-voice channel ID: %s. Discarding.",
+                        channel_id,
+                    )
+                    return
                 old_status = channel.status
                 channel._update_status(status=data.get("status"))
                 self.dispatch(
@@ -2128,7 +2232,9 @@ class ConnectionState:
                 data["guild_id"],
             )
 
-    def parse_voice_channel_start_time_update(self, data) -> None:
+    def parse_voice_channel_start_time_update(
+        self, data: VoiceChannelStartTimeUpdateEventPayload
+    ) -> None:
         raw = RawVoiceChannelStartTimeUpdateEvent(data)
         self.dispatch("raw_voice_channel_start_time_update", raw)
         guild = self._get_guild(int(data["guild_id"]))
@@ -2136,6 +2242,12 @@ class ConnectionState:
         if guild is not None:
             channel = guild.get_channel(channel_id)
             if channel is not None:
+                if not isinstance(channel, (VoiceChannel, StageChannel)):
+                    _log.debug(
+                        "VOICE_CHANNEL_START_TIME_UPDATE referencing a non-voice channel ID: %s. Discarding.",
+                        channel_id,
+                    )
+                    return
                 old_voice_start_time = channel.voice_start_time
                 channel._update_status(voice_start_time=data.get("voice_start_time"))
                 self.dispatch(
@@ -2155,7 +2267,7 @@ class ConnectionState:
                 data["guild_id"],
             )
 
-    def parse_typing_start(self, data) -> None:
+    def parse_typing_start(self, data: TypingStartEventPayload) -> None:
         raw = RawTypingEvent(data)
 
         member_data = data.get("member")
@@ -2182,8 +2294,8 @@ class ConnectionState:
         if isinstance(channel, DMChannel):
             return channel.recipient or self.get_user(user_id)
 
-        elif isinstance(channel, (Thread, TextChannel)) and channel.guild is not None:
-            return channel.guild.get_member(user_id)  # type: ignore
+        elif isinstance(channel, (Thread, TextChannel)):
+            return channel.guild.get_member(user_id)
 
         elif isinstance(channel, GroupChannel):
             return utils.find(lambda x: x.id == user_id, channel.recipients)
@@ -2203,7 +2315,7 @@ class ConnectionState:
         emoji_id = utils._get_as_snowflake(data, "id")
 
         if not emoji_id:
-            return data["name"]
+            return data.get("name") or "unknown"
 
         try:
             return self._emojis[emoji_id]
@@ -2217,7 +2329,7 @@ class ConnectionState:
 
     def _upgrade_partial_emoji(
         self, emoji: PartialEmoji
-    ) -> GuildEmoji | AppEmoji | PartialEmoji | str:
+    ) -> GuildEmoji | AppEmoji | PartialEmoji | str | None:
         emoji_id = emoji.id
         if not emoji_id:
             return emoji.name
@@ -2247,7 +2359,9 @@ class ConnectionState:
     ) -> Message:
         return Message(state=self, channel=channel, data=data)
 
-    def parse_voice_channel_effect_send(self, data) -> None:
+    def parse_voice_channel_effect_send(
+        self, data: VoiceChannelEffectSendEventPayload
+    ) -> None:
         if sound_id := int(data.get("sound_id", 0)):
             sound = self._get_sound(sound_id)
             if sound is None:
@@ -2330,7 +2444,9 @@ class AutoShardedConnectionState(ConnectionState):
 
     def _update_message_references(self) -> None:
         # self._messages won't be None when this is called
-        for msg in self._messages:  # type: ignore
+        if self._messages is None:
+            return
+        for msg in self._messages:
             if not msg.guild:
                 continue
 
@@ -2343,6 +2459,7 @@ class AutoShardedConnectionState(ConnectionState):
                 # channel will either be a TextChannel, Thread or Object
                 msg._rebind_cached_references(new_guild, channel)  # type: ignore
 
+    @override
     async def chunker(
         self,
         guild_id: int,
@@ -2358,6 +2475,7 @@ class AutoShardedConnectionState(ConnectionState):
             guild_id, query=query, limit=limit, presences=presences, nonce=nonce
         )
 
+    @override
     async def _delay_ready(self) -> None:
         await self.shards_launched.wait()
         processed = []
@@ -2457,6 +2575,7 @@ class AutoShardedConnectionState(ConnectionState):
         self.call_handlers("ready")
         self.dispatch("ready")
 
+    @override
     def parse_ready(self, data) -> None:
         if not hasattr(self, "_ready_state"):
             self._ready_state = asyncio.Queue()

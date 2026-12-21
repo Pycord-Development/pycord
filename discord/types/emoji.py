@@ -37,6 +37,7 @@ class PartialEmoji(TypedDict):
 
     id: Snowflake | None
     name: str | None
+    animated: NotRequired[bool]
 
 
 class Emoji(PartialEmoji):
