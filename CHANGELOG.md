@@ -12,6 +12,10 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Added
 
+- Added support for **Python 3.15**.
+  ([#3400](https://github.com/Pycord-Development/pycord/pull/3400))
+- Added support for editing a guild's safety alerts channel.
+  ([#3534](https://github.com/Pycord-Development/pycord/pull/3534))
 - Added the ability to fetch and cache voice channel status and start time on demand, and at
   startup. ([#3210](https://github.com/Pycord-Development/pycord/pull/3210))
 - Added `voice_start_time` to `VoiceChannel` and `StageChannel`, as well as the corresponding
@@ -21,8 +25,10 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3209](https://github.com/Pycord-Development/pycord/pull/3209))
 - Added `Member.vr_status` property.
   ([#3328](https://github.com/Pycord-Development/pycord/pull/3328))
-- Added `SlashCommandGroup.add_command`.
+- Added `SlashCommandGroup.add_command()`.
   ([#3346](https://github.com/Pycord-Development/pycord/pull/3346))
+- Added `typing` context manager for Bridge `Context`s.
+  ([#3251](https://github.com/Pycord-Development/pycord/pull/3251))
 - Added `AuditLogAction.channel_position_update` and `AuditLogAction.role_position_update`.
   ([#3415](https://github.com/Pycord-Development/pycord/pull/3415))
 - Added `Guild.fetch_voice_regions()` method to retrieve the currently available voice regions for
@@ -31,10 +37,10 @@ These changes are available on the `master` branch, but have not yet been releas
   `GuildChannel.fetch_permissions_for()` and `Guild.fetch_permissions_for()`.
   ([#3426](https://github.com/Pycord-Development/pycord/pull/3426))
   ([#3432](https://github.com/Pycord-Development/pycord/pull/3432))
-- Added `ChannelFlags.channel_obfuscated` and `GuildChannel.obfuscated`
+- Added `ChannelFlags.channel_obfuscated` and `GuildChannel.obfuscated`.
   ([#3134](https://github.com/Pycord-Development/pycord/pull/3134))
   ([#3352](https://github.com/Pycord-Development/pycord/pull/3352))
-- Added `Embed.components` and `DesignerView.from_embed`.
+- Added `Embed.components` and `DesignerView.from_embed()`.
   ([#3443](https://github.com/Pycord-Development/pycord/pull/3443))
 - Added support for spoiler channels.
   ([#3252](https://github.com/Pycord-Development/pycord/pull/3252))
@@ -54,14 +60,21 @@ These changes are available on the `master` branch, but have not yet been releas
 - Added support for Discord DAVE (Audio & Video E2EE) for voice-receive related features and
   refactored the voice-reception system.
   ([#3159](https://github.com/Pycord-Development/pycord/pull/3159))
+- Added `ScheduledEventEntityMetadata` class, added missing attributes and API-aligned parameters to
+  `ScheduledEvent`, `Guild.create_scheduled_event()`, and `ScheduledEvent.edit()`, and added
+  `use_cache` to `ScheduledEvent.subscribers()`.
+  ([#3025](https://github.com/Pycord-Development/pycord/pull/3025))
 - Added AVIF support to `Asset` formats.
   ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
-- Added `animated` parameter to `Asset.with_format` and `Asset.replace`.
+- Added `animated` parameter to `Asset.with_format()` and `Asset.replace()`.
   ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
+- Added support for `Thumbnail.size`.
+  ([#3504](https://github.com/Pycord-Development/pycord/pull/3504))
+- Added `IntegrationTypesConfig`. ([#3518](https://github.com/Pycord-Development/pycord/pull/3518))
 
 ### Changed
 
-- Simplify and optimize the `utils.get()` function.
+- Simplified and optimised the `utils.get()` function.
   ([#3283](https://github.com/Pycord-Development/pycord/pull/3283))
 - Changed `Label.set_radio_group()` and `Label.set_file_upload()` to no longer accept a nullable
   `required` value. ([#3337](https://github.com/Pycord-Development/pycord/pull/3337))
@@ -69,6 +82,8 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3347](https://github.com/Pycord-Development/pycord/pull/3347))
 - The build backend used is now `hatchling` instead of `setuptools`.
   ([#3364](https://github.com/Pycord-Development/pycord/pull/3364))
+- `Attachment.expires_at` and `Attachment.issued_at` now return timezone-aware datetime objects
+  instead of naive ones. ([#3400](https://github.com/Pycord-Development/pycord/pull/3400))
 
 ### Fixed
 
@@ -78,23 +93,23 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3403](https://github.com/Pycord-Development/pycord/pull/3403))
 - Fixed `AttributeError` when using `Modal.remove_item()`.
   ([#3357](https://github.com/Pycord-Development/pycord/pull/3357))
-- Fix `TypeError` when accessing `ApplicationCommand.guild_only` or `SlashCommandGroup.guild_only`
+- Fixed `TypeError` when accessing `ApplicationCommand.guild_only` or `SlashCommandGroup.guild_only`
   when `contexts` is `None`. ([#3320](https://github.com/Pycord-Development/pycord/pull/3320))
-- Fix `TypeError` in `Label.set_radio_group()` and `Label.set_checkbox_group()` when providing the
+- Fixed `TypeError` in `Label.set_radio_group()` and `Label.set_checkbox_group()` when providing the
   `option` keyword argument. ([#3337](https://github.com/Pycord-Development/pycord/pull/3337))
-- Fix `SyntaxWarning` about `return` in a `finally` block raised on Python 3.14+
-  ([#3332](https://github.com/Pycord-Development/pycord/pull/3334))
-- Fix `AttributeError` when setting `delete_existing=False` in `Bot.register_commands()`.
+- Fixed `SyntaxWarning` about `return` in a `finally` block raised on Python 3.14+.
+  ([#3334](https://github.com/Pycord-Development/pycord/pull/3334))
+- Fixed `AttributeError` when setting `delete_existing=False` in `Bot.register_commands()`.
   ([#3325](https://github.com/Pycord-Development/pycord/pull/3325))
-- Fix `ScheduledEvent.subscriber_count` being incremented instead of decremented when a user leaves
-  the event. ([#3387](https://github.com/Pycord-Development/pycord/pull/3387))
-- Fix the type of `send_notification` in the `StageChannel.create_instance()`.
+- Fixed `ScheduledEvent.subscriber_count` being incremented instead of decremented when a user
+  leaves the event. ([#3387](https://github.com/Pycord-Development/pycord/pull/3387))
+- Fixed the type of `send_notification` in `StageChannel.create_instance()`.
   ([#3273](https://github.com/Pycord-Development/pycord/pull/3273))
-- Fix the type of `sync_permissions` in the overload of `VoiceChannel.edit()` and
+- Fixed the type of `sync_permissions` in the overload of `VoiceChannel.edit()` and
   `StageChannel.edit()`. ([#3273](https://github.com/Pycord-Development/pycord/pull/3273))
-- Fix the return type of the `MediaChannel.edit()` overload.
+- Fixed the return type of the `MediaChannel.edit()` overload.
   ([#3273](https://github.com/Pycord-Development/pycord/pull/3273))
-- Fixed a race condition where `Bot.latency` could be reported incorrectly and grow indefinitely
+- Fixed a race condition where `Bot.latency` could be reported incorrectly and grow indefinitely.
   ([#3414](https://github.com/Pycord-Development/pycord/pull/3414))
 - Fixed the `input_type` of options typed as `Member | User` to be `SlashCommandOptionType.user`
   instead of `SlashCommandOptionType.mentionable`.
@@ -107,9 +122,11 @@ These changes are available on the `master` branch, but have not yet been releas
   operands in reverse order. ([#3473](https://github.com/Pycord-Development/pycord/pull/3473))
 - Fixed an issue where stopped views would not be cleaned up.
   ([#3360](https://github.com/Pycord-Development/pycord/pull/3360))
-- Fix `ctx.command.qualified_name` returning only the parent `SlashCommandGroup` name instead of the
-  full subcommand path when accessed inside `cog_check`.
+- Fixed `ctx.command.qualified_name` returning only the parent `SlashCommandGroup` name instead of
+  the full subcommand path when accessed inside `cog_check`.
   ([#3363](https://github.com/Pycord-Development/pycord/pull/3363))
+- Fixed `ScheduledEvent` subscriber count not being kept in sync correctly.
+  ([#3025](https://github.com/Pycord-Development/pycord/pull/3025))
 - Fixed animated assets converted to WebP or AVIF always being served as static images.
   ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
 
@@ -117,11 +134,16 @@ These changes are available on the `master` branch, but have not yet been releas
 
 - Deprecated `Invite.id` in favour of `Invite.code`.
   ([#3313](https://github.com/Pycord-Development/pycord/pull/3313))
-- Deprecated the `VoiceRegion` enum in favor of `Guild.fetch_voice_regions()`.
+- Deprecated the `VoiceRegion` enum in favour of `Guild.fetch_voice_regions()`.
   ([#3347](https://github.com/Pycord-Development/pycord/pull/3347))
+- Deprecated `ScheduledEventLocation`, and several `ScheduledEvent` attributes and related methods'
+  parameters in favour of their API-aligned names.
+  ([#3025](https://github.com/Pycord-Development/pycord/pull/3025))
 
 ### Removed
 
+- ⚠️ **Removed support for Python 3.10.**
+  ([#3400](https://github.com/Pycord-Development/pycord/pull/3400))
 - Removed support for `pip install py-cord[docs]` and the `docs` extra.
   ([#3364](https://github.com/Pycord-Development/pycord/pull/3364))
 

@@ -30,7 +30,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, TypeVar
 
 from ..components import Section as SectionComponent
 from ..components import _component_factory
-from ..enums import ButtonStyle, ComponentType
+from ..enums import ButtonStyle, ComponentType, ThumbnailSize
 from ..utils import find, get
 from .button import Button
 from .core import _item_getter
@@ -41,7 +41,7 @@ from .thumbnail import Thumbnail
 __all__ = ("Section",)
 
 if TYPE_CHECKING:
-    from typing_extensions import Self
+    from typing import Self
 
     from ..emoji import AppEmoji, GuildEmoji, PartialEmoji
     from ..types.components import SectionComponent as SectionComponentPayload
@@ -371,6 +371,7 @@ class Section(ViewItem[V]):
         *,
         description: str | None = None,
         spoiler: bool = False,
+        size: ThumbnailSize = ThumbnailSize.large_responsive,
         id: int | None = None,
     ) -> Self:
         """Sets a :class:`Thumbnail` with the provided URL as the section's :attr:`accessory`.
@@ -383,11 +384,18 @@ class Section(ViewItem[V]):
             The thumbnail's description, up to 1024 characters.
         spoiler: :class:`bool` | :obj:`None`
             Whether the thumbnail has the spoiler overlay. Defaults to ``False``.
+        size: :class:`ThumbnailSize`
+            The size and scaling behavior of the thumbnail. Defaults to :attr:`~discord.ThumbnailSize.large_responsive`.
+
+            .. versionadded:: 2.9
+
         id: :class:`int` | :obj:`None`
             The thumbnail's ID.
         """
 
-        thumbnail = Thumbnail(url, description=description, spoiler=spoiler, id=id)
+        thumbnail = Thumbnail(
+            url, description=description, spoiler=spoiler, size=size, id=id
+        )
 
         return self.set_accessory(thumbnail)
 

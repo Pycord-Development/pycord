@@ -43,6 +43,7 @@ from .enums import (
     InputTextStyle,
     SelectDefaultValueType,
     SeparatorSpacingSize,
+    ThumbnailSize,
     try_enum,
 )
 from .file import File
@@ -1152,12 +1153,17 @@ class Thumbnail(Component):
         The thumbnail's description, up to 1024 characters.
     spoiler: :class:`bool` | :obj:`None`
         Whether the thumbnail has the spoiler overlay.
+    size: :class:`ThumbnailSize`
+        The size and scaling behavior of the thumbnail. Defaults to :attr:`~discord.ThumbnailSize.large_responsive`.
+
+        .. versionadded:: 2.9
     """
 
     __slots__: tuple[str, ...] = (
         "media",
         "description",
         "spoiler",
+        "size",
     )
 
     __repr_info__: ClassVar[tuple[str, ...]] = ("media", "description", "spoiler")
@@ -1171,6 +1177,7 @@ class Thumbnail(Component):
         ) and UnfurledMediaItem.from_dict(umi, state=state)
         self.description: str | None = data.get("description")
         self.spoiler: bool | None = data.get("spoiler")
+        self.size: ThumbnailSize = try_enum(ThumbnailSize, data.get("size", 0))
 
     @property
     def url(self) -> str:
@@ -1183,6 +1190,8 @@ class Thumbnail(Component):
             payload["description"] = self.description
         if self.spoiler is not None:
             payload["spoiler"] = self.spoiler
+        if self.size:
+            payload["size"] = int(self.size)
         return payload
 
 

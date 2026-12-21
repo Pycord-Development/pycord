@@ -389,23 +389,24 @@ class Asset(AssetMixin):
         return self._key
 
     def is_animated(self) -> bool:
-        """Returns whether the asset is animated."""
+        """Returns whether the asset is animated.
+
+        .. note::
+
+            This reflects the underlying asset, not the format of :attr:`url`.
+            Use :meth:`with_format` to ensure your asset is animated.
+        """
         return self._animated
 
     def _with_format_url(
         self, url: yarl.URL, format: str, animated: bool = True
-    ) -> tuple[yarl.URL, bool]:
-        """Return ``url`` converted to ``format``, and the new animated state."""
-        path, _ = os.path.splitext(url.path)
-        # with_path drops the query, so rebuild it from the original URL.
-        query = {k: v for k, v in url.query.items() if k != "animated"}
-        is_animated = self._animated
-        if self._animated and format in ANIMATED_QUERY_FORMATS:
-            if animated:
-                query["animated"] = "true"
-            else:
-                is_animated = False
-        return url.with_path(f"{path}.{format}").with_query(query), is_animated
+    ) -> yarl.URL:
+        """Return ``url`` converted to ``format``, and the given animated state when possible."""
+        new_url = url.with_suffix(f".{format}", keep_query=True)
+        new_url = new_url.without_query_params("animated")
+        if self._animated and animated and format in ANIMATED_QUERY_FORMATS:
+            new_url = new_url.update_query(animated="true")
+        return new_url
 
     def replace(
         self,
@@ -423,7 +424,7 @@ class Asset(AssetMixin):
             The new size of the asset.
         format: :class:`str`
             The new format to change it to. Must be either
-            'avif, 'webp', 'jpeg', 'jpg', 'png', or 'gif' if it's animated.
+            'avif', 'webp', 'jpeg', 'jpg', 'png', or 'gif' if it's animated.
         static_format: :class:`str`
             The new format to change it to if the asset isn't animated.
             Must be either 'avif', 'webp', 'jpeg', 'jpg', or 'png'.
@@ -446,7 +447,6 @@ class Asset(AssetMixin):
             An invalid size or format was passed.
         """
         url = yarl.URL(self._url)
-        is_animated = self._animated
 
         if format is not MISSING:
             if self._animated:
@@ -454,20 +454,20 @@ class Asset(AssetMixin):
                     raise InvalidArgument(
                         f"format must be one of {VALID_ASSET_FORMATS}"
                     )
-                url, is_animated = self._with_format_url(url, format, animated)
+                url = self._with_format_url(url, format, animated)
             elif static_format is MISSING:
                 if format not in VALID_STATIC_FORMATS:
                     raise InvalidArgument(
                         f"format must be one of {VALID_STATIC_FORMATS}"
                     )
-                url, is_animated = self._with_format_url(url, format)
+                url = self._with_format_url(url, format)
 
         if static_format is not MISSING and not self._animated:
             if static_format not in VALID_STATIC_FORMATS:
                 raise InvalidArgument(
                     f"static_format must be one of {VALID_STATIC_FORMATS}"
                 )
-            url, is_animated = self._with_format_url(url, static_format)
+            url = self._with_format_url(url, static_format)
 
         if size is not MISSING:
             if not utils.valid_icon_size(size):
@@ -475,7 +475,7 @@ class Asset(AssetMixin):
             url = url.update_query(size=size)
 
         return Asset(
-            state=self._state, url=str(url), key=self._key, animated=is_animated
+            state=self._state, url=str(url), key=self._key, animated=self._animated
         )
 
     def with_size(self, size: int, /) -> Asset:
@@ -535,9 +535,9 @@ class Asset(AssetMixin):
         elif format not in VALID_STATIC_FORMATS:
             raise InvalidArgument(f"format must be one of {VALID_STATIC_FORMATS}")
 
-        url, is_animated = self._with_format_url(yarl.URL(self._url), format, animated)
+        url = self._with_format_url(yarl.URL(self._url), format, animated)
         return Asset(
-            state=self._state, url=str(url), key=self._key, animated=is_animated
+            state=self._state, url=str(url), key=self._key, animated=self._animated
         )
 
     def with_static_format(self, format: ValidStaticFormatTypes, /) -> Asset:
