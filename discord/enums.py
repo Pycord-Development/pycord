@@ -28,6 +28,7 @@ from __future__ import annotations
 import types
 from collections import namedtuple
 from collections.abc import Callable
+from enum import Enum as _Enum
 from enum import IntEnum
 from typing import TYPE_CHECKING, Any, ClassVar, TypeVar, Union
 
@@ -105,6 +106,7 @@ __all__ = (
     "EntryPointHandler",
     "FileType",
     "SharedClientThemeBaseType",
+    "ThumbnailSize",
 )
 
 
@@ -222,7 +224,7 @@ class EnumMeta(type):
 
 
 if TYPE_CHECKING:
-    from enum import Enum
+    Enum = _Enum
 else:
 
     class Enum(metaclass=EnumMeta):
@@ -896,9 +898,7 @@ class SlashCommandOptionType(Enum):
             isinstance(datatype, types.UnionType)
             or getattr(datatype, "__origin__", None) is Union
         ):
-            # Python 3.10+ "|" operator or typing.Union has been used. The __args__ attribute is a tuple of the types.
-            # Type checking fails for this case, so ignore it.
-            return cls.from_datatype(datatype.__args__)  # type: ignore
+            return cls.from_datatype(datatype.__args__)
 
         if isinstance(datatype, str):
             datatype_name = datatype
@@ -1028,15 +1028,19 @@ class ScheduledEventLocationType(Enum):
     voice = 2
     external = 3
 
+    def __int__(self):
+        return self.value
+
 
 class AutoModTriggerType(Enum):
     """Automod trigger type"""
 
     keyword = 1
-    harmful_link = 2
+    harmful_link = 2  # deprecated
     spam = 3
     keyword_preset = 4
     mention_spam = 5
+    member_profile = 6
 
 
 class AutoModEventType(Enum):
@@ -1298,6 +1302,22 @@ class FileType(Enum):
     audio = "audio"
 
     def __str__(self):
+        return self.value
+
+
+class ThumbnailSize(Enum):
+    """A thumbnail component's size and scaling behavior.
+
+    .. versionadded:: 2.9
+    """
+
+    large_responsive = 0
+    large = 1
+    medium_responsive = 2
+    medium = 3
+    small = 4
+
+    def __int__(self):
         return self.value
 
 
