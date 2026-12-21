@@ -83,6 +83,7 @@ if TYPE_CHECKING:
     from .types.activity import Activity as ActivityPayload
     from .types.channel import DMChannel as DMChannelPayload
     from .types.emoji import Emoji as EmojiPayload
+    from .types.emoji import PartialEmoji as PartialEmojiPayload
     from .types.guild import Guild as GuildPayload
     from .types.member import MemberUpdateEvent
     from .types.message import Message as MessagePayload
@@ -689,7 +690,7 @@ class ConnectionState:
                 nonce=request.nonce,
             )
             return await asyncio.wait_for(request.wait(), timeout=30.0)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             _log.warning(
                 (
                     "Timed out waiting for chunks with query %r and limit %d for"
@@ -717,7 +718,7 @@ class ConnectionState:
                     guild = await asyncio.wait_for(
                         self._ready_state.get(), timeout=self.guild_ready_timeout
                     )
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     break
                 else:
                     if (
@@ -746,7 +747,7 @@ class ConnectionState:
                 if chunk_future:
                     try:
                         await asyncio.wait_for(chunk_future, timeout=5.0)
-                    except asyncio.TimeoutError:
+                    except TimeoutError:
                         _log.warning(
                             "Shard ID %s timed out waiting for chunks for guild_id %s.",
                             guild.shard_id,
@@ -755,7 +756,7 @@ class ConnectionState:
                 if info_future:
                     try:
                         await asyncio.wait_for(info_future, timeout=5.0)
-                    except asyncio.TimeoutError:
+                    except TimeoutError:
                         _log.warning(
                             "Shard ID %s timed out waiting for channel info for guild_id %s.",
                             guild.shard_id,
@@ -1587,7 +1588,7 @@ class ConnectionState:
     async def _chunk_and_dispatch(self, guild, unavailable):
         try:
             await asyncio.wait_for(self.chunk_guild(guild), timeout=60.0)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             _log.info("Somehow timed out waiting for chunks.")
 
         if unavailable is False:
@@ -1829,10 +1830,12 @@ class ConnectionState:
             if not data.get("creator", None)
             else guild.get_member(data.get("creator_id"))
         )
+        old_event = guild.get_scheduled_event(int(data["id"]))
         scheduled_event = ScheduledEvent(
             state=self, guild=guild, creator=creator, data=data
         )
-        old_event = guild.get_scheduled_event(int(data["id"]))
+        if old_event is not None:
+            scheduled_event._cached_subscribers = old_event._cached_subscribers.copy()
         guild._add_scheduled_event(scheduled_event)
         self.dispatch("scheduled_event_update", old_event, scheduled_event)
 
@@ -1853,10 +1856,15 @@ class ConnectionState:
             if not data.get("creator", None)
             else guild.get_member(data.get("creator_id"))
         )
+        cached_event = guild.get_scheduled_event(int(data["id"]))
         scheduled_event = ScheduledEvent(
             state=self, guild=guild, creator=creator, data=data
         )
         scheduled_event.status = ScheduledEventStatus.canceled
+        if cached_event is not None:
+            scheduled_event._cached_subscribers = (
+                cached_event._cached_subscribers.copy()
+            )
         guild._remove_scheduled_event(scheduled_event)
         self.dispatch("scheduled_event_delete", scheduled_event)
 
@@ -1876,12 +1884,14 @@ class ConnectionState:
         payload.guild = guild
         self.dispatch("raw_scheduled_event_user_add", payload)
 
-        member = guild.get_member(data["user_id"])
-        if member is not None:
-            event = guild.get_scheduled_event(data["guild_scheduled_event_id"])
-            if event:
-                event.subscriber_count += 1
-                guild._add_scheduled_event(event)
+        user_id = int(data["user_id"])
+        event = guild.get_scheduled_event(int(data["guild_scheduled_event_id"]))
+        if event:
+            event._cached_subscribers.add(user_id)
+            if event.user_count is not None:
+                event.user_count += 1
+            member = guild.get_member(user_id)
+            if member is not None:
                 self.dispatch("scheduled_event_user_add", event, member)
 
     def parse_guild_scheduled_event_user_remove(self, data) -> None:
@@ -1900,12 +1910,14 @@ class ConnectionState:
         payload.guild = guild
         self.dispatch("raw_scheduled_event_user_remove", payload)
 
-        member = guild.get_member(data["user_id"])
-        if member is not None:
-            event = guild.get_scheduled_event(data["guild_scheduled_event_id"])
-            if event:
-                event.subscriber_count -= 1
-                guild._add_scheduled_event(event)
+        user_id = int(data["user_id"])
+        event = guild.get_scheduled_event(int(data["guild_scheduled_event_id"]))
+        if event:
+            event._cached_subscribers.discard(user_id)
+            if event.user_count is not None:
+                event.user_count -= 1
+            member = guild.get_member(user_id)
+            if member is not None:
                 self.dispatch("scheduled_event_user_remove", event, member)
 
     def parse_guild_integrations_update(self, data) -> None:
@@ -2185,7 +2197,9 @@ class ConnectionState:
             return channel.guild.get_member(user_id)
         return self.get_user(user_id)
 
-    def get_reaction_emoji(self, data) -> GuildEmoji | AppEmoji | PartialEmoji:
+    def get_reaction_emoji(
+        self, data: PartialEmojiPayload
+    ) -> GuildEmoji | AppEmoji | PartialEmoji | str:
         emoji_id = utils._get_as_snowflake(data, "id")
 
         if not emoji_id:
@@ -2356,7 +2370,7 @@ class AutoShardedConnectionState(ConnectionState):
                 guild = await asyncio.wait_for(
                     self._ready_state.get(), timeout=self.guild_ready_timeout
                 )
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 break
             else:
                 needs_chunk = self._guild_needs_chunking(guild)
@@ -2374,7 +2388,7 @@ class AutoShardedConnectionState(ConnectionState):
                             await utils.sane_wait_for(
                                 current_bucket, timeout=max_concurrency * 70.0
                             )
-                        except asyncio.TimeoutError:
+                        except TimeoutError:
                             fmt = (
                                 "Shard ID %s failed to wait for gateway requests from a"
                                 " sub-bucket with length %d"
@@ -2407,7 +2421,7 @@ class AutoShardedConnectionState(ConnectionState):
                 timeout = 61 * (len(futures) / 110)
                 try:
                     await utils.sane_wait_for(futures, timeout=timeout)
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     _log.warning(
                         (
                             "Shard ID %s failed to wait for gateway requests"

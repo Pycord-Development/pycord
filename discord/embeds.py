@@ -245,7 +245,7 @@ class EmbedMedia:  # Thumbnail, Image, Video
         return self
 
     def __repr__(self) -> str:
-        return f"<EmbedMedia url={self.url!r} proxy_url={self.proxy_url!r}> height={self.height!r} width={self.width!r}>"
+        return f"<EmbedMedia url={self.url!r} proxy_url={self.proxy_url!r} height={self.height!r} width={self.width!r}>"
 
 
 class EmbedProvider:
@@ -1104,11 +1104,11 @@ class Embed:
             if timestamp:
                 if timestamp.tzinfo:
                     result["timestamp"] = timestamp.astimezone(
-                        tz=datetime.timezone.utc
+                        tz=datetime.UTC
                     ).isoformat()
                 else:
                     result["timestamp"] = timestamp.replace(
-                        tzinfo=datetime.timezone.utc
+                        tzinfo=datetime.UTC
                     ).isoformat()
 
         # add in the non-raw attribute ones
