@@ -10,7 +10,7 @@ on:
       - ".github/actions/**"
       - ".github/workflows/lib-checks.yml"
       - "LICENSE"
-      - "README.rst"
+      - "README.md"
       - "*.toml"
       - "*.py"
       - ".*"
@@ -60,7 +60,7 @@ jobs:
               file.startsWith('.github/actions/') ||
               file === '.github/workflows/lib-checks.yml' ||
               file === 'LICENSE' ||
-              file === 'README.rst' ||
+              file === 'README.md' ||
               (!file.includes('/') && file.endsWith('.toml')) ||
               (!file.includes('/') && file.endsWith('.py')) ||
               /^\.[^/]+$/.test(file)

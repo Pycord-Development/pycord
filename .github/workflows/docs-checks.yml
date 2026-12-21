@@ -9,7 +9,7 @@ on:
       - ".github/workflows/docs-checks.yml"
       - ".readthedocs.yml"
       - "LICENSE"
-      - "README.rst"
+      - "README.md"
       - "*.toml"
       - "*.py"
     branches: [ master ]
@@ -60,7 +60,7 @@ jobs:
               file === '.github/workflows/docs-checks.yml' ||
               file === '.readthedocs.yml' ||
               file === 'LICENSE' ||
-              file === 'README.rst' ||
+              file === 'README.md' ||
               (!file.includes('/') && file.endsWith('.toml')) ||
               (!file.includes('/') && file.endsWith('.py'))
             );
