@@ -931,8 +931,6 @@ class ConnectionState:
 
     def parse_message_create(self, data: MessagePayload) -> None:
         channel, _ = self._get_guild_channel(data)
-        if not isinstance(channel, MessageableChannel):
-            return
         message = Message(channel=channel, data=data, state=self)
         self.dispatch("message", message)
         if self._messages is not None:
@@ -979,8 +977,6 @@ class ConnectionState:
     def parse_message_update(self, data: MessagePayload) -> None:
         old_message = self._get_message(int(data["id"]))
         channel, _ = self._get_guild_channel(data)
-        if not isinstance(channel, MessageableChannel):
-            return None
         message = Message(channel=channel, data=data, state=self)
         if self._messages is not None:
             if old_message is not None:
@@ -2286,7 +2282,7 @@ class ConnectionState:
         self.dispatch("raw_typing", raw)
 
         channel, guild = self._get_guild_channel(data)
-        if channel is not None and isinstance(channel, MessageableChannel):
+        if channel is not None:
             user = raw.member or self._get_typing_user(channel, raw.user_id)
 
             if user is not None:

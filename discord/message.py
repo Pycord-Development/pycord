@@ -39,6 +39,8 @@ from typing import (
 )
 from urllib.parse import parse_qs, urlparse
 
+from discord.types.events import ReactionAddEvent
+
 from . import utils
 from .channel import PartialMessageable
 from .components import _component_factory
@@ -1256,7 +1258,7 @@ class Message(Hashable):
 
     def _add_reaction(
         self,
-        data: ReactionPayload,
+        data: ReactionAddEvent,
         emoji: PartialEmoji | GuildEmoji | AppEmoji | str | None,
         user_id: int,
     ) -> Reaction:
