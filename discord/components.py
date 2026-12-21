@@ -26,7 +26,7 @@ DEALINGS IN THE SOFTWARE.
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import TYPE_CHECKING, Any, ClassVar, TypeVar, overload
+from typing import TYPE_CHECKING, Any, ClassVar, Literal, TypeVar, overload
 
 from typing_extensions import override
 
@@ -1901,7 +1901,7 @@ class ColourPicker(Component):
     versions: tuple[int, ...] = (2,)
 
     def __init__(self, data: ColourPickerComponentPayload):
-        self.type = ComponentType.colour_picker
+        self.type: Literal[ComponentType.colour_picker] = ComponentType.colour_picker
         self.id: int | None = data.get("id")
         self.custom_id: str = data.get("custom_id")
         self.required: bool = data.get("required", True)
