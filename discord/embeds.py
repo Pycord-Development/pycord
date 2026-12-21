@@ -173,14 +173,24 @@ class EmbedMedia:  # Thumbnail, Image, Video
         The width of the media.
     content_type: :class:`str` | :obj:`None`
         The content type of the media.
+
+        .. versionadded:: 2.9
     placeholder: :class:`str` | :obj:`None`
-        The thumbnsail placeholder of the media.
+        The thumbnail placeholder of the media.
+
+        .. versionadded:: 2.9
     placeholder_version: :class:`int` | :obj:`None`
-        THe version of the placeholder.
+        The version of the placeholder.
+
+        .. versionadded:: 2.9
     description: :class:`str` | :obj:`None`
         The description (alt text) of the media.
+
+        .. versionadded:: 2.9
     flags: :class:`EmbedMediaFlags` | :obj:`None`
         The flags of this media.
+
+        .. versionadded:: 2.9
     """
 
     url: str
@@ -221,7 +231,7 @@ class EmbedMedia:  # Thumbnail, Image, Video
         )
         self.placeholder_version = (
             int(placeholder_version)
-            if (placeholder_version := data.get("placeholder_version"))
+            if (placeholder_version := data.get("placeholder_version")) is not None
             else None
         )
         self.description = (
@@ -229,7 +239,7 @@ class EmbedMedia:  # Thumbnail, Image, Video
         )
         self.flags = (
             EmbedMediaFlags._from_value(int(flags))
-            if (flags := data.get("flags"))
+            if (flags := data.get("flags")) is not None
             else None
         )
         return self
@@ -697,7 +707,7 @@ class Embed:
                 f" {value.__class__.__name__} instead."
             )
 
-    def set_image(self: E, *, url: Any | None, description: Any | None = None) -> E:
+    def set_image(self: E, *, url: Any | None, description: str | None = None) -> E:
         """Sets the image for the embed content.
 
         This function returns the class instance to allow for fluent-style
@@ -710,8 +720,8 @@ class Embed:
         ----------
         url: :class:`str`
             The source URL for the image. Only HTTP(S) is supported.
-        description: :class:`str`
-            The description for this image.
+        description: :class:`str` | :obj:`None`
+            The alt text for this image. If omitted or :obj:`None`, no alt text is sent.
         """
 
         if url is None:
@@ -720,7 +730,9 @@ class Embed:
             except AttributeError:
                 pass
         else:
-            self._image = {"url": str(url), "description": str(description)}
+            self._image = {"url": str(url)}
+            if description is not None:
+                self._image["description"] = str(description)
 
         return self
 
@@ -764,7 +776,7 @@ class Embed:
                 f" {value.__class__.__name__} instead."
             )
 
-    def set_thumbnail(self: E, *, url: Any | None, description: Any | None = None) -> E:
+    def set_thumbnail(self: E, *, url: Any | None, description: str | None = None) -> E:
         """Sets the thumbnail for the embed content.
 
         This function returns the class instance to allow for fluent-style
@@ -777,8 +789,8 @@ class Embed:
         ----------
         url: :class:`str`
             The source URL for the thumbnail. Only HTTP(S) is supported.
-        description: :class:`str`
-            The description for this image.
+        description: :class:`str` | :obj:`None`
+            The alt text for this thumbnail. If omitted or :obj:`None`, no alt text is sent.
         """
 
         if url is None:
@@ -787,10 +799,9 @@ class Embed:
             except AttributeError:
                 pass
         else:
-            self._thumbnail = {
-                "url": str(url),
-                "description": str(description),
-            }
+            self._thumbnail = {"url": str(url)}
+            if description is not None:
+                self._thumbnail["description"] = str(description)
 
         return self
 
@@ -908,7 +919,7 @@ class Embed:
     def fields(self) -> list[EmbedField]:
         """Returns a :class:`list` of :class:`EmbedField` objects denoting the field contents.
 
-        If the attribute has no value then :obj:`None` is returned.
+        If the embed has no fields then an empty list is returned.
         """
         return self._fields
 

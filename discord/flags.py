@@ -1940,6 +1940,7 @@ class RoleFlags(BaseFlags):
         return 1 << 0
 
 
+@fill_with_flags()
 class UnfurledMediaItemFlags(BaseFlags):
     r"""Wraps up the Unfurled Media Item flags.
 
@@ -1992,6 +1993,7 @@ class UnfurledMediaItemFlags(BaseFlags):
         return 1 << 0
 
 
+@fill_with_flags()
 class ContentScanningMetadataFlags(BaseFlags):
     r"""Wraps up the Discord Content Scanning Metadata flags.
 
@@ -2072,6 +2074,7 @@ class ContentScanningMetadataFlags(BaseFlags):
         return 1 << 2
 
 
+@fill_with_flags()
 class EmbedFlags(BaseFlags):
     r"""Wraps up the Embed flags.
 
@@ -2131,7 +2134,7 @@ class EmbedFlags(BaseFlags):
 
     @flag_value
     def is_content_inventory_entry(self):
-        """:class:`bool`: Returns ``True`` if the embed's media has been flagged as explicit by Discord's content scanning."""
+        """:class:`bool`: Returns ``True`` if the embed is a fallback for a reply to an activity card."""
         return 1 << 5
 
     @flag_value
@@ -2157,6 +2160,7 @@ class EmbedFlags(BaseFlags):
         return 1 << 7
 
 
+@fill_with_flags()
 class EmbedMediaFlags(BaseFlags):
     r"""Wraps up the Embed Media flags.
 

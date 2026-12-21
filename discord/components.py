@@ -41,7 +41,7 @@ from .enums import (
 )
 from .flags import ContentScanningMetadataFlags, UnfurledMediaItemFlags
 from .partial_emoji import PartialEmoji, _EmojiTag
-from .utils import MISSING, find, get_slots
+from .utils import MISSING, _get_as_snowflake, find, get_slots
 
 if TYPE_CHECKING:
     from . import abc
@@ -918,7 +918,8 @@ class UnfurledMediaItem(AssetMixin):
 
     .. note::
 
-        All attributes except for :attr:`UnfurledMediaItem.url` will not be present unless this object was received from Discord.
+        On objects created locally, attributes other than :attr:`url` and :attr:`flags` are :obj:`None`.
+        The flags default to an empty :class:`UnfurledMediaItemFlags`.
 
     .. versionadded:: 2.7
 
@@ -945,8 +946,11 @@ class UnfurledMediaItem(AssetMixin):
         .. versionadded:: 2.9
     content_type: :class:`str` | :obj:`None`
         The media type of the content.
-    flags: :class:`UnfurledMediaItemFlags` | :obj:`None`
+    flags: :class:`UnfurledMediaItemFlags`
         The flags for this media item.
+
+        .. versionchanged:: 2.9
+            Uses :class:`UnfurledMediaItemFlags` instead of :class:`AttachmentFlags`.
     content_scan_metadata: :class:`ContentScanningMetadataFlags` | :obj:`None`
         The results of Discord's content scanning on this media item, if it has been scanned.
 
@@ -967,7 +971,7 @@ class UnfurledMediaItem(AssetMixin):
         self.placeholder: str | None = None
         self.placeholder_version: int | None = None
         self.content_type: str | None = None
-        self.flags: UnfurledMediaItemFlags | None = None
+        self.flags = UnfurledMediaItemFlags()
         self.content_scan_metadata: ContentScanningMetadataFlags | None = None
         self.attachment_id: int | None = None
 
@@ -1011,9 +1015,7 @@ class UnfurledMediaItem(AssetMixin):
             if "content_scan_metadata" in data
             else None
         )
-        r.attachment_id = (
-            int(data["attachment_id"]) if "attachment_id" in data else None
-        )
+        r.attachment_id = _get_as_snowflake(data, "attachment_id")
         r._state = state
         return r
 
