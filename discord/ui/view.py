@@ -42,7 +42,7 @@ from typing import (
     TypeVar,
 )
 
-from typing_extensions import Self, override
+from typing_extensions import override
 
 from ..components import ActionRow as ActionRowComponent
 from ..components import Button as ButtonComponent
