@@ -48,7 +48,7 @@ from .view import _component_to_item
 __all__ = ("Collapsible", "CollapsibleItem")
 
 if TYPE_CHECKING:
-    from typing_extensions import Self
+    from typing import Self
 
     from ..types.components import CollapsibleComponent as CollapsibleComponentPayload
     from ..types.components import CollapsibleItem as CollapsibleItemPayload
