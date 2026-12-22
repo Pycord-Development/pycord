@@ -84,8 +84,8 @@ if TYPE_CHECKING:
     from .types.channel import DMChannel as DMChannelPayload
     from .types.emoji import Emoji as EmojiPayload
     from .types.emoji import PartialEmoji as PartialEmojiPayload
+    from .types.events import GuildMemberUpdateEvent
     from .types.guild import Guild as GuildPayload
-    from .types.member import MemberUpdateEvent
     from .types.message import Message as MessagePayload
     from .types.poll import Poll as PollPayload
     from .types.sticker import GuildSticker as GuildStickerPayload
@@ -1441,7 +1441,7 @@ class ConnectionState:
             )
         self.dispatch("raw_member_remove", raw)
 
-    def parse_guild_member_update(self, data: MemberUpdateEvent) -> None:
+    def parse_guild_member_update(self, data: GuildMemberUpdateEvent) -> None:
         guild = self._get_guild(int(data["guild_id"]))
         if guild is None:
             _log.debug(
