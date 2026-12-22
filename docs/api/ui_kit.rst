@@ -201,3 +201,9 @@ Objects
 .. autoclass:: discord.ui.Checkbox
     :members:
     :inherited-members:
+
+.. attributetable:: discord.ui.ColourPicker
+
+.. autoclass:: discord.ui.ColourPicker
+    :members:
+    :inherited-members:
