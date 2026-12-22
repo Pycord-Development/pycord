@@ -33,7 +33,7 @@ if TYPE_CHECKING:
     from .team import Team
     from .user import PartialUser, User
 
-ApplicationIntegrationType = Literal[0, 1]
+ApplicationIntegrationType = Literal["0", "1"]
 ApplicationEventWebhookStatus = Literal[1, 2, 3]
 
 
