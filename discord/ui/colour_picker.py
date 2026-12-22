@@ -79,7 +79,7 @@ class ColourPicker(ModalItem):
             )
 
         if not isinstance(required, bool):
-            raise TypeError(f"required must be bool, not {default.__class__.__name__}")
+            raise TypeError(f"required must be bool, not {required.__class__.__name__}")
         custom_id = os.urandom(16).hex() if custom_id is None else custom_id
         self._value: Colour | None = None
 

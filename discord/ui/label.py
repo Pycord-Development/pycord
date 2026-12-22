@@ -513,7 +513,7 @@ class Label(ModalItem[M]):
         self,
         *,
         custom_id: str | None = None,
-        default: Colour | None = None,
+        default: int | Colour | None = None,
         required: bool = True,
         id: int | None = None,
     ) -> Self:

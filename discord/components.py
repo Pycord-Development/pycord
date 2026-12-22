@@ -1809,7 +1809,7 @@ class CheckboxGroupOption:
 
 
 class Checkbox(Component):
-    """Represents an Checkbox component from the Discord Bot UI Kit. Also aliased to ``ColorPicker``.
+    """Represents an Checkbox component from the Discord Bot UI Kit.
 
     This inherits from :class:`Component`.
 
@@ -1863,7 +1863,7 @@ class Checkbox(Component):
 
 
 class ColourPicker(Component):
-    """Represents an Colour Picker component from the Discord Bot UI Kit.
+    """Represents a Colour Picker component from the Discord Bot UI Kit.
 
     This inherits from :class:`Component`.
 
