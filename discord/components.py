@@ -124,6 +124,7 @@ class Component:
     - :class:`FileComponent`
     - :class:`Separator`
     - :class:`Container`
+    - :class:`Collapsible`
 
     This class is abstract and cannot be instantiated.
 
@@ -1859,10 +1860,10 @@ class CollapsibleItem:
 
     Attributes
     ----------
-    label: :class:`str` | :obj:`None`
-        The label of the group. This is displayed to users.
+    label: :class:`str`
+        The label of this item. This is displayed to users.
     components: list[:class:`ActionRow` | :class:`Section` | :class:`TextDisplay` | :class:`MediaGallery` | :class:`FileComponent` | :class:`Separator`]
-        The components in this group.
+        The components of this item.
     """
 
     __slots__: tuple[str, ...] = (
@@ -1875,7 +1876,7 @@ class CollapsibleItem:
     def __init__(
         self, data: CollapsibleItemPayload, state: ConnectionState | None = None
     ) -> None:
-        self.label: str = data.get("label")
+        self.label: str = data["label"]
         self.description: str | None = data.get("description", None)
         self.expanded: bool = data.get("expanded", False)
         self.components: list[Component] = [
