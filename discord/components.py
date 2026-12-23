@@ -130,6 +130,8 @@ class Component:
     - :class:`FileComponent`
     - :class:`Separator`
     - :class:`Container`
+    - :class:`OverflowMenu`
+    - :class:`MenuActionItem`
 
     This class is abstract and cannot be instantiated.
 
