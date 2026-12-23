@@ -201,3 +201,15 @@ Objects
 .. autoclass:: discord.ui.Checkbox
     :members:
     :inherited-members:
+
+.. attributetable:: discord.ui.Collapsible
+
+.. autoclass:: discord.ui.Collapsible
+    :members:
+    :inherited-members:
+
+.. attributetable:: discord.ui.CollapsibleItem
+
+.. autoclass:: discord.ui.CollapsibleItem
+    :members:
+    :inherited-members:

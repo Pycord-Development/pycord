@@ -29,13 +29,13 @@ from typing import TYPE_CHECKING, TypeVar
 
 from ..colour import Colour
 from ..components import Container as ContainerComponent
-from ..components import MediaGalleryItem, _component_factory
+from ..components import MediaGalleryItem
 from ..enums import ComponentType, SeparatorSpacingSize
-from ..utils import find, get
+from ..utils import find
 from .action_row import ActionRow
 from .button import Button
 from .file import File
-from .item import ItemCallbackType, ViewItem
+from .item import ViewItem
 from .media_gallery import MediaGallery
 from .section import Section
 from .select import Select

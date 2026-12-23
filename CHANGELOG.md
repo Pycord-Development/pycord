@@ -57,6 +57,8 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
 - Added `animated` parameter to `Asset.with_format()` and `Asset.replace()`.
   ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
+- Added `Collapsible` and `CollapsibleItem`, as well as their `ui` counterparts and related methods.
+  ([#3500](https://github.com/Pycord-Development/pycord/pull/3500))
 - Added support for `Thumbnail.size`.
   ([#3504](https://github.com/Pycord-Development/pycord/pull/3504))
 - Added `IntegrationTypesConfig`. ([#3518](https://github.com/Pycord-Development/pycord/pull/3518))
