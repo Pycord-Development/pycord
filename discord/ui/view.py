@@ -53,6 +53,8 @@ from ..components import FileUpload as FileUploadComponent
 from ..components import InputText as InputTextComponent
 from ..components import Label as LabelComponent
 from ..components import MediaGallery as MediaGalleryComponent
+from ..components import MenuActionItem as MenuActionItemComponent
+from ..components import OverflowMenu as OverflowMenuComponent
 from ..components import RadioGroup as RadioGroupComponent
 from ..components import Section as SectionComponent
 from ..components import SelectMenu as SelectComponent
@@ -61,9 +63,8 @@ from ..components import TextDisplay as TextDisplayComponent
 from ..components import Thumbnail as ThumbnailComponent
 from ..components import _component_factory
 from ..embeds import Embed
-from ..enums import ChannelType, SeparatorSpacingSize
+from ..enums import ChannelType
 from ..errors import Forbidden, InvalidArgument, NotFound
-from ..utils import find
 from .core import ItemInterface
 from .item import Item, ItemCallbackType, ModalItem, ViewItem
 
@@ -172,6 +173,14 @@ def _component_to_item(component: Component) -> ViewItem[V] | ModalItem | Item:
         from .checkbox import Checkbox
 
         return Checkbox.from_component(component)
+    if isinstance(component, OverflowMenuComponent):
+        from .overflow import OverflowMenu
+
+        return OverflowMenu.from_component(component)
+    if isinstance(component, MenuActionItemComponent):
+        from .overflow import MenuActionItem
+
+        return MenuActionItem.from_component(component)
     return Item.from_component(component)
 
 
@@ -954,9 +963,11 @@ class DesignerView(BaseView):
             Maximum number of items has been exceeded (40)
         """
 
-        if isinstance(item._underlying, (SelectComponent, ButtonComponent)):
+        if isinstance(
+            item._underlying, (SelectComponent, ButtonComponent, OverflowMenuComponent)
+        ):
             raise ValueError(
-                "cannot add Select or Button to DesignerView directly. Use ActionRow instead."
+                "cannot add Select, Button, or OverflowMenu to DesignerView directly. Use ActionRow instead."
             )
 
         super().add_item(item)

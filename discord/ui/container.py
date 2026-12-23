@@ -29,14 +29,15 @@ from typing import TYPE_CHECKING, TypeVar
 
 from ..colour import Colour
 from ..components import Container as ContainerComponent
-from ..components import MediaGalleryItem, _component_factory
+from ..components import MediaGalleryItem
 from ..enums import ComponentType, SeparatorSpacingSize
-from ..utils import find, get
+from ..utils import find
 from .action_row import ActionRow
 from .button import Button
 from .file import File
-from .item import ItemCallbackType, ViewItem
+from .item import ViewItem
 from .media_gallery import MediaGallery
+from .overflow import OverflowMenu
 from .section import Section
 from .select import Select
 from .separator import Separator
@@ -164,7 +165,7 @@ class Container(ViewItem[V]):
         if not isinstance(item, ViewItem):
             raise TypeError(f"expected ViewItem not {item.__class__!r}")
 
-        if isinstance(item, (Button, Select)):
+        if isinstance(item, (Button, Select, OverflowMenu)):
             raise TypeError(
                 f"{item.__class__!r} cannot be added directly. Use ActionRow instead."
             )
@@ -233,15 +234,12 @@ class Container(ViewItem[V]):
 
         Parameters
         ----------
-        *items: :class:`Button` | :class:`Select`
+        *items: :class:`Button` | :class:`Select` | :class:`OverflowMenu`
             The items this action row contains.
         id: :class:`int` | :obj:`None`
             The action row's ID.
         """
-
-        row = ActionRow(*items, id=id)
-
-        return self.add_item(row)
+        return self.add_item(ActionRow(*items, id=id))
 
     def add_section(
         self,
