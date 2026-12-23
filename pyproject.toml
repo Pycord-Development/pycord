@@ -78,9 +78,9 @@ dev = [
     { include-group = "tox" },
 ]
 tox = [
-    "tox~=4.69",
+    "tox~=4.71",
     "tox-gh>=1.9.9,<2",
-    "tox-uv>=1.39.3,<2",
+    "tox-uv>=1.40.1,<2",
 ]
 test = [
     "pytest~=9.2.0",
