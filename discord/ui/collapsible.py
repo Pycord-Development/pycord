@@ -326,7 +326,7 @@ class CollapsibleItem:
     def __init__(
         self,
         *components: ViewItem,
-        label: str | None = None,
+        label: str,
         description: str | None = None,
         expanded: bool = False,
     ):

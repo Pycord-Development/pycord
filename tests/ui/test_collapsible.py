@@ -58,7 +58,7 @@ def make_item(
 ) -> CollapsibleItem:
     return CollapsibleItem(
         *make_text_displays(n, start=start),
-        label=label,
+        label=label or str(n),
         description=description,
         expanded=expanded,
     )
@@ -301,7 +301,8 @@ class TestDesignerViewIntegration:
                     CollapsibleItem(
                         ActionRow(
                             Button(custom_id="item_0"), Button(custom_id="item_1")
-                        )
+                        ),
+                        label="Collapsible Label",
                     )
                 )
             )
