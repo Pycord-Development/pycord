@@ -308,7 +308,7 @@ class Section(ViewItem[V]):
         Returns
         -------
         :class:`ViewItem` | :obj:`None`
-            The item with the matching ``id`` if it exists.
+            The item with the matching attributes if it exists.
         """
         iterr: list[ViewItem[V]] = self.items[:]
         if self.accessory:
