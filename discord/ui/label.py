@@ -35,6 +35,7 @@ from ..components import RadioGroupOption, SelectDefaultValue, SelectOption
 from ..enums import ChannelType, ComponentType, FileType, InputTextStyle
 from .checkbox import Checkbox
 from .checkbox_group import CheckboxGroup
+from .core import _item_getter
 from .file_upload import FileUpload
 from .input_text import InputText
 from .item import ModalItem
@@ -44,7 +45,7 @@ from .select import Select
 __all__ = ("Label",)
 
 if TYPE_CHECKING:
-    from typing import Self
+    from typing import Any, Self
 
     from ..interactions import Interaction
     from ..types.components import LabelComponent as LabelComponentPayload
@@ -71,10 +72,10 @@ class Label(ModalItem[M]):
 
     Parameters
     ----------
-    item: :class:`ModalItem`
-        The initial item attached to this label.
     label: :class:`str`
         The label text. Must be 45 characters or fewer.
+    item: :class:`ModalItem` | :obj:`None`
+        The initial item attached to this label.
     description: :class:`str` | :obj:`None`
         The description for this label. Must be 100 characters or fewer.
     id: :class:`int` | :obj:`None`
@@ -168,26 +169,29 @@ class Label(ModalItem[M]):
         self._set_component_from_item(item)
         return self
 
-    def get_item(self, id: str | int) -> ModalItem | None:
-        """Get the item from this label if it matches the provided id.
-        If an ``int`` is provided, the item will match by ``id``, otherwise by ``custom_id``.
+    def get_item(self, id: str | int | None = None, **attrs: Any) -> ModalItem | None:
+        r"""Get the item from this label if it matches the provided attributes.
+        If an ``int`` is provided, it will be retrieved by ``id``, otherwise it will check the item's ``custom_id``.
+        If ``attrs`` are provided, it will check them by logical AND as done in :func:`~utils.get`.
+        To have a nested attribute search (i.e. search by ``x.y``) then pass in ``x__y`` as the keyword argument.
 
         Parameters
         ----------
-        id: :class:`str` | :class:`int`
-            The id or custom_id of the item to match.
+        id: :class:`str` | :class:`int` | :obj:`None`
+            The id or custom_id of the item to get.
+        \*\*attrs
+            Keyword arguments that denote attributes to search with.
 
         Returns
         -------
         :class:`ModalItem` | :obj:`None`
-            The item if its ``id`` or ``custom_id`` matches.
+            The item with the matching attributes if it exists.
         """
-        if not id:
-            return None
-        attr = "id" if isinstance(id, int) else "custom_id"
-        if getattr(self.item, attr, None) != id:
-            return None
-        return self.item
+        iterr: list[ModalItem] = [self.item]
+        if id:
+            attr = "id" if isinstance(id, int) else "custom_id"
+            attrs[attr] = id
+        return _item_getter(iterr, **attrs)
 
     def set_input_text(
         self,

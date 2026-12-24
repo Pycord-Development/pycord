@@ -2361,6 +2361,35 @@ class Message(Hashable):
                     return component
         return None
 
+    def get_view(
+        self, cls: type[BaseView] | None = None, force: bool = False
+    ) -> BaseView | None:
+        """Retrieve this message's view from the ViewStore. If there is no stored view, a new view will be returned if :attr:`components` is not empty.
+
+        Parameters
+        ----------
+        cls: type[:class:`discord.ui.BaseView`] | :obj:`None`
+            The class that will be used to generate the new view.
+            By default, this is :class:`discord.ui.DesignerView`. Should a custom
+            class be provided, it must inherit from :class:`discord.ui.BaseView`
+            and properly implement ``from_message``.
+        force: :class:`bool`
+            When set to ``True``, this will ignore the ViewStore and forcibly create a new view.
+
+        Returns
+        -------
+        :class:`discord.ui.DesignerView` | :class:`discord.ui.BaseView` | :obj:`None`
+            The view belonging to this message, if it exists or there are components available to create a new view.
+        """
+        v = self._state.get_message_view(self.id) if not force else None
+        if not v and self.components:
+            if not cls:
+                from .ui.view import DesignerView
+
+                cls = DesignerView
+            v = cls.from_message(self)
+        return v
+
 
 class PartialMessage(Hashable):
     """Represents a partial message to aid with working messages when only
