@@ -45,7 +45,7 @@ from .select import Select
 __all__ = ("Label",)
 
 if TYPE_CHECKING:
-    from typing import Self, Any
+    from typing import Any, Self
 
     from ..interactions import Interaction
     from ..types.components import LabelComponent as LabelComponentPayload
@@ -170,7 +170,7 @@ class Label(ModalItem[M]):
         return self
 
     def get_item(self, id: str | int | None = None, **attrs: Any) -> ModalItem | None:
-        """Get the item from this label if it matches the provided attributes.
+        r"""Get the item from this label if it matches the provided attributes.
         If an ``int`` is provided, it will be retrieved by ``id``, otherwise it will check the item's ``custom_id``.
         If ``attrs`` are provided, it will check them by logical AND as done in :func:`~utils.get`.
         To have a nested attribute search (i.e. search by ``x.y``) then pass in ``x__y`` as the keyword argument.
