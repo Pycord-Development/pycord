@@ -90,11 +90,11 @@ test = [
 docs = [
     "sphinx==9.2.0",
     "sphinxcontrib_trio==1.2.0",
-    "myst-parser[linkify]==5.2.0",
+    "myst-parser[linkify]==5.2.1",
     "sphinxext-opengraph==0.13.0",
     "sphinx-copybutton==0.5.2",
     "furo==2025.12.19",
-    "sphinx-autodoc-typehints==3.17.9",
+    "sphinx-autodoc-typehints==3.17.12",
     "sphinx-intl==2.4.0",
     "typing_extensions==4.16.0",
     # used by scripts/docs_json_exporter.py to parse the built HTML
