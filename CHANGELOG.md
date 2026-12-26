@@ -118,6 +118,8 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3025](https://github.com/Pycord-Development/pycord/pull/3025))
 - Fixed animated assets converted to WebP or AVIF always being served as static images.
   ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
+- Fixed `EmbedAuthor.to_dict()` and `EmbedFooter.to_dict()` dropping `proxy_icon_url`.
+  ([#3550](https://github.com/Pycord-Development/pycord/pull/3550))
 
 ### Deprecated
 
