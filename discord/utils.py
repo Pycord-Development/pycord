@@ -52,7 +52,9 @@ from collections.abc import (
     Mapping,
     Sequence,
 )
+from concurrent.futures import Future
 from inspect import isawaitable as _isawaitable
+from inspect import iscoroutinefunction as _iscoroutinefunction
 from inspect import signature as _signature
 from operator import attrgetter
 from typing import (
@@ -61,6 +63,8 @@ from typing import (
     ForwardRef,
     Generic,
     Literal,
+    LiteralString,
+    ParamSpec,
     Protocol,
     TypeVar,
     Union,
@@ -158,8 +162,6 @@ class _MissingSentinel:
 MISSING: Any = _MissingSentinel()
 
 if TYPE_CHECKING:
-    from typing import ParamSpec
-
     from .abc import Snowflake
     from .commands.context import AutocompleteContext
     from .commands.options import OptionChoice
@@ -178,7 +180,9 @@ else:
 
 T = TypeVar("T")
 T_co = TypeVar("T_co", covariant=True)
-_Iter = Union[Iterator[T], AsyncIterator[T]]
+_Iter = Iterator[T] | AsyncIterator[T]
+_MC_P = ParamSpec("_MC_P")
+_MC_T = TypeVar("_MC_T")
 
 
 class CachedSlotProperty(Generic[T, T_co]):
@@ -272,12 +276,12 @@ def parse_time(timestamp: str | None) -> datetime.datetime | None:
 
     Parameters
     ----------
-    timestamp: Optional[:class:`str`]
+    timestamp: :class:`str` | :obj:`None`
         The timestamp to convert.
 
     Returns
     -------
-    Optional[:class:`datetime.datetime`]
+    :class:`datetime.datetime` | :obj:`None`
         The converted datetime object.
     """
     if timestamp:
@@ -309,15 +313,15 @@ def warn_deprecated(
     ----------
     name: str
         The name of the deprecated function.
-    instead: Optional[:class:`str`]
+    instead: :class:`str` | :obj:`None`
         A recommended alternative to the function.
-    since: Optional[:class:`str`]
+    since: :class:`str` | :obj:`None`
         The version in which the function was deprecated. This should be in the format ``major.minor(.patch)``, where
         the patch version is optional.
-    removed: Optional[:class:`str`]
+    removed: :class:`str` | :obj:`None`
         The version in which the function is planned to be removed. This should be in the format
         ``major.minor(.patch)``, where the patch version is optional.
-    reference: Optional[:class:`str`]
+    reference: :class:`str` | :obj:`None`
         A reference that explains the deprecation, typically a URL to a page such as a changelog entry or a GitHub
         issue/PR.
     stacklevel: :class:`int`
@@ -357,15 +361,15 @@ def deprecated(
 
     Parameters
     ----------
-    instead: Optional[:class:`str`]
+    instead: :class:`str` | :obj:`None`
         A recommended alternative to the function.
-    since: Optional[:class:`str`]
+    since: :class:`str` | :obj:`None`
         The version in which the function was deprecated. This should be in the format ``major.minor(.patch)``, where
         the patch version is optional.
-    removed: Optional[:class:`str`]
+    removed: :class:`str` | :obj:`None`
         The version in which the function is planned to be removed. This should be in the format
         ``major.minor(.patch)``, where the patch version is optional.
-    reference: Optional[:class:`str`]
+    reference: :class:`str` | :obj:`None`
         A reference that explains the deprecation, typically a URL to a page such as a changelog entry or a GitHub
         issue/PR.
     stacklevel: :class:`int`
@@ -408,7 +412,7 @@ def oauth_url(
 
     Parameters
     ----------
-    client_id: Union[:class:`int`, :class:`str`]
+    client_id: :class:`int` | :class:`str`
         The client ID for your bot.
     permissions: :class:`~discord.Permissions`
         The permissions you're requesting. If not given then you won't be requesting any
@@ -460,7 +464,7 @@ def snowflake_time(id: int) -> datetime.datetime:
         An aware datetime in UTC representing the creation time of the snowflake.
     """
     timestamp = ((id >> 22) + DISCORD_EPOCH) / 1000
-    return datetime.datetime.fromtimestamp(timestamp, tz=datetime.timezone.utc)
+    return datetime.datetime.fromtimestamp(timestamp, tz=datetime.UTC)
 
 
 def time_snowflake(dt: datetime.datetime, high: bool = False) -> int:
@@ -635,17 +639,17 @@ async def get_or_fetch(
     object_type: Type[:class:`~discord.VoiceChannel` | :class:`~discord.TextChannel` | :class:`~discord.ForumChannel` | :class:`~discord.StageChannel` | :class:`~discord.CategoryChannel` | :class:`~discord.Thread` | :class:`~discord.User` | :class:`~discord.Guild` | :class:`~discord.Role` | :class:`~discord.Member` | :class:`~discord.GuildEmoji` | :class:`~discord.AppEmoji`]
         Type of object to fetch or get.
 
-    object_id: :class:`int` | :data:`None`
+    object_id: :class:`int` | :obj:`None`
         ID of object to get.
 
-    default: Any | :data:`None`
+    default: Any | :obj:`None`
         The value to return instead of raising if fetching fails.
 
     Returns
     -------
-    :class:`~discord.VoiceChannel` | :class:`~discord.TextChannel` | :class:`~discord.ForumChannel` | :class:`~discord.StageChannel` | :class:`~discord.CategoryChannel` | :class:`~discord.Thread` | :class:`~discord.User` | :class:`~discord.Guild` | :class:`~discord.Role` | :class:`~discord.Member` | :class:`~discord.GuildEmoji` | :class:`~discord.AppEmoji` | :data:`None`
+    :class:`~discord.VoiceChannel` | :class:`~discord.TextChannel` | :class:`~discord.ForumChannel` | :class:`~discord.StageChannel` | :class:`~discord.CategoryChannel` | :class:`~discord.Thread` | :class:`~discord.User` | :class:`~discord.Guild` | :class:`~discord.Role` | :class:`~discord.Member` | :class:`~discord.GuildEmoji` | :class:`~discord.AppEmoji` | :obj:`None`
         The object if found, or `default` if provided when not found.
-        Returns :data:`None` only if `object_id` is :data:`None` and no `default` is given.
+        Returns :obj:`None` only if `object_id` is :obj:`None` and no `default` is given.
 
     Raises
     ------
@@ -800,7 +804,7 @@ def _all_subclasses(cls: type) -> set[type]:
 
 
 def _unique(iterable: Iterable[T]) -> list[T]:
-    return [x for x in dict.fromkeys(iterable)]
+    return list(dict.fromkeys(iterable))
 
 
 def _get_as_snowflake(data: Any, key: str) -> int | None:
@@ -853,7 +857,7 @@ def _parse_ratelimit_header(request: Any, *, use_clock: bool = False) -> float:
     reset_after: str | None = request.headers.get("X-Ratelimit-Reset-After")
     if not use_clock and reset_after:
         return float(reset_after)
-    utc = datetime.timezone.utc
+    utc = datetime.UTC
     now = datetime.datetime.now(utc)
     reset = datetime.datetime.fromtimestamp(
         float(request.headers["X-Ratelimit-Reset"]), utc
@@ -861,7 +865,11 @@ def _parse_ratelimit_header(request: Any, *, use_clock: bool = False) -> float:
     return (reset - now).total_seconds()
 
 
-async def maybe_coroutine(f, *args, **kwargs):
+async def maybe_coroutine(
+    f: Callable[_MC_P, _MC_T | Awaitable[_MC_T]],
+    *args: _MC_P.args,
+    **kwargs: _MC_P.kwargs,
+) -> _MC_T:
     value = f(*args, **kwargs)
     if _isawaitable(value):
         return await value
@@ -885,7 +893,7 @@ async def sane_wait_for(futures, *, timeout):
     )
 
     if len(pending) != 0:
-        raise asyncio.TimeoutError()
+        raise TimeoutError()
 
     return done
 
@@ -901,7 +909,7 @@ def get_slots(cls: type[Any]) -> Iterator[str]:
 def compute_timedelta(dt: datetime.datetime):
     if dt.tzinfo is None:
         dt = dt.astimezone()
-    now = datetime.datetime.now(datetime.timezone.utc)
+    now = datetime.datetime.now(datetime.UTC)
     return max((dt - now).total_seconds(), 0)
 
 
@@ -939,7 +947,7 @@ def utcnow() -> datetime.datetime:
     :class:`datetime.datetime`
         The current aware datetime in UTC.
     """
-    return datetime.datetime.now(datetime.timezone.utc)
+    return datetime.datetime.now(datetime.UTC)
 
 
 def valid_icon_size(size: int) -> bool:
@@ -1001,7 +1009,7 @@ def resolve_invite(invite: Invite | str) -> str:
 
     Parameters
     ----------
-    invite: Union[:class:`~discord.Invite`, :class:`str`]
+    invite: :class:`~discord.Invite` | :class:`str`
         The invite.
 
     Returns
@@ -1028,7 +1036,7 @@ def resolve_template(code: Template | str) -> str:
 
     Parameters
     ----------
-    code: Union[:class:`~discord.Template`, :class:`str`]
+    code: :class:`~discord.Template` | :class:`str`
         The code.
 
     Returns
@@ -1244,13 +1252,13 @@ def _chunk(iterator: Iterator[T], max_size: int) -> Iterator[list[T]]:
 async def _atake(it: AsyncIterator[T], n: int) -> AsyncIterator[T]:
     for _ in range(n):
         try:
-            yield await it.__anext__()
+            yield await anext(it)
         except StopAsyncIteration:
             return
 
 
 async def _achunk(iterator: AsyncIterator[T], max_size: int) -> AsyncIterator[list[T]]:
-    it = iterator.__aiter__()
+    it = aiter(iterator)
     while chunk := [x async for x in _atake(it, max_size)]:
         yield chunk
 
@@ -1274,14 +1282,14 @@ def as_chunks(iterator: _Iter[T], max_size: int) -> _Iter[list[T]]:
 
     Parameters
     ----------
-    iterator: Union[:class:`collections.abc.Iterator`, :class:`collections.abc.AsyncIterator`]
+    iterator: :class:`collections.abc.Iterator` | :class:`collections.abc.AsyncIterator`
         The iterator to chunk, can be sync or async.
     max_size: :class:`int`
         The maximum chunk size.
 
     Returns
     -------
-    Union[:class:`collections.abc.Iterator`, :class:`collections.abc.AsyncIterator`]
+    :class:`collections.abc.Iterator` | :class:`collections.abc.AsyncIterator`
         A new iterator which yields chunks of a given size.
     """
     if max_size <= 0:
@@ -1313,7 +1321,7 @@ def evaluate_annotation(
     if implicit_str and isinstance(tp, str):
         if tp in cache:
             return cache[tp]
-        evaluated = eval(tp, globals, locals)
+        evaluated = eval(tp, globals, locals)  # pylint: disable=eval-used
         cache[tp] = evaluated
         return evaluate_annotation(evaluated, globals, locals, cache)
 
@@ -1412,7 +1420,7 @@ def format_dt(
 
     Parameters
     ----------
-    dt: Union[:class:`datetime.datetime`, :class:`datetime.time`]
+    dt: :class:`datetime.datetime` | :class:`datetime.time`
         The datetime to format.
     style: :class:`str`
         The style to format the datetime with.
@@ -1449,11 +1457,11 @@ def generate_snowflake(dt: datetime.datetime | None = None) -> int:
     return int(dt.timestamp() * 1000 - DISCORD_EPOCH) << 22 | 0x3FFFFF
 
 
-V = Union[Iterable[OptionChoice], Iterable[str], Iterable[int], Iterable[float]]
+V = Iterable[OptionChoice] | Iterable[str] | Iterable[int] | Iterable[float]
 AV = Awaitable[V]
-Values = Union[V, Callable[[AutocompleteContext], Union[V, AV]], AV]
+Values = V | Callable[[AutocompleteContext], V | AV] | AV
 AutocompleteFunc = Callable[[AutocompleteContext], AV]
-FilterFunc = Callable[[AutocompleteContext, Any], Union[bool, Awaitable[bool]]]
+FilterFunc = Callable[[AutocompleteContext, Any], bool | Awaitable[bool]]
 
 
 def basic_autocomplete(
@@ -1467,10 +1475,10 @@ def basic_autocomplete(
 
     Parameters
     ----------
-    values: Union[Union[Iterable[:class:`.OptionChoice`], Iterable[:class:`str`], Iterable[:class:`int`], Iterable[:class:`float`]], Callable[[:class:`.AutocompleteContext`], Union[Union[Iterable[:class:`str`], Iterable[:class:`int`], Iterable[:class:`float`]], Awaitable[Union[Iterable[:class:`str`], Iterable[:class:`int`], Iterable[:class:`float`]]]]], Awaitable[Union[Iterable[:class:`str`], Iterable[:class:`int`], Iterable[:class:`float`]]]]
+    values: Iterable[:class:`.OptionChoice`] | Iterable[:class:`str`] | Iterable[:class:`int`] | Iterable[:class:`float`] | Callable[[:class:`.AutocompleteContext`], Iterable[:class:`str`] | Iterable[:class:`int`] | Iterable[:class:`float`] | Awaitable[Iterable[:class:`str`] | Iterable[:class:`int`] | Iterable[:class:`float`]]] | Awaitable[Iterable[:class:`str`] | Iterable[:class:`int`] | Iterable[:class:`float`]]
         Possible values for the option. Accepts an iterable of :class:`str`, a callable (sync or async) that takes a
         single argument of :class:`.AutocompleteContext`, or a coroutine. Must resolve to an iterable of :class:`str`.
-    filter: Optional[Callable[[:class:`.AutocompleteContext`, Any], Union[:class:`bool`, Awaitable[:class:`bool`]]]]
+    filter: Callable[[:class:`.AutocompleteContext`, Any], :class:`bool` | Awaitable[:class:`bool`]] | :obj:`None`
         An optional callable (sync or async) used to filter the autocomplete options. It accepts two arguments:
         the :class:`.AutocompleteContext` and an item from ``values`` iteration treated as callback parameters. If ``None`` is provided, a default filter is used that includes items whose string representation starts with the user's input value, case-insensitive.
 
@@ -1478,7 +1486,7 @@ def basic_autocomplete(
 
     Returns
     -------
-    Callable[[:class:`.AutocompleteContext`], Awaitable[Union[Iterable[:class:`.OptionChoice`], Iterable[:class:`str`], Iterable[:class:`int`], Iterable[:class:`float`]]]]
+    Callable[[:class:`.AutocompleteContext`], Awaitable[Iterable[:class:`.OptionChoice`] | Iterable[:class:`str`] | Iterable[:class:`int`] | Iterable[:class:`float`]]]
         A wrapped callback for the autocomplete.
 
     Examples
@@ -1515,7 +1523,7 @@ def basic_autocomplete(
 
         if callable(_values):
             _values = _values(ctx)
-        if asyncio.iscoroutine(_values):
+        if _isawaitable(_values):
             _values = await _values
 
         if filter is None:
@@ -1526,7 +1534,7 @@ def basic_autocomplete(
 
             gen = (val for val in _values if _filter(ctx, val))
 
-        elif asyncio.iscoroutinefunction(filter):
+        elif _iscoroutinefunction(filter):
             gen = (val for val in _values if await filter(ctx, val))
 
         elif callable(filter):
@@ -1547,7 +1555,7 @@ def filter_params(params, **kwargs):
     ----------
     params: Dict[str, Any]
         The initial parameters to filter.
-    **kwargs: Dict[str, Optional[str]]
+    **kwargs: Dict[:class:`str`, :class:`str` | :obj:`None`]
         Key to value pairs where the key's contents would be moved to the
         value, or if the value is None, remove key's contents (see code example).
 
@@ -1594,13 +1602,13 @@ voice_dependency_warning_emitted = False
 def get_missing_voice_dependencies() -> tuple[str, ...]:
     missing: list[str] = []
     try:
-        import nacl.secret
-        import nacl.utils
+        import nacl.secret  # pyright: ignore[reportUnusedImport]
+        import nacl.utils  # pyright: ignore[reportUnusedImport]
     except ImportError:
         missing.append("PyNaCl")
 
     try:
-        import davey
+        import davey  # pyright: ignore[reportUnusedImport]
     except ImportError:
         missing.append("davey")
     return tuple(missing)
@@ -1643,3 +1651,20 @@ def _get_event_loop() -> asyncio.AbstractEventLoop:
             asyncio.set_event_loop(loop)
         return loop
     return asyncio.get_event_loop()
+
+
+def log_future_exception(
+    f: Future[Any],  # pyright: ignore[reportExplicitAny]
+    log: logging.Logger,
+    message: LiteralString,
+    *args: object,
+) -> None:
+    def callback(f: Future[object]) -> None:
+        if not f.cancelled() and (exc := f.exception()) is not None:
+            log.exception(
+                message,
+                *args,
+                exc_info=exc,
+            )
+
+    f.add_done_callback(callback)

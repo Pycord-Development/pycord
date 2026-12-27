@@ -1176,6 +1176,7 @@ class HTTPClient:
             "video_quality_mode",
             "auto_archive_duration",
             "default_reaction_emoji",
+            "flags",
         )
         payload.update(
             {k: v for k, v in options.items() if k in valid_keys and v is not None}
@@ -1304,7 +1305,7 @@ class HTTPClient:
         if flags:
             message["flags"] = flags
 
-        if message != {}:
+        if message:
             payload["message"] = message
 
         route = Route(
@@ -1544,6 +1545,7 @@ class HTTPClient:
             "system_channel_flags",
             "rules_channel_id",
             "public_updates_channel_id",
+            "safety_alerts_channel_id",
             "preferred_locale",
             "premium_progress_bar_enabled",
         )
@@ -3434,7 +3436,7 @@ class HTTPClient:
         )
 
     def get_channel_member_permissions(
-        self, channel_id: int, user_id: int
+        self, channel_id: int, user_id: int, *, implicit: bool
     ) -> Response[guild.GetPermissionsResponseData]:
         return self.request(
             Route(
@@ -3442,11 +3444,12 @@ class HTTPClient:
                 "/channels/{channel_id}/permissions/member/{user_id}",
                 channel_id=channel_id,
                 user_id=user_id,
-            )
+            ),
+            params={"implicit": int(implicit)},
         )
 
     def get_channel_role_permissions(
-        self, channel_id: int, role_id: int
+        self, channel_id: int, role_id: int, *, implicit: bool
     ) -> Response[guild.GetPermissionsResponseData]:
         return self.request(
             Route(
@@ -3454,5 +3457,6 @@ class HTTPClient:
                 "/channels/{channel_id}/permissions/role/{role_id}",
                 channel_id=channel_id,
                 role_id=role_id,
-            )
+            ),
+            params={"implicit": int(implicit)},
         )

@@ -26,7 +26,7 @@ DEALINGS IN THE SOFTWARE.
 from __future__ import annotations
 
 import datetime
-from typing import TYPE_CHECKING, Any, Union, overload
+from typing import TYPE_CHECKING, Any, overload
 
 from .asset import Asset
 from .colour import Colour
@@ -130,7 +130,7 @@ class BaseActivity:
         """
         if self._created_at is not None:
             return datetime.datetime.fromtimestamp(
-                self._created_at / 1000, tz=datetime.timezone.utc
+                self._created_at / 1000, tz=datetime.UTC
             )
 
     def to_dict(self) -> ActivityPayload:
@@ -151,17 +151,17 @@ class Activity(BaseActivity):
 
     Attributes
     ----------
-    application_id: Optional[:class:`int`]
+    application_id: :class:`int` | :obj:`None`
         The application ID of the game.
-    name: Optional[:class:`str`]
+    name: :class:`str` | :obj:`None`
         The name of the activity.
-    url: Optional[:class:`str`]
+    url: :class:`str` | :obj:`None`
         A stream URL that the activity could be doing.
     type: :class:`ActivityType`
         The type of activity currently being done.
-    state: Optional[:class:`str`]
+    state: :class:`str` | :obj:`None`
         The user's current party status or text used for a custom status.
-    details: Optional[:class:`str`]
+    details: :class:`str` | :obj:`None`
         The detail of the user's current activity.
     timestamps: Dict[:class:`str`, :class:`int`]
         A dictionary of timestamps. It contains the following optional keys:
@@ -180,12 +180,12 @@ class Activity(BaseActivity):
         - ``small_image``: A string representing the ID for the small image asset.
         - ``small_text``: A string representing the text when hovering over the small image asset.
 
-    party: Dict[:class:`str`, Union[:class:`str`, List[:class:`int`]]]
+    party: Dict[:class:`str`, :class:`str` | List[:class:`int`]]
         A dictionary representing the activity party. It contains the following optional keys:
 
         - ``id``: A string representing the party ID.
         - ``size``: A list of up to two integer elements denoting (current_size, maximum_size).
-    buttons: Union[List[Dict[:class:`str`, :class:`str`]], List[:class:`str`]]
+    buttons: List[Dict[:class:`str`, :class:`str`]] | List[:class:`str`]
         A list of dictionaries representing custom buttons shown in a rich presence.
         Each dictionary contains the following keys:
 
@@ -199,11 +199,12 @@ class Activity(BaseActivity):
 
         .. versionadded:: 2.0
 
-    emoji: Optional[:class:`PartialEmoji`]
+    emoji: :class:`PartialEmoji` | :obj:`None`
         The emoji that belongs to this activity.
     """
 
-    __slots__ = (
+    # _created_at is repeated because to_dict() iterates this class's __slots__ directly
+    __slots__ = (  # pylint: disable=redefined-slots-in-subclass
         "state",
         "details",
         "_created_at",
@@ -288,7 +289,7 @@ class Activity(BaseActivity):
         except KeyError:
             return None
         else:
-            return datetime.datetime.fromtimestamp(timestamp, tz=datetime.timezone.utc)
+            return datetime.datetime.fromtimestamp(timestamp, tz=datetime.UTC)
 
     @property
     def end(self) -> datetime.datetime | None:
@@ -298,7 +299,7 @@ class Activity(BaseActivity):
         except KeyError:
             return None
         else:
-            return datetime.datetime.fromtimestamp(timestamp, tz=datetime.timezone.utc)
+            return datetime.datetime.fromtimestamp(timestamp, tz=datetime.UTC)
 
     @property
     def large_image_url(self) -> str | None:
@@ -398,18 +399,14 @@ class Game(BaseActivity):
     def start(self) -> datetime.datetime | None:
         """When the user started playing this game in UTC, if applicable."""
         if self._start:
-            return datetime.datetime.fromtimestamp(
-                self._start / 1000, tz=datetime.timezone.utc
-            )
+            return datetime.datetime.fromtimestamp(self._start / 1000, tz=datetime.UTC)
         return None
 
     @property
     def end(self) -> datetime.datetime | None:
         """When the user will stop playing this game in UTC, if applicable."""
         if self._end:
-            return datetime.datetime.fromtimestamp(
-                self._end / 1000, tz=datetime.timezone.utc
-            )
+            return datetime.datetime.fromtimestamp(self._end / 1000, tz=datetime.UTC)
         return None
 
     def __str__(self) -> str:
@@ -464,16 +461,16 @@ class Streaming(BaseActivity):
 
     Attributes
     ----------
-    platform: Optional[:class:`str`]
+    platform: :class:`str` | :obj:`None`
         Where the user is streaming from (ie. YouTube, Twitch).
 
         .. versionadded:: 1.3
 
-    name: Optional[:class:`str`]
+    name: :class:`str` | :obj:`None`
         The stream's name.
-    details: Optional[:class:`str`]
+    details: :class:`str` | :obj:`None`
         An alias for :attr:`name`
-    game: Optional[:class:`str`]
+    game: :class:`str` | :obj:`None`
         The game being streamed.
 
         .. versionadded:: 1.3
@@ -606,7 +603,7 @@ class Spotify:
         """
         if self._created_at is not None:
             return datetime.datetime.fromtimestamp(
-                self._created_at / 1000, tz=datetime.timezone.utc
+                self._created_at / 1000, tz=datetime.UTC
             )
 
     @property
@@ -713,14 +710,14 @@ class Spotify:
     def start(self) -> datetime.datetime:
         """When the user started playing this song in UTC."""
         return datetime.datetime.fromtimestamp(
-            self._timestamps["start"] / 1000, tz=datetime.timezone.utc
+            self._timestamps["start"] / 1000, tz=datetime.UTC
         )
 
     @property
     def end(self) -> datetime.datetime:
         """When the user will stop playing this song in UTC."""
         return datetime.datetime.fromtimestamp(
-            self._timestamps["end"] / 1000, tz=datetime.timezone.utc
+            self._timestamps["end"] / 1000, tz=datetime.UTC
         )
 
     @property
@@ -759,11 +756,11 @@ class CustomActivity(BaseActivity):
 
     Attributes
     ----------
-    name: Optional[:class:`str`]
+    name: :class:`str` | :obj:`None`
         The custom activity's name.
-    emoji: Optional[:class:`PartialEmoji`]
+    emoji: :class:`PartialEmoji` | :obj:`None`
         The emoji to pass to the activity, if any.
-    state: Optional[:class:`str`]
+    state: :class:`str` | :obj:`None`
         The text used for the custom activity.
     """
 
@@ -839,7 +836,7 @@ class CustomActivity(BaseActivity):
         return f"<CustomActivity name={self.name!r} emoji={self.emoji!r}>"
 
 
-ActivityTypes = Union[Activity, Game, CustomActivity, Streaming, Spotify]
+ActivityTypes = Activity | Game | CustomActivity | Streaming | Spotify
 
 
 @overload

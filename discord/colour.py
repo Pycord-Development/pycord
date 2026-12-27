@@ -27,9 +27,9 @@ from __future__ import annotations
 
 import colorsys
 import random
-from typing import Any
+from typing import Any, Self
 
-from typing_extensions import Self, deprecated, override
+from typing_extensions import deprecated, override
 
 __all__ = (
     "Colour",
@@ -167,7 +167,7 @@ class Colour:
 
         Parameters
         ----------
-        seed: Optional[Union[:class:`int`, :class:`str`, :class:`float`, :class:`bytes`, :class:`bytearray`]]
+        seed: :class:`int` | :class:`str` | :class:`float` | :class:`bytes` | :class:`bytearray` | :obj:`None`
             The seed to initialize the RNG with. If ``None`` is passed the default RNG is used.
 
             .. versionadded:: 1.7

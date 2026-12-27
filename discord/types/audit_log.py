@@ -25,9 +25,7 @@ DEALINGS IN THE SOFTWARE.
 
 from __future__ import annotations
 
-from typing import Literal, Union
-
-from typing_extensions import NotRequired, TypedDict
+from typing import Literal, NotRequired, TypedDict
 
 from .automod import AutoModRule
 from .channel import ChannelType, PermissionOverwrite, VideoQualityMode
@@ -242,22 +240,22 @@ class _AuditLogChange_Overwrites(TypedDict):
     old_value: list[PermissionOverwrite]
 
 
-AuditLogChange = Union[
-    _AuditLogChange_Str,
-    _AuditLogChange_AssetHash,
-    _AuditLogChange_Snowflake,
-    _AuditLogChange_Int,
-    _AuditLogChange_Bool,
-    _AuditLogChange_ListRole,
-    _AuditLogChange_MFALevel,
-    _AuditLogChange_VerificationLevel,
-    _AuditLogChange_ExplicitContentFilter,
-    _AuditLogChange_DefaultMessageNotificationLevel,
-    _AuditLogChange_ChannelType,
-    _AuditLogChange_IntegrationExpireBehaviour,
-    _AuditLogChange_VideoQualityMode,
-    _AuditLogChange_Overwrites,
-]
+AuditLogChange = (
+    _AuditLogChange_Str
+    | _AuditLogChange_AssetHash
+    | _AuditLogChange_Snowflake
+    | _AuditLogChange_Int
+    | _AuditLogChange_Bool
+    | _AuditLogChange_ListRole
+    | _AuditLogChange_MFALevel
+    | _AuditLogChange_VerificationLevel
+    | _AuditLogChange_ExplicitContentFilter
+    | _AuditLogChange_DefaultMessageNotificationLevel
+    | _AuditLogChange_ChannelType
+    | _AuditLogChange_IntegrationExpireBehaviour
+    | _AuditLogChange_VideoQualityMode
+    | _AuditLogChange_Overwrites
+)
 
 
 class AuditEntryInfo(TypedDict):

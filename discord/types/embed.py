@@ -25,9 +25,9 @@ DEALINGS IN THE SOFTWARE.
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Literal, NotRequired, TypedDict
 
-from typing_extensions import NotRequired, TypedDict
+from .components import Component
 
 
 class EmbedFooter(TypedDict):
@@ -84,6 +84,7 @@ EmbedType = Literal[
     "link",
     "auto_moderation_message",
     "poll_result",
+    "components",
 ]
 
 
@@ -101,3 +102,4 @@ class Embed(TypedDict, total=False):
     provider: EmbedProvider
     author: EmbedAuthor
     fields: list[EmbedField]
+    components: list[Component]

@@ -25,9 +25,7 @@ DEALINGS IN THE SOFTWARE.
 
 from __future__ import annotations
 
-from typing import Literal, Union
-
-from typing_extensions import NotRequired, TypedDict
+from typing import Literal, NotRequired, TypedDict
 
 from .appinfo import PartialAppInfo
 from .channel import PartialChannel
@@ -92,7 +90,7 @@ class GatewayInviteDelete(TypedDict):
     code: str
 
 
-GatewayInvite = Union[GatewayInviteCreate, GatewayInviteDelete]
+GatewayInvite = GatewayInviteCreate | GatewayInviteDelete
 
 
 class InviteTargetUsersJobStatus(TypedDict):

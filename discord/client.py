@@ -26,6 +26,7 @@ DEALINGS IN THE SOFTWARE.
 from __future__ import annotations
 
 import asyncio
+import inspect
 import logging
 import signal
 import sys
@@ -35,11 +36,13 @@ from types import TracebackType
 from typing import (
     TYPE_CHECKING,
     Any,
+    Self,
     TypeVar,
+    overload,
 )
 
 import aiohttp
-from typing_extensions import Self, deprecated
+from typing_extensions import deprecated
 
 from . import utils
 from .activity import ActivityTypes, BaseActivity, create_activity
@@ -86,8 +89,6 @@ if TYPE_CHECKING:
     from .member import Member
     from .message import Message
     from .poll import Poll
-    from .soundboard import SoundboardSound
-    from .threads import Thread
     from .ui.item import ViewItem
     from .voice import VoiceProtocol
 
@@ -141,25 +142,25 @@ class Client:
 
     Parameters
     -----------
-    max_messages: Optional[:class:`int`]
+    max_messages: :class:`int` | :obj:`None`
         The maximum number of messages to store in the internal message cache.
         This defaults to ``1000``. Passing in ``None`` disables the message cache.
 
         .. versionchanged:: 1.3
             Allow disabling the message cache and change the default size to ``1000``.
-    loop: Optional[:class:`asyncio.AbstractEventLoop`]
+    loop: :class:`asyncio.AbstractEventLoop` | :obj:`None`
         The :class:`asyncio.AbstractEventLoop` to use for asynchronous operations.
         Defaults to ``None``, in which case the default event loop is used via
         :func:`asyncio.get_event_loop()` if it exists or one is created via :func:`asyncio.new_event_loop()`.
-    connector: Optional[:class:`aiohttp.BaseConnector`]
+    connector: :class:`aiohttp.BaseConnector` | :obj:`None`
         The connector to use for connection pooling.
-    proxy: Optional[:class:`str`]
+    proxy: :class:`str` | :obj:`None`
         Proxy URL.
-    proxy_auth: Optional[:class:`aiohttp.BasicAuth`]
+    proxy_auth: :class:`aiohttp.BasicAuth` | :obj:`None`
         An object that represents proxy HTTP Basic Authorization.
-    shard_id: Optional[:class:`int`]
+    shard_id: :class:`int` | :obj:`None`
         Integer starting at ``0`` and less than :attr:`.shard_count`.
-    shard_count: Optional[:class:`int`]
+    shard_count: :class:`int` | :obj:`None`
         The total number of shards.
     application_id: :class:`int`
         The client's application ID.
@@ -186,11 +187,11 @@ class Client:
         is ``True``.
 
         .. versionadded:: 1.5
-    status: Optional[:class:`.Status`]
+    status: :class:`.Status` | :obj:`None`
         A status to start your presence with upon logging on to Discord.
-    activity: Optional[:class:`.BaseActivity`]
+    activity: :class:`.BaseActivity` | :obj:`None`
         An activity to start your presence with upon logging on to Discord.
-    allowed_mentions: Optional[:class:`AllowedMentions`]
+    allowed_mentions: :class:`AllowedMentions` | :obj:`None`
         Control how the client handles mentions by default on every message sent.
 
         .. versionadded:: 1.4
@@ -730,13 +731,13 @@ class Client:
                     session=self.ws.session_id,
                 )
                 continue
-            except (
+            except (  # pylint: disable=overlapping-except  # asyncio.TimeoutError is not an OSError before 3.11
                 OSError,
                 HTTPException,
                 GatewayNotFound,
                 ConnectionClosed,
                 aiohttp.ClientError,
-                asyncio.TimeoutError,
+                TimeoutError,
             ) as exc:
                 self.dispatch("disconnect")
                 if not reconnect:
@@ -859,7 +860,7 @@ class Client:
         try:
             loop.add_signal_handler(signal.SIGINT, loop.stop)
             loop.add_signal_handler(signal.SIGTERM, loop.stop)
-        except (NotImplementedError, RuntimeError):
+        except RuntimeError:
             pass
 
         async def runner():
@@ -902,7 +903,7 @@ class Client:
 
         Returns
         -------
-        Optional[:class:`.BaseActivity`]
+        :class:`.BaseActivity` | :obj:`None`
         """
         return create_activity(self._connection._activity)
 
@@ -1001,7 +1002,7 @@ class Client:
 
         Returns
         -------
-        Optional[Union[:class:`.abc.GuildChannel`, :class:`.Thread`, :class:`.abc.PrivateChannel`]]
+        :class:`.abc.GuildChannel` | :class:`.Thread` | :class:`.abc.PrivateChannel` | :obj:`None`
             The returned channel or ``None`` if not found.
         """
         return self._connection.get_channel(id)
@@ -1019,7 +1020,7 @@ class Client:
 
         Returns
         -------
-        Optional[:class:`.Message`]
+        :class:`.Message` | :obj:`None`
             The returned message or ``None`` if not found.
         """
         return self._connection._get_message(id)
@@ -1038,7 +1039,7 @@ class Client:
         ----------
         id: :class:`int`
             The channel ID to create a partial messageable for.
-        type: Optional[:class:`.ChannelType`]
+        type: :class:`.ChannelType` | :obj:`None`
             The underlying channel type for the partial messageable.
 
         Returns
@@ -1060,7 +1061,7 @@ class Client:
 
         Returns
         -------
-        Optional[:class:`.StageInstance`]
+        :class:`.StageInstance` | :obj:`None`
             The stage instance or ``None`` if not found.
         """
         from .channel import StageChannel
@@ -1080,7 +1081,7 @@ class Client:
 
         Returns
         -------
-        Optional[:class:`.Guild`]
+        :class:`.Guild` | :obj:`None`
             The guild or ``None`` if not found.
         """
         return self._connection._get_guild(id)
@@ -1095,7 +1096,7 @@ class Client:
 
         Returns
         -------
-        Optional[:class:`~discord.User`]
+        :class:`~discord.User` | :obj:`None`
             The user or ``None`` if not found.
         """
         return self._connection.get_user(id)
@@ -1110,7 +1111,7 @@ class Client:
 
         Returns
         -------
-        Optional[:class:`.GuildEmoji` | :class:`.AppEmoji`]
+        :class:`.GuildEmoji` | :class:`.AppEmoji` | :obj:`None`
             The custom emoji or ``None`` if not found.
         """
         return self._connection.get_emoji(id)
@@ -1127,7 +1128,7 @@ class Client:
 
         Returns
         -------
-        Optional[:class:`.GuildSticker`]
+        :class:`.GuildSticker` | :obj:`None`
             The sticker or ``None`` if not found.
         """
         return self._connection.get_sticker(id)
@@ -1142,7 +1143,7 @@ class Client:
 
         Returns
         -------
-        Optional[:class:`.Poll`]
+        :class:`.Poll` | :obj:`None`
             The poll or ``None`` if not found.
         """
         return self._connection.get_poll(id)
@@ -1203,7 +1204,7 @@ class Client:
 
         Returns
         -------
-        Optional[:class:`~discord.User`]
+        :class:`~discord.User` | :obj:`None`
             The user or ``None`` if not found.
         """
 
@@ -1223,15 +1224,15 @@ class Client:
         object_type: Type[:class:`VoiceChannel` | :class:`TextChannel` | :class:`ForumChannel` | :class:`StageChannel` | :class:`CategoryChannel` | :class:`Thread` | :class:`User` | :class:`Guild` | :class:`GuildEmoji` | :class:`AppEmoji`]
             Type of object to fetch or get.
 
-        object_id: :class:`int` | :data:`None`
-            ID of object to get. If :data:`None`, returns `default` if provided, else :data:`None`.
+        object_id: :class:`int` | :obj:`None`
+            ID of object to get. If :obj:`None`, returns `default` if provided, else :obj:`None`.
 
-        default: Any | :data:`None`
+        default: Any | :obj:`None`
             A default to return instead of raising if fetch fails.
 
         Returns
         -------
-        :class:`VoiceChannel` | :class:`TextChannel` | :class:`ForumChannel` | :class:`StageChannel` | :class:`CategoryChannel` | :class:`Thread` | :class:`User` | :class:`Guild` | :class:`GuildEmoji` | :class:`AppEmoji` | :data:`None`
+        :class:`VoiceChannel` | :class:`TextChannel` | :class:`ForumChannel` | :class:`StageChannel` | :class:`CategoryChannel` | :class:`Thread` | :class:`User` | :class:`Guild` | :class:`GuildEmoji` | :class:`AppEmoji` | :obj:`None`
             The object if found, or `default` if provided when not found.
 
         Raises
@@ -1277,7 +1278,7 @@ class Client:
 
         The ``timeout`` parameter is passed onto :func:`asyncio.wait_for`. By default,
         it does not timeout. Note that this does propagate the
-        :exc:`asyncio.TimeoutError` for you in case of timeout and is provided for
+        :exc:`TimeoutError` for you in case of timeout and is provided for
         ease of use.
 
         In case the event returns multiple arguments, a :class:`tuple` containing those
@@ -1292,12 +1293,12 @@ class Client:
         event: :class:`str`
             The event name, similar to the :ref:`event reference <discord-api-events>`,
             but without the ``on_`` prefix, to wait for.
-        check: Optional[Callable[..., :class:`bool`]]
+        check: Callable[..., :class:`bool`] | :obj:`None`
             A predicate to check what to wait for. The arguments must meet the
             parameters of the event being waited for.
-        timeout: Optional[:class:`float`]
+        timeout: :class:`float` | :obj:`None`
             The number of seconds to wait before timing out and raising
-            :exc:`asyncio.TimeoutError`.
+            :exc:`TimeoutError`.
 
         Returns
         -------
@@ -1308,7 +1309,7 @@ class Client:
 
         Raises
         ------
-        asyncio.TimeoutError
+        TimeoutError
             Raised if a timeout is provided and reached.
 
         Examples
@@ -1341,7 +1342,7 @@ class Client:
 
                     try:
                         reaction, user = await client.wait_for('reaction_add', timeout=60.0, check=check)
-                    except asyncio.TimeoutError:
+                    except TimeoutError:
                         await channel.send('\N{THUMBS DOWN SIGN}')
                     else:
                         await channel.send('\N{THUMBS UP SIGN}')
@@ -1399,7 +1400,7 @@ class Client:
         if not name.startswith("on_"):
             raise ValueError("The 'name' parameter must start with 'on_'")
 
-        if not asyncio.iscoroutinefunction(func):
+        if not inspect.iscoroutinefunction(func):
             raise TypeError("Listeners must be coroutines")
 
         if name in self._event_handlers:
@@ -1433,7 +1434,15 @@ class Client:
             except ValueError:
                 pass
 
-    def listen(self, name: str = MISSING, once: bool = False) -> Callable[[Coro], Coro]:
+    @overload
+    def listen(self, name: Coro, once: bool = False) -> Coro: ...
+
+    @overload
+    def listen(
+        self, name: str = MISSING, once: bool = False
+    ) -> Callable[[Coro], Coro]: ...
+
+    def listen(self, name=MISSING, once=False):
         """A decorator that registers another function as an external
         event listener. Basically this allows you to listen to multiple
         events from different places e.g. such as :func:`.on_ready`
@@ -1479,7 +1488,7 @@ class Client:
             self.add_listener(func, name)
             return func
 
-        if asyncio.iscoroutinefunction(name):
+        if inspect.iscoroutinefunction(name):
             coro = name
             name = coro.__name__
             return decorator(coro)
@@ -1514,7 +1523,7 @@ class Client:
                 print('Ready!')
         """
 
-        if not asyncio.iscoroutinefunction(coro):
+        if not inspect.iscoroutinefunction(coro):
             raise TypeError("event registered must be a coroutine function")
 
         setattr(self, coro.__name__, coro)
@@ -1533,9 +1542,9 @@ class Client:
 
         Parameters
         ----------
-        activity: Optional[:class:`.BaseActivity`]
+        activity: :class:`.BaseActivity` | :obj:`None`
             The activity being done. ``None`` if no currently active activity is done.
-        status: Optional[:class:`.Status`]
+        status: :class:`.Status` | :obj:`None`
             Indicates what status to change to. If ``None``, then
             :attr:`.Status.online` is used.
 
@@ -1598,16 +1607,16 @@ class Client:
 
         Parameters
         ----------
-        limit: Optional[:class:`int`]
+        limit: :class:`int` | :obj:`None`
             The number of guilds to retrieve.
             If ``None``, it retrieves every guild you have access to. Note, however,
             that this would make it a slow operation.
             Defaults to ``100``.
-        before: Union[:class:`.abc.Snowflake`, :class:`datetime.datetime`]
+        before: :class:`.abc.Snowflake` | :class:`datetime.datetime`
             Retrieves guilds before this date or object.
             If a datetime is provided, it is recommended to use a UTC aware datetime.
             If the datetime is naive, it is assumed to be local time.
-        after: Union[:class:`.abc.Snowflake`, :class:`datetime.datetime`]
+        after: :class:`.abc.Snowflake` | :class:`datetime.datetime`
             Retrieve guilds after this date or object.
             If a datetime is provided, it is recommended to use a UTC aware datetime.
             If the datetime is naive, it is assumed to be local time.
@@ -1653,7 +1662,7 @@ class Client:
 
         Parameters
         ----------
-        code: Union[:class:`.Template`, :class:`str`]
+        code: :class:`.Template` | :class:`str`
             The Discord Template Code or URL (must be a discord.new URL).
 
         Returns
@@ -1763,7 +1772,7 @@ class Client:
 
         Parameters
         ----------
-        url: Union[:class:`.Invite`, :class:`str`]
+        url: :class:`.Invite` | :class:`str`
             The Discord invite ID or URL (must be a discord.gg URL).
         with_counts: :class:`bool`
             Whether to include count information in the invite. This fills the
@@ -1774,7 +1783,7 @@ class Client:
             :attr:`.Invite.expires_at` field.
 
             .. versionadded:: 2.0
-        event_id: Optional[:class:`int`]
+        event_id: :class:`int` | :obj:`None`
             The ID of the scheduled event to be associated with the event.
 
             See :meth:`Invite.set_scheduled_event` for more
@@ -1814,7 +1823,7 @@ class Client:
 
         Parameters
         ----------
-        invite: Union[:class:`.Invite`, :class:`str`]
+        invite: :class:`.Invite` | :class:`str`
             The invite to revoke.
 
         Raises
@@ -1927,7 +1936,7 @@ class Client:
 
         Returns
         -------
-        Union[:class:`.abc.GuildChannel`, :class:`.abc.PrivateChannel`, :class:`.Thread`]
+        :class:`.abc.GuildChannel` | :class:`.abc.PrivateChannel` | :class:`.Thread`
             The channel from the ID.
 
         Raises
@@ -1989,7 +1998,7 @@ class Client:
 
         Returns
         -------
-        Union[:class:`.StandardSticker`, :class:`.GuildSticker`]
+        :class:`.StandardSticker` | :class:`.GuildSticker`
             The sticker you requested.
 
         Raises
@@ -2066,7 +2075,7 @@ class Client:
         ----------
         view: :class:`discord.ui.BaseView`
             The view to register for dispatching.
-        message_id: Optional[:class:`int`]
+        message_id: :class:`int` | :obj:`None`
             The message ID that the view is attached to. This is currently used to
             refresh the view's state during message update events. If not given
             then message update events are not propagated for the view.
@@ -2186,7 +2195,7 @@ class Client:
             Retrieve guilds after this date or object.
             If a datetime is provided, it is recommended to use a UTC-aware datetime.
             If the datetime is naive, it is assumed to be local time.
-        limit: Optional[:class:`int`]
+        limit: :class:`int` | :obj:`None`
             The number of entitlements to retrieve.
             If ``None``, retrieves every entitlement, which may be slow.
             Defaults to ``100``.
@@ -2233,7 +2242,7 @@ class Client:
 
     @property
     def store_url(self) -> str:
-        """:class:`str`: The URL that leads to the application's store page for monetization.
+        """The URL that leads to the application's store page for monetization.
 
         .. versionadded:: 2.6
         """
@@ -2360,7 +2369,7 @@ class Client:
 
         Returns
         -------
-        Optional[:class:`.SoundboardSound`]
+        :class:`.SoundboardSound` | :obj:`None`
             The sound with the given ID.
         """
         return self._connection._get_sound(sound_id)

@@ -129,7 +129,7 @@ class Item(Generic[T]):
 
         Returns
         -------
-        Optional[:class:`int`]
+        :class:`int` | :obj:`None`
             The ID of this item, or ``None`` if the user didn't set one.
         """
         return self.underlying and self.underlying.id
@@ -172,7 +172,6 @@ class ViewItem(Item[V]):
     @property
     def row(self) -> int | None:
         warn_deprecated("Accessing .row from CV2 Items", since="2.7.1", removed="3.0")
-        return None
 
     @row.setter
     def row(self, value: int | None) -> None:
@@ -191,7 +190,7 @@ class ViewItem(Item[V]):
 
         Returns
         -------
-        Optional[:class:`BaseView`]
+        :class:`BaseView` | :obj:`None`
             The parent view of this item, or ``None`` if the item is not attached to any view.
         """
         if self._view:
@@ -260,7 +259,7 @@ class ModalItem(Item[M]):
 
         Returns
         -------
-        Optional[:class:`BaseModal`]
+        :class:`BaseModal` | :obj:`None`
             The parent modal of this item, or ``None`` if the item is not attached to any modal.
         """
         return self._modal
