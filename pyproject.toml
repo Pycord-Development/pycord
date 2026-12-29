@@ -71,7 +71,7 @@ end-before = "<!-- end-logo -->"
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
 path = "README.md"
 start-after = "<!-- start-main -->"
-end-before = "<!-- start-installing -->"
+end-before = "<!-- start-dev-installing -->"
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
 path = "README.md"

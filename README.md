@@ -23,8 +23,6 @@ Python.
 - Optimised for both speed and memory usage.
 - Full application API support.
 
-<!-- start-installing -->
-
 ## Installing
 
 **Pycord supports Python 3.11 - 3.15.**
@@ -32,42 +30,25 @@ Python.
 To install the base library, run the following command:
 
 ```sh
-# Linux/macOS
-$ python3 -m pip install -U py-cord
-
-# Windows
-$ py -3 -m pip install -U py-cord
+$ pip install -U py-cord
 ```
 
-Otherwise, to install optional packages for full voice support or speedup, run the following
-command(s):
+You can also install the `voice` extra for full voice support and the `speed` extra for speedups. They can also be combined:
 
 ```sh
-# Linux/macOS
-$ python3 -m pip install -U "py-cord[voice]"
-$ python3 -m pip install -U "py-cord[speed]"
-
-# Windows
-$ py -3 -m pip install -U py-cord[voice]
-$ py -3 -m pip install -U py-cord[speed]
+$ pip install -U "py-cord[voice,speed]"
 ```
 
-To clone and install the development version, do the following:
+> [!TIP]
+> If `pip` is not in your `PATH`, try prefixing these commands with `python3 -m` on macOS and linux or with `py -3 -m` on
+> Windows.
 
-```sh
-$ git clone https://github.com/Pycord-Development/pycord
-$ cd pycord
-$ python3 -m pip install -U .
-```
+<!-- start-dev-installing -->
 
 Or, to install the development version directly from the repository:
 
 ```sh
-# Linux/macOS
-$ python3 -m pip install "py-cord @ git+https://github.com/Pycord-Development/pycord"
-
-# Windows
-$ py -3 -m pip install "py-cord @ git+https://github.com/Pycord-Development/pycord"
+$ pip install -U "py-cord @ git+https://github.com/Pycord-Development/pycord"
 ```
 
 Pycord is managed with [uv](https://docs.astral.sh/uv/). If you want to contribute to Pycord, refer

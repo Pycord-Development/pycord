@@ -48,10 +48,12 @@ closed.
 ## Setting Up a Development Environment
 
 Pycord uses [uv](https://docs.astral.sh/uv/) to manage its development environment. Once
-[uv is installed](https://docs.astral.sh/uv/getting-started/installation/), you can setup your dev
-environment with:
+[uv is installed](https://docs.astral.sh/uv/getting-started/installation/), you can clone the repository and
+set up your dev environment with:
 
 ```sh
+git clone https://github.com/Pycord-Development/pycord
+cd pycord
 uv sync --extra voice
 ```
 
