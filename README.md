@@ -33,15 +33,16 @@ To install the base library, run the following command:
 $ pip install -U py-cord
 ```
 
-You can also install the `voice` extra for full voice support and the `speed` extra for speedups. They can also be combined:
+You can also install the `voice` extra for full voice support and the `speed` extra for speedups.
+They can also be combined:
 
 ```sh
 $ pip install -U "py-cord[voice,speed]"
 ```
 
 > [!TIP]
-> If `pip` is not in your `PATH`, try prefixing these commands with `python3 -m` on macOS and linux or with `py -3 -m` on
-> Windows.
+> If `pip` is not in your `PATH`, try prefixing these commands with `python3 -m` on macOS and linux
+> or with `py -3 -m` on Windows.
 
 <!-- start-dev-installing -->
 
