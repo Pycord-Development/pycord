@@ -59,6 +59,7 @@ These changes are available on the `master` branch, but have not yet been releas
   ([#3517](https://github.com/Pycord-Development/pycord/pull/3517))
 - Added support for `Thumbnail.size`.
   ([#3504](https://github.com/Pycord-Development/pycord/pull/3504))
+- Added `IntegrationTypesConfig`. ([#3518](https://github.com/Pycord-Development/pycord/pull/3518))
 
 ### Changed
 
