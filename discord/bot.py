@@ -412,17 +412,25 @@ class ApplicationCommandMixin(ABC):
 
     async def _get_command_defaults(self) -> NestedComparison:
         app_info = await self._bot.application_info()
-        integration_contexts = app_info.integration_types_config._to_payload().keys()
 
-        if len(integration_contexts) == 0:
-            integration_contexts = {
+        integration_types: set[int] = set()
+        if (config := app_info.integration_types_config) is not None:
+            if config.guild is not MISSING:
+                integration_types.add(IntegrationType.guild_install.value)
+            if config.user is not MISSING:
+                integration_types.add(IntegrationType.user_install.value)
+        if not integration_types:
+            integration_types = {IntegrationType.guild_install.value}
+
+        if len(integration_types) == 0:
+            integration_types = {
                 IntegrationType.guild_install.value,
                 IntegrationType.user_install.value,
             }
 
         command_defaults = COMMAND_DEFAULTS.copy()
         command_defaults["integration_types"] = DefaultSetComparison(
-            (MISSING, integration_contexts)
+            (MISSING, integration_types)
         )
         return command_defaults
 
