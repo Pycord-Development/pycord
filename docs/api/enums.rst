@@ -2714,3 +2714,31 @@ of :class:`enum.Enum`.
     .. attribute:: audio
 
         Allow audio files. This includes ``.mp3``, ``.m4a``, ``.wav``, ``.ogg``, ``.opus``, and ``.flac`` file extensions.
+
+
+.. class:: ThumbnailSize
+    :canonical: discord.enums.ThumbnailSize
+
+    Represents the size and scaling of a :class:`~discord.ui.Thumbnail` component.
+
+    .. versionadded:: 2.9
+
+    .. attribute:: large_responsive
+
+        A large thumbnail that reduces to :attr:`medium` if necessary.
+
+    .. attribute:: large
+
+        A large thumbnail.
+
+    .. attribute:: medium_responsive
+
+        A medium thumbnail that reduces to :attr:`small` if necessary.
+
+    .. attribute:: medium
+
+        A medium thumbnail.
+
+    .. attribute:: small
+
+        A small thumbnail.

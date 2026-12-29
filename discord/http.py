@@ -1545,6 +1545,7 @@ class HTTPClient:
             "system_channel_flags",
             "rules_channel_id",
             "public_updates_channel_id",
+            "safety_alerts_channel_id",
             "preferred_locale",
             "premium_progress_bar_enabled",
         )

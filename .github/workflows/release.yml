@@ -216,7 +216,7 @@ jobs:
           python3 -m build --sdist
           python3 -m build --wheel
       - name: "Create GitHub Release"
-        uses: softprops/action-gh-release@v3.0.5
+        uses: softprops/action-gh-release@v3.1.0
         id: gh-release
         with:
           tag_name: "v${{ inputs.version }}"
