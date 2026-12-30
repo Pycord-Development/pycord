@@ -1,3 +1,5 @@
+# Activities must be enabled in the Discord developer portal for this app.
+
 import discord
 
 bot = discord.Bot()
