@@ -283,3 +283,16 @@ class CheckboxGroup(ModalItem):
         self, interaction: Interaction, data: CheckboxGroupComponentPayload
     ) -> None:
         return self.refresh_state(data)
+
+    @classmethod
+    def from_component(
+        cls: type[CheckboxGroup], component: CheckboxGroupComponent
+    ) -> CheckboxGroup:
+        return cls(
+            custom_id=component.custom_id,
+            options=component.options,
+            min_values=component.min_values,
+            max_values=component.max_values,
+            required=component.required,
+            id=component.id,
+        )

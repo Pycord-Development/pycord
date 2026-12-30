@@ -222,3 +222,14 @@ class RadioGroup(ModalItem):
         self, interaction: Interaction, data: RadioGroupComponentPayload
     ) -> None:
         return self.refresh_state(data)
+
+    @classmethod
+    def from_component(
+        cls: type[RadioGroup], component: RadioGroupComponent
+    ) -> RadioGroup:
+        return cls(
+            custom_id=component.custom_id,
+            options=component.options,
+            required=component.required,
+            id=component.id,
+        )

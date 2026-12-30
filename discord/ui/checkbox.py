@@ -136,3 +136,11 @@ class Checkbox(ModalItem):
         self, interaction: Interaction, data: CheckboxComponentPayload
     ) -> None:
         return self.refresh_state(data)
+
+    @classmethod
+    def from_component(cls: type[Checkbox], component: CheckboxComponent) -> Checkbox:
+        return cls(
+            custom_id=component.custom_id,
+            default=component.default,
+            id=component.id,
+        )
