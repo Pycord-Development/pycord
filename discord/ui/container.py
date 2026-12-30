@@ -119,7 +119,7 @@ class Container(ViewItem[V]):
 
         self._underlying = self._generate_underlying(
             id=id,
-            accent_color=colour or color,
+            accent_color=colour if colour is not None else color,
             spoiler=spoiler,
         )
         for i in items:
