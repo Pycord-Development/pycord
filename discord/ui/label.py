@@ -528,7 +528,7 @@ class Label(ModalItem[M]):
         ----------
         custom_id: :class:`str` | :obj:`None`
             The custom ID of the colour picker that gets received during an interaction.
-        default: :class:`Colour` | :obj:`None`
+        default: :class:`int` | :class:`Colour` | :obj:`None`
             The default colour to display, if applicable.
         required: :class:`bool`
             Whether the colour picker requires a selection or not. Defaults to ``True``.
