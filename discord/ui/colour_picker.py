@@ -33,7 +33,7 @@ from ..components import ColourPicker as ColourPickerComponent
 from ..enums import ComponentType
 from .item import ModalItem
 
-__all__ = ("ColourPicker", "ColorPicker")
+__all__ = ("ColorPicker", "ColourPicker")
 
 if TYPE_CHECKING:
     from ..interactions import Interaction
@@ -162,6 +162,17 @@ class ColourPicker(ModalItem):
         self, interaction: Interaction, data: ColourPickerComponentPayload
     ) -> None:
         return self.refresh_state(data)
+
+    @classmethod
+    def from_component(
+        cls: type[ColourPicker], component: ColourPickerComponent
+    ) -> ColourPicker:
+        return cls(
+            custom_id=component.custom_id,
+            default=component.default,
+            required=component.required,
+            id=component.id,
+        )
 
 
 ColorPicker = ColourPicker
