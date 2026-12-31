@@ -419,14 +419,10 @@ class ApplicationCommandMixin(ABC):
                 integration_types.add(IntegrationType.guild_install.value)
             if config.user is not MISSING:
                 integration_types.add(IntegrationType.user_install.value)
+        # The default value when no information is provided by Discord is undefined.
+        # An assumption has to be made to support all API paths.
         if not integration_types:
             integration_types = {IntegrationType.guild_install.value}
-
-        if len(integration_types) == 0:
-            integration_types = {
-                IntegrationType.guild_install.value,
-                IntegrationType.user_install.value,
-            }
 
         command_defaults = COMMAND_DEFAULTS.copy()
         command_defaults["integration_types"] = DefaultSetComparison(
