@@ -78,6 +78,8 @@ These changes are available on the `master` branch, but have not yet been releas
 
 ### Fixed
 
+- Fixed `Checkbox`, `CheckboxGroup`, and `RadioGroup` losing their settings when created from
+  components. ([#3551](https://github.com/Pycord-Development/pycord/pull/3551))
 - Fixed views attached to a message staying in the view store after timing out, until the message
   was deleted. ([#3491](https://github.com/Pycord-Development/pycord/pull/3491))
 - Fixed `Thumbnail` components ignoring the `spoiler` parameter when used as a `Section` accessory.
@@ -673,7 +675,7 @@ These changes are available on the `master` branch, but have not yet been releas
 - Fixed type-hinting for `PermissionOverwrite.update`.
   ([#2878](https://github.com/Pycord-Development/pycord/pull/2878))
 - Fixed `AttributeError` when accessing `AuditLogEntry.changes` more than once.
-  ([#2882])(https://github.com/Pycord-Development/pycord/pull/2882))
+  ([#2882](https://github.com/Pycord-Development/pycord/pull/2882))
 - Fixed type hint for argument `start_time` and `end_time` of `Guild.create_scheduled_event`
   ([#2879](https://github.com/Pycord-Development/pycord/pull/2879))
 
@@ -951,7 +953,7 @@ These changes are available on the `master` branch, but have not yet been releas
 - Fixed type-hinting for `PermissionOverwrite.update`.
   ([#2878](https://github.com/Pycord-Development/pycord/pull/2878))
 - Fixed `AttributeError` when accessing `AuditLogEntry.changes` more than once.
-  ([#2882])(https://github.com/Pycord-Development/pycord/pull/2882))
+  ([#2882](https://github.com/Pycord-Development/pycord/pull/2882))
 - Fixed type hint for argument `start_time` and `end_time` of `Guild.create_scheduled_event`
   ([#2879](https://github.com/Pycord-Development/pycord/pull/2879))
 

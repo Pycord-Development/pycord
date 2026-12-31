@@ -27,6 +27,8 @@ from __future__ import annotations
 import os
 from typing import TYPE_CHECKING
 
+from typing_extensions import override
+
 from ..components import FileUpload as FileUploadComponent
 from ..enums import ComponentType, FileType
 from ..message import Attachment
@@ -237,6 +239,7 @@ class FileUpload(ModalItem):
             for attachment_id in values
         ]
 
+    @override
     @classmethod
     def from_component(
         cls: type[FileUpload], component: FileUploadComponent

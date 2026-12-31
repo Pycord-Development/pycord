@@ -26,8 +26,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, TypeVar
 
+from typing_extensions import override
+
 from ..components import Thumbnail as ThumbnailComponent
-from ..components import UnfurledMediaItem, _component_factory
+from ..components import UnfurledMediaItem
 from ..enums import ComponentType, ThumbnailSize
 from .item import ViewItem
 
@@ -167,6 +169,7 @@ class Thumbnail(ViewItem[V]):
     def to_component_dict(self) -> ThumbnailComponentPayload:
         return super().to_component_dict()
 
+    @override
     @classmethod
     def from_component(cls: type[T], component: ThumbnailComponent) -> T:
         return cls(

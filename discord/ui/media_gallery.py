@@ -26,6 +26,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, TypeVar
 
+from typing_extensions import override
+
 from ..components import MediaGallery as MediaGalleryComponent
 from ..components import MediaGalleryItem
 from ..enums import ComponentType
@@ -167,6 +169,7 @@ class MediaGallery(ViewItem[V]):
         self._underlying = self._generate_underlying()
         return super().to_component_dict()
 
+    @override
     @classmethod
     def from_component(cls: type[M], component: MediaGalleryComponent) -> M:
         return cls(*component.items, id=component.id)

@@ -27,6 +27,8 @@ from __future__ import annotations
 import os
 from typing import TYPE_CHECKING
 
+from typing_extensions import override
+
 from ..components import InputText as InputTextComponent
 from ..enums import ComponentType, InputTextStyle
 from .item import ModalItem
@@ -278,6 +280,7 @@ class InputText(ModalItem):
     ) -> None:
         return self.refresh_state(data)
 
+    @override
     @classmethod
     def from_component(
         cls: type[InputText], component: InputTextComponent

@@ -26,8 +26,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, TypeVar
 
+from typing_extensions import override
+
 from ..components import Separator as SeparatorComponent
-from ..components import _component_factory
 from ..enums import ComponentType, SeparatorSpacingSize
 from .item import ViewItem
 
@@ -113,6 +114,7 @@ class Separator(ViewItem[V]):
     def to_component_dict(self) -> SeparatorComponentPayload:
         return super().to_component_dict()
 
+    @override
     @classmethod
     def from_component(cls: type[S], component: SeparatorComponent) -> S:
         return cls(

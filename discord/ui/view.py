@@ -62,9 +62,8 @@ from ..components import TextDisplay as TextDisplayComponent
 from ..components import Thumbnail as ThumbnailComponent
 from ..components import _component_factory
 from ..embeds import Embed
-from ..enums import ChannelType, SeparatorSpacingSize
+from ..enums import ChannelType
 from ..errors import Forbidden, InvalidArgument, NotFound
-from ..utils import find
 from .core import ItemInterface
 from .item import Item, ItemCallbackType, ModalItem, ViewItem
 

@@ -27,6 +27,8 @@ from __future__ import annotations
 import os
 from typing import TYPE_CHECKING, Self
 
+from typing_extensions import override
+
 from ..components import RadioGroup as RadioGroupComponent
 from ..components import RadioGroupOption
 from ..enums import ComponentType
@@ -222,3 +224,15 @@ class RadioGroup(ModalItem):
         self, interaction: Interaction, data: RadioGroupComponentPayload
     ) -> None:
         return self.refresh_state(data)
+
+    @override
+    @classmethod
+    def from_component(
+        cls: type[RadioGroup], component: RadioGroupComponent
+    ) -> RadioGroup:
+        return cls(
+            custom_id=component.custom_id,
+            options=component.options,
+            required=component.required,
+            id=component.id,
+        )

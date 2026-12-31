@@ -27,6 +27,8 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import TYPE_CHECKING, TypeVar
 
+from typing_extensions import override
+
 from ..colour import Colour
 from ..components import Container as ContainerComponent
 from ..components import MediaGalleryItem, _component_factory
@@ -436,6 +438,7 @@ class Container(ViewItem[V]):
         self._underlying = self._generate_underlying()
         return super().to_component_dict()
 
+    @override
     @classmethod
     def from_component(cls: type[C], component: ContainerComponent) -> C:
         from .view import _component_to_item

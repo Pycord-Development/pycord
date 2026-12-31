@@ -28,6 +28,8 @@ import os
 from types import NoneType
 from typing import TYPE_CHECKING
 
+from typing_extensions import override
+
 from ..colour import Colour
 from ..components import ColourPicker as ColourPickerComponent
 from ..enums import ComponentType
@@ -163,6 +165,7 @@ class ColourPicker(ModalItem):
     ) -> None:
         return self.refresh_state(data)
 
+    @override
     @classmethod
     def from_component(
         cls: type[ColourPicker], component: ColourPickerComponent

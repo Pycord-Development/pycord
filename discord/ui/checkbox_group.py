@@ -27,6 +27,8 @@ from __future__ import annotations
 import os
 from typing import TYPE_CHECKING, Self
 
+from typing_extensions import override
+
 from ..components import CheckboxGroup as CheckboxGroupComponent
 from ..components import CheckboxGroupOption
 from ..enums import ComponentType
@@ -283,3 +285,17 @@ class CheckboxGroup(ModalItem):
         self, interaction: Interaction, data: CheckboxGroupComponentPayload
     ) -> None:
         return self.refresh_state(data)
+
+    @override
+    @classmethod
+    def from_component(
+        cls: type[CheckboxGroup], component: CheckboxGroupComponent
+    ) -> CheckboxGroup:
+        return cls(
+            custom_id=component.custom_id,
+            options=component.options,
+            min_values=component.min_values,
+            max_values=component.max_values,
+            required=component.required,
+            id=component.id,
+        )

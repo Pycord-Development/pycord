@@ -33,19 +33,15 @@ from functools import partial
 from itertools import groupby
 from typing import TYPE_CHECKING, Any, TypeVar
 
-from ..enums import ComponentType
-from ..utils import _get_event_loop, find
+from ..utils import _get_event_loop
 from .core import ItemInterface
 from .input_text import InputText
 from .item import ModalItem
-from .label import Label
-from .select import Select
-from .text_display import TextDisplay
 
 __all__ = (
     "BaseModal",
-    "Modal",
     "DesignerModal",
+    "Modal",
     "ModalStore",
 )
 
