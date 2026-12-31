@@ -59,6 +59,7 @@ if TYPE_CHECKING:
         CheckboxGroupComponent as CheckboxGroupComponentPayload,
     )
     from .types.components import CheckboxGroupOption as CheckboxGroupOptionPayload
+    from .types.components import ColourPickerComponent as ColourPickerComponentPayload
     from .types.components import Component as ComponentPayload
     from .types.components import ContainerComponent as ContainerComponentPayload
     from .types.components import FileComponent as FileComponentPayload
@@ -110,6 +111,8 @@ __all__ = (
     "TextDisplay",
     "Thumbnail",
     "UnfurledMediaItem",
+    "ColourPicker",
+    "ColorPicker",
 )
 
 C = TypeVar("C", bound="Component")
@@ -1321,9 +1324,9 @@ class Container(Component):
     ):
         self.type: ComponentType = try_enum(ComponentType, data["type"])
         self.id: int = data.get("id")
-        self.accent_color: Colour | None = (c := data.get("accent_color")) and Colour(
-            c
-        )  # at this point, not adding alternative spelling
+        self.accent_color: Colour | None = Colour.resolve_value(
+            data.get("accent_color")
+        )
         self.spoiler: bool | None = data.get("spoiler")
         self.components: list[Component] = [
             _component_factory(d, state=state) for d in data.get("components", [])
@@ -1878,6 +1881,69 @@ class Checkbox(Component):
         return payload
 
 
+class ColourPicker(Component):
+    """Represents a Colour Picker component from the Discord Bot UI Kit.
+
+    This inherits from :class:`Component`.
+
+    .. note::
+
+        This class is not useable by end-users; see :class:`discord.ui.ColourPicker` instead.
+
+    .. versionadded:: 2.9
+
+    Attributes
+    ----------
+    custom_id: :class:`str` | :obj:`None`
+        The custom ID of the colour picker that gets received during an interaction.
+    default: :class:`Colour` | :obj:`None`
+        The default colour to display, if applicable.
+    required: :class:`bool`
+        Whether the colour picker requires a selection or not. Defaults to ``True``.
+    id: :class:`int` | :obj:`None`
+        The colour picker's ID.
+    """
+
+    __slots__: tuple[str, ...] = (
+        "custom_id",
+        "default",
+        "required",
+    )
+
+    __repr_info__: ClassVar[tuple[str, ...]] = (
+        "type",
+        "custom_id",
+        "default",
+        "required",
+        "id",
+    )
+    versions: tuple[int, ...] = (2,)
+
+    def __init__(self, data: ColourPickerComponentPayload):
+        self.type: Literal[ComponentType.colour_picker] = ComponentType.colour_picker
+        self.id: int | None = data.get("id")
+        self.custom_id: str = data.get("custom_id")
+        self.required: bool = data.get("required", True)
+        self.default: Colour | None = Colour.resolve_value(data.get("default", None))
+
+    @override
+    def to_dict(self) -> ColourPickerComponentPayload:
+        payload: ColourPickerComponentPayload = {
+            "type": 28,
+            "custom_id": self.custom_id,
+            "required": self.required,
+        }
+        if self.id is not None:
+            payload["id"] = self.id
+
+        if self.default is not None:
+            payload["default"] = self.default.value
+
+        return payload
+
+
+ColorPicker = ColourPicker
+
 class OverflowMenuGroup:
     """Represents a :class:`discord.OverflowMenu`'s group.
 
@@ -2120,6 +2186,7 @@ COMPONENT_MAPPINGS = {
     23: Checkbox,
     25: OverflowMenu,
     26: MenuActionItem,
+    28: ColourPicker,
 }
 
 STATE_COMPONENTS = (Section, Container, Thumbnail, MediaGallery, FileComponent)

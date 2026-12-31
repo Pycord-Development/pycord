@@ -222,3 +222,9 @@ Objects
 .. autoclass:: discord.ui.MenuActionItem
     :members:
     :inherited-members:
+
+.. attributetable:: discord.ui.ColourPicker
+
+.. autoclass:: discord.ui.ColourPicker
+    :members:
+    :inherited-members:

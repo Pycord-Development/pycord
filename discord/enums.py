@@ -804,6 +804,8 @@ class ComponentType(Enum):
     checkbox = 23
     overflow_menu = 25
     menu_action_item = 26
+    colour_picker = 28
+    color_picker = 28
 
     def __int__(self):
         return self.value
