@@ -110,8 +110,7 @@ class FileUpload(ModalItem):
             id=id,
         )
 
-        if file_types:
-            self.file_types = file_types
+        self.file_types = file_types
 
     def _generate_underlying(
         self,

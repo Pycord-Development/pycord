@@ -26,7 +26,6 @@ DEALINGS IN THE SOFTWARE.
 from __future__ import annotations
 
 import asyncio
-import concurrent.futures
 import logging
 import sys
 import threading
@@ -44,7 +43,7 @@ from .errors import ConnectionClosed, InvalidArgument
 from .types.channel import RequestChannelInfoField
 
 if TYPE_CHECKING:
-    from typing_extensions import Self
+    from typing import Self
 
     from .client import Client
     from .state import ConnectionState
@@ -189,7 +188,7 @@ class KeepAliveHandler(threading.Thread):
                     try:
                         f.result(10)
                         break
-                    except concurrent.futures.TimeoutError:
+                    except TimeoutError:
                         total += 10
                         try:
                             frame = sys._current_frames()[self._main_thread_id]
@@ -646,13 +645,13 @@ class DiscordWebSocket:
             ):
                 _log.debug("Received %s", msg)
                 raise WebSocketClosure
-        except (asyncio.TimeoutError, WebSocketClosure) as e:
+        except (TimeoutError, WebSocketClosure) as e:
             # Ensure the keep alive handler is closed
             if self._keep_alive:
                 self._keep_alive.stop()
                 self._keep_alive = None
 
-            if isinstance(e, asyncio.TimeoutError):
+            if isinstance(e, TimeoutError):
                 _log.info("Timed out receiving packet. Attempting a reconnect.")
                 raise ReconnectWebSocket(self.shard_id) from None
 

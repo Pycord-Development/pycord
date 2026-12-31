@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING, TypeVar
 
 from ..components import Thumbnail as ThumbnailComponent
 from ..components import UnfurledMediaItem, _component_factory
-from ..enums import ComponentType
+from ..enums import ComponentType, ThumbnailSize
 from .item import ViewItem
 
 __all__ = ("Thumbnail",)
@@ -55,6 +55,11 @@ class Thumbnail(ViewItem[V]):
         The thumbnail's description, up to 1024 characters.
     spoiler: :class:`bool` | :obj:`None`
         Whether the thumbnail has the spoiler overlay. Defaults to ``False``.
+    size: :class:`ThumbnailSize`
+        The size and scaling behavior of the thumbnail. Defaults to :attr:`~discord.ThumbnailSize.large_responsive`.
+
+        .. versionadded:: 2.9
+
     id: :class:`int` | :obj:`None`
         The thumbnail's ID.
     """
@@ -63,6 +68,7 @@ class Thumbnail(ViewItem[V]):
         "url",
         "description",
         "spoiler",
+        "size",
         "id",
     )
 
@@ -70,19 +76,21 @@ class Thumbnail(ViewItem[V]):
         self,
         url: str,
         *,
-        description: str = None,
+        description: str | None = None,
         spoiler: bool = False,
-        id: int = None,
+        size: ThumbnailSize = ThumbnailSize.large_responsive,
+        id: int | None = None,
     ):
         super().__init__()
 
         media = UnfurledMediaItem(url)
 
-        self._underlying = self._generate_underlying(
+        self._underlying: ThumbnailComponent = self._generate_underlying(
             id=id,
             media=media,
             description=description,
             spoiler=spoiler,
+            size=size,
         )
 
     def _generate_underlying(
@@ -90,6 +98,7 @@ class Thumbnail(ViewItem[V]):
         media: UnfurledMediaItem | None = None,
         description: str | None = None,
         spoiler: bool | None = None,
+        size: ThumbnailSize | None = None,
         id: int | None = None,
     ) -> ThumbnailComponent:
         super()._generate_underlying(ThumbnailComponent)
@@ -99,6 +108,7 @@ class Thumbnail(ViewItem[V]):
             media=media or self.media,
             description=description or self.description,
             spoiler=spoiler if spoiler is not None else self.spoiler,
+            size=size or self.size,
         )
 
     @property
@@ -138,6 +148,22 @@ class Thumbnail(ViewItem[V]):
     def spoiler(self, spoiler: bool) -> None:
         self.underlying.spoiler = spoiler
 
+    @property
+    def size(self) -> ThumbnailSize:
+        """The size and scaling behavior of the thumbnail. Defaults to :attr:`~discord.ThumbnailSize.large_responsive`.
+
+        .. versionadded:: 2.9
+        """
+        return self.underlying.size
+
+    @size.setter
+    def size(self, value: ThumbnailSize) -> None:
+        if not isinstance(value, ThumbnailSize):
+            raise ValueError(
+                f"size must be of type ThumbnailSize, not {value.__class__!r}"
+            )
+        self.underlying.size = value
+
     def to_component_dict(self) -> ThumbnailComponentPayload:
         return super().to_component_dict()
 
@@ -147,6 +173,7 @@ class Thumbnail(ViewItem[V]):
             component.media and component.media.url,
             description=component.description,
             spoiler=component.spoiler,
+            size=component.size,
             id=component.id,
         )
 

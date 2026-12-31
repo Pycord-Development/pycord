@@ -34,7 +34,6 @@ from collections.abc import Callable, Coroutine
 from typing import TYPE_CHECKING, Any, Literal, cast, overload
 
 import nacl.secret
-from typing_extensions import Unpack
 
 from discord import opus
 from discord.enums import SpeakingState, try_enum
@@ -50,9 +49,7 @@ from .receive import AudioReader
 from .state import VoiceConnectionState
 
 if TYPE_CHECKING:
-    from typing import ParamSpec, TypeVar
-
-    from typing_extensions import TypeVarTuple
+    from typing import ParamSpec, TypeVar, TypeVarTuple
 
     from discord import abc
     from discord.client import Client
@@ -126,7 +123,7 @@ class VoiceClient(VoiceProtocol["Client"]):
         self._event_listeners: dict[
             str, list[Callable[..., Coroutine[Any, Any, Any]]]
         ] = {}
-        self._reader: AudioReader[Unpack[tuple[Any, ...]]] = MISSING
+        self._reader: AudioReader[*tuple[Any, ...]] = MISSING
 
     @staticmethod
     def _set_future_result_if_pending(
@@ -388,7 +385,7 @@ class VoiceClient(VoiceProtocol["Client"]):
 
         Raises
         ------
-        asyncio.TimeoutError
+        TimeoutError
             Waiting for channel move timed out.
         """
         await self._connection.move_to(channel, timeout)
@@ -679,16 +676,16 @@ class VoiceClient(VoiceProtocol["Client"]):
     def start_recording(
         self,
         sink: Sink,
-        callback: AfterCallback[Unpack[Ts]],
-        *args: Unpack[Ts],
+        callback: AfterCallback[*Ts],
+        *args: *Ts,
         sync_start: bool = MISSING,
     ) -> None: ...
 
     def start_recording(
         self,
         sink: Sink,
-        callback: AfterCallback[Unpack[Ts]] | None = None,
-        *args: Unpack[Ts],
+        callback: AfterCallback[*Ts] | None = None,
+        *args: *Ts,
         sync_start: bool = MISSING,
     ) -> None:
         r"""Start recording the audio from the current connected channel to the provided sink.

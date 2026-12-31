@@ -33,7 +33,7 @@ Key Features
 Installing
 ----------
 
-**Pycord supports Python 3.10 - 3.14.**
+**Pycord supports Python 3.11 - 3.15.**
 
 To install the base library, run the following command:
 
@@ -89,7 +89,7 @@ Optional Packages
 Please note that while installing voice support on Linux, you must install the following packages via your preferred package manager (e.g. ``apt``, ``dnf``, etc) BEFORE running the above commands:
 
 - libffi-dev (or ``libffi-devel`` on some systems)
-- python-dev (e.g. ``python3.14-dev`` for Python 3.14)
+- python-dev (e.g. ``python3.11-dev`` for Python 3.11)
 
 Quick Example
 -------------
