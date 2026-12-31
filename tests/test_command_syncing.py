@@ -866,6 +866,12 @@ class TestCommandSyncingWithOption:
             ),
             TestCommandSyncingWithOption.dict_factory(channel_types=[0, 1, 15]),
         )
+        assert not await edit_needed(
+            TestCommandSyncingWithOption.SlashOptionCommand(
+                [{"channel_types": [discord.ChannelType(4), discord.ChannelType(5)]}]
+            ),
+            TestCommandSyncingWithOption.dict_factory(channel_types=[5, 4]),
+        )
 
     async def test_min_value_defaults(self):
         assert not await edit_needed(

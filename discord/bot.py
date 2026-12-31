@@ -247,7 +247,7 @@ COMMAND_OPTION_DEFAULTS: NestedComparison = {
     "description_localizations": DefaultComparison((None, {}, MISSING)),
     "required": DefaultComparison((False, MISSING)),
     "choices": DefaultComparison(CHOICES_DEFAULT_VALUES, _choices_comparison_check),
-    "channel_types": DefaultComparison(([], MISSING)),
+    "channel_types": DefaultSetComparison((set(), MISSING)),
     "min_value": DefaultComparison((MISSING,)),
     "max_value": DefaultComparison((MISSING,)),
     "min_length": DefaultComparison((MISSING,)),
