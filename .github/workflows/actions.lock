@@ -31,7 +31,7 @@ workflows:
         - 'astral-sh/setup-uv@v10.4.2'
     '.github/workflows/pr-auto-approve.yml': []
     '.github/workflows/pr-checks.yml':
-        - 'amannn/action-semantic-pull-request@v6.1.4'
+        - 'amannn/action-semantic-pull-request@v6.1.5'
         - 'gregsdennis/dependencies-action@v1.4.3'
     '.github/workflows/readthedocs-localization.yml': []
     '.github/workflows/release.yml':
@@ -39,7 +39,7 @@ workflows:
         - 'actions/setup-python@v7.1.0'
         - 'pycord-development/execute-whitelist-action@v2.3.0'
         - 'pypa/gh-action-pypi-publish@v1.14.3'
-        - 'softprops/action-gh-release@v3.1.0'
+        - 'softprops/action-gh-release@v3.1.1'
     '.github/workflows/todo-checks.yml':
         - 'actions/checkout@v7.0.1'
         - 'ribtoks/tdg-github-action@v0.4.16-beta'
@@ -79,9 +79,9 @@ dependencies:
         commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         owner_id: 44036562
         repo_id: 192625955
-    'amannn/action-semantic-pull-request@v6.1.4':
-        ref: 'v6.1.4'
-        commit: 'sha1-66e72920af32222769c386d81f89656ebcb6d6d5'
+    'amannn/action-semantic-pull-request@v6.1.5':
+        ref: 'v6.1.5'
+        commit: 'sha1-b0fd9c20aede61f407aa35cbbc880859a51ceac5'
         owner_id: 4038316
         repo_id: 220418983
     'astral-sh/setup-uv@v10.4.2':
@@ -123,8 +123,8 @@ dependencies:
         repo_id: 264255061
         uses:
             - 'actions/setup-go@v6'
-    'softprops/action-gh-release@v3.1.0':
-        ref: 'v3.1.0'
-        commit: 'sha1-b8fc24e13ab96efed5a0dd7ec0e96411a26065e3'
+    'softprops/action-gh-release@v3.1.1':
+        ref: 'v3.1.1'
+        commit: 'sha1-4b16ca36ffa01f3b44351ceb81325d21f48602d5'
         owner_id: 2242
         repo_id: 204253808
