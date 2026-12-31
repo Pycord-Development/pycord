@@ -32,11 +32,9 @@ from typing_extensions import override
 from ..colour import Colour
 from ..components import (
     CheckboxGroupOption,
-    RadioGroupOption,
-    SelectDefaultValue,
-    SelectOption,
 )
 from ..components import Label as LabelComponent
+from ..components import RadioGroupOption, SelectDefaultValue, SelectOption
 from ..enums import ChannelType, ComponentType, FileType, InputTextStyle
 from .checkbox import Checkbox
 from .checkbox_group import CheckboxGroup
