@@ -31,7 +31,7 @@ from collections.abc import Callable, Sequence
 from functools import partial
 from typing import TYPE_CHECKING, Any, Generic, Literal, Self, overload
 
-from typing_extensions import TypeVar
+from typing_extensions import TypeVar, override
 
 from ..channel import _threaded_guild_channel_factory
 from ..components import SelectDefaultValue, SelectMenu, SelectOption
@@ -48,18 +48,18 @@ from ..utils import MISSING
 from .item import ItemCallbackType, ModalItem, ViewItem
 
 __all__ = (
+    "ChannelSelect",
+    "MentionableSelect",
+    "RoleSelect",
     "Select",
+    "StringSelect",
+    "UserSelect",
+    "channel_select",
+    "mentionable_select",
+    "role_select",
     "select",
     "string_select",
     "user_select",
-    "role_select",
-    "mentionable_select",
-    "channel_select",
-    "StringSelect",
-    "UserSelect",
-    "RoleSelect",
-    "MentionableSelect",
-    "ChannelSelect",
 )
 
 if TYPE_CHECKING:
@@ -817,6 +817,7 @@ class Select(ViewItem[V], ModalItem[M], Generic[V, M, ST]):
         self._selected_values = data.get("values", [])
         self._interaction = interaction
 
+    @override
     @classmethod
     def from_component(cls: type[S], component: SelectMenu) -> S:
         return cls(

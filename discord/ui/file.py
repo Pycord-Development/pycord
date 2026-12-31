@@ -27,6 +27,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, TypeVar
 from urllib.parse import urlparse
 
+from typing_extensions import override
+
 from ..components import FileComponent, UnfurledMediaItem, _component_factory
 from ..enums import ComponentType
 from .item import ViewItem
@@ -136,6 +138,7 @@ class File(ViewItem[V]):
     def to_component_dict(self) -> FileComponentPayload:
         return super().to_component_dict()
 
+    @override
     @classmethod
     def from_component(cls: type[F], component: FileComponent) -> F:
         url = component.file and component.file.url

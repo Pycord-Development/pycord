@@ -28,10 +28,11 @@ from collections.abc import Iterator
 from functools import partial
 from typing import TYPE_CHECKING, ClassVar, TypeVar
 
+from typing_extensions import override
+
 from ..components import Section as SectionComponent
-from ..components import _component_factory
 from ..enums import ComponentType, ThumbnailSize
-from ..utils import find, get
+from ..utils import find
 from .button import Button
 from .item import ItemCallbackType, ViewItem
 from .text_display import TextDisplay
@@ -356,6 +357,7 @@ class Section(ViewItem[V]):
         self._underlying = self._generate_underlying()
         return super().to_component_dict()
 
+    @override
     @classmethod
     def from_component(cls: type[S], component: SectionComponent) -> S:
         from .view import _component_to_item

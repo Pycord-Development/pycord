@@ -27,12 +27,16 @@ from __future__ import annotations
 from collections.abc import Iterator, Sequence
 from typing import TYPE_CHECKING, Literal, TypeVar, overload
 
+from typing_extensions import override
+
 from ..colour import Colour
 from ..components import (
     CheckboxGroupOption,
+    RadioGroupOption,
+    SelectDefaultValue,
+    SelectOption,
 )
 from ..components import Label as LabelComponent
-from ..components import RadioGroupOption, SelectDefaultValue, SelectOption
 from ..enums import ChannelType, ComponentType, FileType, InputTextStyle
 from .checkbox import Checkbox
 from .checkbox_group import CheckboxGroup
@@ -587,6 +591,7 @@ class Label(ModalItem[M]):
     ) -> None:
         return self.item.refresh_from_modal(interaction, data.get("component", {}))
 
+    @override
     @classmethod
     def from_component(cls: type[L], component: LabelComponent) -> L:
         from .view import _component_to_item

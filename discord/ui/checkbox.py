@@ -27,6 +27,8 @@ from __future__ import annotations
 import os
 from typing import TYPE_CHECKING
 
+from typing_extensions import override
+
 from ..components import Checkbox as CheckboxComponent
 from ..enums import ComponentType
 from .item import ModalItem
@@ -137,6 +139,7 @@ class Checkbox(ModalItem):
     ) -> None:
         return self.refresh_state(data)
 
+    @override
     @classmethod
     def from_component(cls: type[Checkbox], component: CheckboxComponent) -> Checkbox:
         return cls(

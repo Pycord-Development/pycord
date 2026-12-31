@@ -26,8 +26,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, TypeVar
 
+from typing_extensions import override
+
 from ..components import TextDisplay as TextDisplayComponent
-from ..components import _component_factory
 from ..enums import ComponentType
 from .item import ModalItem, ViewItem
 
@@ -35,7 +36,6 @@ __all__ = ("TextDisplay",)
 
 if TYPE_CHECKING:
     from ..types.components import TextDisplayComponent as TextDisplayComponentPayload
-    from .core import ItemInterface
     from .modal import DesignerModal
     from .view import DesignerView
 
@@ -103,6 +103,7 @@ class TextDisplay(ViewItem[V], ModalItem[M]):
         """Returns the content of this text display. Equivalent to the `Copy Text` option on Discord clients."""
         return self.content
 
+    @override
     @classmethod
     def from_component(cls: type[T], component: TextDisplayComponent) -> T:
         return cls(component.content, id=component.id)

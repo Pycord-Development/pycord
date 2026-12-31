@@ -28,12 +28,13 @@ from collections.abc import Iterator, Sequence
 from functools import partial
 from typing import TYPE_CHECKING, ClassVar, Literal, TypeVar, overload
 
+from typing_extensions import override
+
 from ..components import ActionRow as ActionRowComponent
-from ..components import SelectDefaultValue, SelectOption, _component_factory
+from ..components import SelectDefaultValue, SelectOption
 from ..enums import ButtonStyle, ChannelType, ComponentType
-from ..utils import find, get
+from ..utils import find
 from .button import Button
-from .file import File
 from .item import ItemCallbackType, ViewItem
 from .select import Select
 
@@ -43,7 +44,7 @@ if TYPE_CHECKING:
     from typing import Self
 
     from ..emoji import AppEmoji, GuildEmoji
-    from ..partial_emoji import PartialEmoji, _EmojiTag
+    from ..partial_emoji import PartialEmoji
     from ..types.components import ActionRow as ActionRowPayload
     from .view import DesignerView
 
@@ -421,6 +422,7 @@ class ActionRow(ViewItem[V]):
         self._underlying = self._generate_underlying()
         return super().to_component_dict()
 
+    @override
     @classmethod
     def from_component(cls: type[A], component: ActionRowComponent) -> A:
         from .view import _component_to_item, _walk_all_components
