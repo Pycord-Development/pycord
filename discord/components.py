@@ -1944,6 +1944,7 @@ class ColourPicker(Component):
 
 ColorPicker = ColourPicker
 
+
 class OverflowMenuGroup:
     """Represents a :class:`discord.OverflowMenu`'s group.
 
