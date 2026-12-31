@@ -1079,6 +1079,116 @@ class TestCommandSyncingWithOption:
             TestCommandSyncingWithOption.dict_factory(autocomplete=MISSING),
         )
 
+    async def test_file_types_defaults(self):
+        assert not await edit_needed(
+            TestCommandSyncingWithOption.SlashOptionCommand(
+                [{"input_type": discord.SlashCommandOptionType.attachment}]
+            ),
+            TestCommandSyncingWithOption.dict_factory(type=11),
+        )
+        assert not await edit_needed(
+            TestCommandSyncingWithOption.SlashOptionCommand(
+                [{"input_type": discord.SlashCommandOptionType.attachment}]
+            ),
+            TestCommandSyncingWithOption.dict_factory(type=11, file_types=[]),
+        )
+        assert not await edit_needed(
+            TestCommandSyncingWithOption.SlashOptionCommand(
+                [
+                    {
+                        "input_type": discord.SlashCommandOptionType.attachment,
+                        "file_types": [],
+                    }
+                ]
+            ),
+            TestCommandSyncingWithOption.dict_factory(type=11),
+        )
+
+    async def test_file_types(self):
+        assert not await edit_needed(
+            TestCommandSyncingWithOption.SlashOptionCommand(
+                [
+                    {
+                        "input_type": discord.SlashCommandOptionType.attachment,
+                        "file_types": [".pdf"],
+                    }
+                ]
+            ),
+            TestCommandSyncingWithOption.dict_factory(type=11, file_types=[".pdf"]),
+        )
+        assert not await edit_needed(
+            TestCommandSyncingWithOption.SlashOptionCommand(
+                [
+                    {
+                        "input_type": discord.SlashCommandOptionType.attachment,
+                        "file_types": [".PDF"],
+                    }
+                ]
+            ),
+            TestCommandSyncingWithOption.dict_factory(type=11, file_types=[".pdf"]),
+        )
+        assert not await edit_needed(
+            TestCommandSyncingWithOption.SlashOptionCommand(
+                [
+                    {
+                        "input_type": discord.SlashCommandOptionType.attachment,
+                        "file_types": [".pdf"],
+                    }
+                ]
+            ),
+            TestCommandSyncingWithOption.dict_factory(type=11, file_types=[".PDF"]),
+        )
+        assert not await edit_needed(
+            TestCommandSyncingWithOption.SlashOptionCommand(
+                [
+                    {
+                        "input_type": discord.SlashCommandOptionType.attachment,
+                        "file_types": [".pdf", ".PnG"],
+                    }
+                ]
+            ),
+            TestCommandSyncingWithOption.dict_factory(
+                type=11, file_types=[".pNg", ".pdf"]
+            ),
+        )
+        assert await edit_needed(
+            TestCommandSyncingWithOption.SlashOptionCommand(
+                [
+                    {
+                        "input_type": discord.SlashCommandOptionType.attachment,
+                        "file_types": [".gif"],
+                    }
+                ]
+            ),
+            TestCommandSyncingWithOption.dict_factory(type=11, file_types=[".pdf"]),
+        )
+        assert await edit_needed(
+            TestCommandSyncingWithOption.SlashOptionCommand(
+                [
+                    {
+                        "input_type": discord.SlashCommandOptionType.attachment,
+                        "file_types": [".pdf"],
+                    }
+                ]
+            ),
+            TestCommandSyncingWithOption.dict_factory(
+                type=11, file_types=[".pdf", ".gif"]
+            ),
+        )
+        assert await edit_needed(
+            TestCommandSyncingWithOption.SlashOptionCommand(
+                [
+                    {
+                        "input_type": discord.SlashCommandOptionType.attachment,
+                        "file_types": [".pdf"],
+                    }
+                ]
+            ),
+            TestCommandSyncingWithOption.dict_factory(
+                type=11, file_types=[".pdfa", ".pdf"]
+            ),
+        )
+
 
 class TestSubCommandSyncing:
 

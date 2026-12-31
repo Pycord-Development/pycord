@@ -230,6 +230,15 @@ SUBCOMMAND_DEFAULTS: NestedComparison = {
 }
 PARENT_SUBCOMMAND_DEFAULTS: NestedComparison = SUBCOMMAND_DEFAULTS.copy()
 del PARENT_SUBCOMMAND_DEFAULTS["options"]
+
+
+def normalize_file_type_callback(local: object, remote: object) -> bool:
+    if isinstance(local, set) and isinstance(remote, set):
+        return {a.lower() for a in local} == {b.lower() for b in remote}
+    else:
+        return local == remote
+
+
 COMMAND_OPTION_DEFAULTS: NestedComparison = {
     "type": DefaultComparison(()),
     "name": DefaultComparison(()),
@@ -244,6 +253,13 @@ COMMAND_OPTION_DEFAULTS: NestedComparison = {
     "min_length": DefaultComparison((MISSING,)),
     "max_length": DefaultComparison((MISSING,)),
     "autocomplete": DefaultComparison((MISSING, False)),
+    "file_types": DefaultSetComparison(
+        (
+            set(),
+            MISSING,
+        ),
+        normalize_file_type_callback,
+    ),
 }
 OPTIONS_CHOICES_DEFAULTS: NestedComparison = {
     "name": DefaultComparison(()),
