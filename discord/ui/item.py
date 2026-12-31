@@ -240,6 +240,7 @@ class ModalItem(Item[M]):
     - :class:`discord.ui.RadioGroup`
     - :class:`discord.ui.CheckboxGroup`
     - :class:`discord.ui.Checkbox`
+    - :class:`discord.ui.ColourPicker`
 
     .. versionadded:: 2.7
     """
