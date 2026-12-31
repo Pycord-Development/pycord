@@ -42,7 +42,6 @@ ThumbnailSize = Literal[0, 1, 2, 3, 4]
 
 
 class BaseComponent(TypedDict):
-    type: ComponentType
     id: NotRequired[int]
 
 
@@ -223,6 +222,30 @@ class ColourPickerComponent(BaseComponent):
 ColorPickerComponent = ColourPickerComponent
 
 
+class OverflowMenuComponent(BaseComponent):
+    type: Literal[25]
+    groups: list[OverflowMenuGroup]
+
+
+MenuActionItemStyle = Literal[1, 2, 3]
+
+
+class MenuActionItemComponent(BaseComponent):
+    type: Literal[26]
+    custom_id: NotRequired[str]
+    label: str
+    style: NotRequired[MenuActionItemStyle]
+    description: NotRequired[str]
+    url: NotRequired[str]
+    emoji: NotRequired[PartialEmoji]
+    disabled: NotRequired[bool]
+
+
+class OverflowMenuGroup(TypedDict):
+    label: NotRequired[str]
+    components: list[MenuActionItemComponent]
+
+
 Component = (
     ActionRow
     | ButtonComponent
@@ -241,11 +264,15 @@ Component = (
     | CheckboxGroupComponent
     | CheckboxComponent
     | ColourPickerComponent
+    | OverflowMenuComponent
+    | MenuActionItemComponent
 )
 
-AllowedActionRowComponents = ButtonComponent | InputText | SelectMenu
+AllowedActionRowComponents = (
+    ButtonComponent | InputText | SelectMenu | OverflowMenuComponent
+)
 
-AllowedSectionAccessories = ThumbnailComponent | ButtonComponent
+AllowedSectionAccessories = ThumbnailComponent | ButtonComponent | OverflowMenuComponent
 
 AllowedSectionComponents = TextDisplayComponent
 
