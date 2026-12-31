@@ -95,6 +95,8 @@ class EmbedAuthor:
             d["url"] = str(self.url)
         if self.icon_url:
             d["icon_url"] = str(self.icon_url)
+        if self.proxy_icon_url:
+            d["proxy_icon_url"] = str(self.proxy_icon_url)
         return d
 
     def __len__(self) -> int:
@@ -144,6 +146,8 @@ class EmbedFooter:
         d = {"text": str(self.text)}
         if self.icon_url:
             d["icon_url"] = str(self.icon_url)
+        if self.proxy_icon_url:
+            d["proxy_icon_url"] = str(self.proxy_icon_url)
         return d
 
     def __len__(self) -> int:
