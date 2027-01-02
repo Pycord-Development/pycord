@@ -59,7 +59,7 @@ from .router import PacketRouter, SinkEventRouter
 if TYPE_CHECKING:
     from discord.member import Member
     from discord.sinks import Sink
-    from discord.types.voice import SupportedModes
+    from discord.types.voice import TransportEncryptionMode
 
     from ..client import VoiceClient
     from ..packets import RTPPacket
@@ -320,14 +320,14 @@ class AudioReader(Generic[*Ts]):
 
 
 class PacketDecryptor:
-    supported_modes: list[SupportedModes] = [
+    supported_modes: list[TransportEncryptionMode] = [
         "aead_xchacha20_poly1305_rtpsize",
     ]
 
     def __init__(
-        self, mode: SupportedModes, secret_key: bytes, client: VoiceClient
+        self, mode: TransportEncryptionMode, secret_key: bytes, client: VoiceClient
     ) -> None:
-        self.mode: SupportedModes = mode
+        self.mode: TransportEncryptionMode = mode
         self.client: VoiceClient = client
 
         try:
